@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-29";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-30";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-29"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-30"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2014,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-29"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-29"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-29"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-30"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-30"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-30"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2046,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-29-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-30-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -18288,9 +18288,15 @@ function ConferirExtratoTDB(p) {
             if (st === 'ok' && ent && resultado.fps && resultado.fps[r.entrada]) mapa[l.id].fp = resultado.fps[r.entrada];
             if (manual) { mapa[l.id].manual = true; mapa[l.id].antes = r.st; mapa[l.id].motivoAntes = r.motivo || ''; }
         });
+        /* V2.30: o mesmo OK também dá baixa nos pendentes marcados: Pago, com o valor, a data e o banco do extrato */
+        var listaBx = (resultado.baixas || []).filter(function (b) { return !!marcB[b.id]; }).map(function (b) { return { id: b.id, valor: b.valor, valorPix: b.entrada.valores[0], data: tdbDataIsoPix(b.entrada.data), banco: b.entrada.banco || '', fp: b.fp, motivo: b.motivo }; });
+        if (listaBx.length && p.onBaixar) {
+            var okBx = p.onBaixar(listaBx);
+            if (okBx === false) { setErro('Não consegui dar baixa agora (o ano pode estar encerrado).'); return; }
+        }
         var ok = p.onSalvar(mapa);
         if (ok === false) { setErro('Não consegui salvar agora (o ano pode estar encerrado).'); return; }
-        if (typeof mostrarToast === 'function') mostrarToast(festas ? 'Conferência salva na lista da festa.' : 'Conferência salva na lista de mensalidades.');
+        if (typeof mostrarToast === 'function') mostrarToast(festas ? 'Conferência salva na lista da festa.' : 'Conferência salva na lista de mensalidades.' + (listaBx.length ? ' Baixa feita em ' + listaBx.length + (listaBx.length === 1 ? ' pendente.' : ' pendentes.') : ''));
         p.onFechar();
     }
     function novaConferencia() { setResultado(null); setArquivos([]); setTexto(''); setVerTexto(false); setErro(''); setMarc({}); setMarcB({}); }
@@ -18506,8 +18512,8 @@ function ConferirExtratoTDB(p) {
                         [['ok', '✓ Bateu', 'valor igual e o nome (ou a data do pagamento) confere'], ['olhar', '⚠ Olhar', 'nome parecido ou valor diferente'], ['nao', '✕ Não achei', 'sem entrada no extrato; se você deu baixa manual, marque a caixinha para dar o ✓']].map(function (x) { var c = cores[x[0]]; return h('div', { key: x[0], style: { padding: '7px 0', borderTop: x[0] === 'ok' ? 'none' : '1px solid ' + COLORS.lineSoft, fontSize: 12.5, color: COLORS.ink } }, h('span', { style: { fontWeight: 800, color: c, background: 'color-mix(in srgb, ' + c + ' 16%, transparent)', borderRadius: 999, padding: '3px 10px', marginRight: 8 } }, x[1]), x[2]); })))),
             erro && h('div', { role: 'alert', style: { marginTop: 10, padding: '9px 12px', borderRadius: 10, background: COLORS.redBg, color: COLORS.red, fontSize: 13, fontWeight: 600 } }, erro),
             h('div', { className: 'tdb-cfp-g', style: { display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap', position: 'sticky', bottom: 0, zIndex: 5, padding: '12px 14px', borderRadius: 20, alignItems: 'center' } },
-                h('button', { type: 'button', onClick: salvar, className: 'tdb-cfp-btn tdb-cfp-main', style: btnMain }, 'Salvar conferência (' + nOk + ' ✓)'),
-                baixasL.length ? h('button', { type: 'button', onClick: baixar, disabled: !nBx, className: 'tdb-cfp-btn tdb-cfp-main', style: Object.assign({}, btnMain, { opacity: nBx ? 1 : .55, cursor: nBx ? 'pointer' : 'not-allowed' }) }, 'Dar baixa em ' + nBx + (nBx === 1 ? ' pendente' : ' pendentes')) : null,
+                h('button', { type: 'button', onClick: salvar, className: 'tdb-cfp-btn tdb-cfp-main', style: btnMain }, 'Salvar conferência (' + nOk + ' ✓)' + (nBx ? ' e dar baixa em ' + nBx : '')),
+                nBx ? h('span', { style: { fontSize: 12, color: COLORS.inkSoft, maxWidth: 360, lineHeight: 1.35 } }, 'Os ' + nBx + (nBx === 1 ? ' pendente marcado vira' : ' pendentes marcados viram') + ' Pago, com o valor e a data do extrato.') : null,
                 h('button', { type: 'button', onClick: novaConferencia, className: 'tdb-cfp-btn', style: btn }, 'Conferir outro extrato'),
                 h('button', { type: 'button', onClick: p.onFechar, className: 'tdb-cfp-btn', style: btn }, 'Fechar')));
     }

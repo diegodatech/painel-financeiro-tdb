@@ -1,3 +1,9 @@
+V2.30 (app TDB v2.30 + servidor 2.30)
+- Conferir extrato: o botao "Salvar conferencia" agora tambem DA A BAIXA nos pendentes marcados (um OK so). Cada pendente marcado vira Pago com o VALOR que entrou no extrato, a DATA do Pix e o banco, e ganha o certinho verde. O botao mostra quantos: "Salvar conferencia (18 ✓) e dar baixa em 7".
+- Desmarque a caixinha de quem nao quer baixar. O botao separado "Dar baixa em N" foi retirado.
+- Ainda nao ha botao de desfazer a baixa: use Editar na linha do aluno.
+- sync.js NAO foi alterado.
+
 V2.29 (app TDB v2.29 + servidor 2.29)
 - Conferir extrato: SAIU o painel grande "Pagaram no extrato e ainda estao pendentes" que ficava em cima. Agora so existem as 3 colunas, e os numeros batem:
   - 1a coluna "Precisam da sua atencao": os de sempre + os pendentes com Pix de nome PARCIAL (desmarcados).
