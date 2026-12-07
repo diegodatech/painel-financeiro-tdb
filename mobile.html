@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-28";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-29";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-28"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-29"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2014,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-28"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-28"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-28"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-29"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-29"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-29"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2046,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-28-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-29-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -18389,6 +18389,26 @@ function ConferirExtratoTDB(p) {
                 h('div', { style: { maxHeight: 560, overflowY: 'auto' } }, filhos));
         }
 
+        /* V2.29: os pendentes que pagaram no extrato entram nas 3 colunas (sem painel separado): duvidosos na 1ª, certos na 2ª; saem da 3ª */
+        var baixasL = resultado.baixas || [], baixaIds = {};
+        baixasL.forEach(function (b) { baixaIds[b.id] = true; });
+        var bSure = baixasL.filter(function (b) { return b.sure; }), bDuvida = baixasL.filter(function (b) { return !b.sure; });
+        function linhaBaixa(b) {
+            var ent = b.entrada;
+            return h('div', { key: 'bx' + b.id, 'data-st': 'baixa', className: 'tdb-cfp-linha', style: { display: 'flex', gap: 12, alignItems: 'flex-start', padding: '11px 16px', borderTop: '1px solid ' + COLORS.lineSoft } },
+                h('div', { style: { paddingTop: 2 } }, h('input', { type: 'checkbox', 'aria-label': 'Dar baixa em ' + b.nome, checked: !!marcB[b.id], onChange: function () { var o = Object.assign({}, marcB); o[b.id] = !o[b.id]; setMarcB(o); }, style: { width: 18, height: 18, accentColor: '#1fa86b' } })),
+                h('div', { style: { flex: 1, minWidth: 0 } },
+                    h('div', { style: { fontWeight: 800, fontSize: 13.5, color: COLORS.ink, wordBreak: 'break-word' } }, b.nome),
+                    h('div', { style: { fontSize: 12, color: COLORS.inkSoft, wordBreak: 'break-word' } }, b.partes.length ? b.partes.join(' / ') : '—'),
+                    h('div', { style: { marginTop: 4, wordBreak: 'break-word' } }, h('span', { style: { fontSize: 12.5 } }, bancoTag(ent.banco), (ent.data ? ent.data + ' · ' : '') + ent.texto.slice(0, 48))),
+                    h('div', { style: { marginTop: 5, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
+                        h('span', { style: { display: 'inline-block', padding: '4px 11px', borderRadius: 999, fontWeight: 800, fontSize: 12, whiteSpace: 'nowrap', color: '#4a63d6', background: 'color-mix(in srgb, #4a63d6 14%, transparent)', border: '1px solid color-mix(in srgb, #4a63d6 35%, transparent)' } }, 'Pendente → dar baixa'),
+                        b.n === 2 ? null : tag('nome'),
+                        h('span', { style: { fontSize: 11.5, color: COLORS.inkSoft, lineHeight: 1.35 } }, b.motivo))),
+                h('div', { style: { textAlign: 'right', whiteSpace: 'nowrap' } },
+                    h('div', { className: 'mono', style: { fontWeight: 800, fontSize: 13, color: COLORS.ink } }, brl(ent.valores[0])),
+                    Math.abs(b.dif) > 0.004 ? h('div', { style: { fontSize: 11, color: COLORS.inkSoft } }, 'pendente ' + brl(b.valor)) : null));
+        }
         /* V1.99: terceira coluna — quem ainda não pagou no mês (lido da lista de mensalidades / da festa) */
         var naoPagaram = (festas
             ? (p.linhasFesta || []).filter(function (r) { var st = _festasStatus(r); return st !== 'Pago' && tdbNorm(r.nome) !== ''; }).map(function (r) { var pt = r.pai != null ? tdbPaiPartes(r.pai) : tdbPaisDoAluno(p.transacoes, r.nome); return { id: r.id, nome: r.nome, partes: pt, valor: _festasNumero(r.valor), st: _festasStatus(r) }; })
@@ -18396,6 +18416,7 @@ function ConferirExtratoTDB(p) {
                 var c = String(t.categoria || '');
                 return (c.indexOf('Mensalidade - ') === 0 || c.indexOf('Convênio - ') === 0) && t.mes === mes && t.status !== 'Pago' && TDBFinance.debt(t) > 0;
             }).map(function (t) { return { id: t.id, nome: nomeExibicao(t.categoria), partes: tdbPaiPartes(t.pai), valor: TDBFinance.debt(t), st: t.status || 'Pendente' }; }))
+            .filter(function (x) { return !baixaIds[x.id]; })
             .sort(function (a, b) { return String(a.nome).localeCompare(String(b.nome), 'pt-BR'); });
         var totalFalta = naoPagaram.reduce(function (s, x) { return s + (x.valor || 0); }, 0);
         var painelFalta = painelConf('Ainda não pagaram', naoPagaram.length, cores.nao,
@@ -18407,13 +18428,14 @@ function ConferirExtratoTDB(p) {
                         x.st === 'Parcial' ? h('span', { style: { display: 'inline-block', marginTop: 4, fontSize: 11.5, fontWeight: 800, color: cores.olhar } }, 'Pagou parte') : null),
                     h('div', { className: 'mono', style: { whiteSpace: 'nowrap', fontWeight: 700, fontSize: 13, color: COLORS.ink } }, x.valor > 0 ? brl(x.valor) : '—'));
             })) : h('div', { style: { padding: '18px 16px', fontSize: 13, color: COLORS.inkSoft, borderTop: '1px solid ' + COLORS.lineSoft } }, 'Todo mundo já pagou. 🎉'));
-        var painelEsq = painelConf('Precisam da sua atenção', listaAtencao.length, cores.olhar, listaAtencao.length ? listaAtencao.map(linhaConf) : h('div', { style: { padding: '18px 16px', fontSize: 13, color: COLORS.inkSoft, borderTop: '1px solid ' + COLORS.lineSoft } }, 'Nada pendente: tudo foi encontrado no extrato.'));
-        var painelDir = painelConf('Achei e conferi', listaAchados.length, cores.ok,
-            listaAchados.length ? (achadosVis.length ? achadosVis.map(linhaConf) : h('div', { style: { padding: '18px 16px', fontSize: 13, color: COLORS.inkSoft, borderTop: '1px solid ' + COLORS.lineSoft } }, 'Ninguém com esse nome aqui.')) : h('div', { style: { padding: '18px 16px', fontSize: 13, color: COLORS.inkSoft, borderTop: '1px solid ' + COLORS.lineSoft } }, 'Nenhum pagamento foi encontrado no extrato.'),
+        var esqItens = listaAtencao.map(linhaConf).concat(bDuvida.map(linhaBaixa));
+        var painelEsq = painelConf('Precisam da sua atenção', listaAtencao.length + bDuvida.length, cores.olhar, esqItens.length ? esqItens : h('div', { style: { padding: '18px 16px', fontSize: 13, color: COLORS.inkSoft, borderTop: '1px solid ' + COLORS.lineSoft } }, 'Nada pendente: tudo foi encontrado no extrato.'));
+        var dirItens = (bSure.length ? [h('div', { key: 'hb', style: { padding: '0 16px 8px', fontSize: 12, fontWeight: 800, color: '#4a63d6' } }, 'Pagaram no extrato e estavam pendentes — marque e use "Dar baixa" (' + bSure.length + ')')].concat(bSure.map(linhaBaixa)) : []).concat(achadosVis.map(linhaConf));
+        var painelDir = painelConf('Achei e conferi', listaAchados.length + bSure.length, cores.ok,
+            (listaAchados.length || bSure.length) ? (dirItens.length ? dirItens : h('div', { style: { padding: '18px 16px', fontSize: 13, color: COLORS.inkSoft, borderTop: '1px solid ' + COLORS.lineSoft } }, 'Ninguém com esse nome aqui.')) : h('div', { style: { padding: '18px 16px', fontSize: 13, color: COLORS.inkSoft, borderTop: '1px solid ' + COLORS.lineSoft } }, 'Nenhum pagamento foi encontrado no extrato.'),
             listaAchados.length ? [
                 h('input', { key: 'q', type: 'search', value: busca, onChange: function (e) { setBusca(e.target.value); }, placeholder: 'Buscar aluno…', 'aria-label': 'Buscar entre os conferidos', style: { font: 'inherit', fontSize: 13, padding: '7px 14px', borderRadius: 999, border: '1px solid ' + COLORS.lineSoft, background: 'transparent', color: COLORS.ink, width: 170, maxWidth: '100%' } }),
                 h('button', { key: 'b', type: 'button', className: 'tdb-cfp-btn', onClick: function () { marcarAchados(!todosMarcados); }, style: { padding: '7px 13px', fontWeight: 700, fontSize: 12.5, cursor: 'pointer' } }, todosMarcados ? 'Desmarcar todos' : 'Marcar todos')] : null);
-        var baixasL = resultado.baixas || [];
         var nBx = baixasL.filter(function (b) { return !!marcB[b.id]; }).length;
         function baixar() {
             var lista = baixasL.filter(function (b) { return !!marcB[b.id]; }).map(function (b) { return { id: b.id, valor: b.valor, valorPix: b.entrada.valores[0], data: tdbDataIsoPix(b.entrada.data), banco: b.entrada.banco || '', fp: b.fp, motivo: b.motivo }; });
@@ -18426,19 +18448,6 @@ function ConferirExtratoTDB(p) {
             setErro('');
             if (typeof mostrarToast === 'function') mostrarToast('Baixa feita em ' + lista.length + (lista.length === 1 ? ' pagamento.' : ' pagamentos.'));
         }
-        var painelBaixa = baixasL.length ? painelConf('Pagaram no extrato e ainda estão pendentes', baixasL.length, cores.ok,
-            [h('div', { key: 'dica', style: { padding: '0 16px 10px', fontSize: 12.5, color: COLORS.inkSoft, lineHeight: 1.4 } }, 'O programa procurou no extrato o nome do Pai/Responsável de cada pendente. Quando o nome bate por inteiro, vem marcado, mesmo que o valor seja diferente: vale o valor que entrou no extrato (aparece ao lado). Só parte do nome vem desmarcado. Confira e aperte o botão.')].concat(baixasL.map(function (b) {
-                var ent = b.entrada;
-                return h('div', { key: b.id, className: 'tdb-cfp-linha', style: { display: 'flex', gap: 12, alignItems: 'flex-start', padding: '11px 16px', borderTop: '1px solid ' + COLORS.lineSoft } },
-                    h('div', { style: { paddingTop: 2 } }, h('input', { type: 'checkbox', 'aria-label': 'Dar baixa em ' + b.nome, checked: !!marcB[b.id], onChange: function () { var o = Object.assign({}, marcB); o[b.id] = !o[b.id]; setMarcB(o); }, style: { width: 18, height: 18, accentColor: '#1fa86b' } })),
-                    h('div', { style: { flex: 1, minWidth: 0 } },
-                        h('div', { style: { fontWeight: 800, fontSize: 13.5, color: COLORS.ink, wordBreak: 'break-word' } }, b.nome),
-                        h('div', { style: { fontSize: 12, color: COLORS.inkSoft, wordBreak: 'break-word' } }, b.partes.length ? b.partes.join(' / ') : '—'),
-                        h('div', { style: { marginTop: 4, wordBreak: 'break-word' } }, h('span', { style: { fontSize: 12.5 } }, bancoTag(ent.banco), (ent.data ? ent.data + ' · ' : '') + ent.texto.slice(0, 48) + ' · ' + ent.valores[0].toFixed(2).replace('.', ','))),
-                        h('div', { style: { marginTop: 5, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } }, tag(b.n === 2 ? (b.known ? 'ok' : 'valor') : 'nome', b.dif), (b.known && Math.abs(b.dif) > 0.004 ? h('span', { style: { fontSize: 11.5, fontWeight: 800, color: '#4a63d6' } }, 'Valor da tabela/de outro mês (' + (b.dif > 0 ? '+' : '−') + Math.abs(b.dif).toFixed(2).replace('.', ',') + ' sobre o pendente)') : null), b.motivo ? h('span', { style: { fontSize: 11.5, color: COLORS.inkSoft, lineHeight: 1.35 } }, b.motivo) : null)),
-                    h('div', { className: 'mono', style: { whiteSpace: 'nowrap', fontWeight: 700, fontSize: 13, color: COLORS.ink } }, brl(b.valor)));
-            }))
-            , h('button', { key: 'bx', type: 'button', className: 'tdb-cfp-btn tdb-cfp-main', disabled: !nBx, onClick: baixar, style: { padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: nBx ? 'pointer' : 'not-allowed', opacity: nBx ? 1 : .55 } }, 'Dar baixa em ' + nBx)) : null;
         function caixa(l) {
             var st = resultado.res[l.id].st;
             return h('input', { type: 'checkbox', 'aria-label': 'Confirmar ' + l.nome, checked: !!marc[l.id], onChange: function () { var o = Object.assign({}, marc); o[l.id] = !o[l.id]; setMarc(o); }, style: { width: 18, height: 18, accentColor: '#1fa86b' } });
@@ -18476,7 +18485,6 @@ function ConferirExtratoTDB(p) {
             h('div', { style: { fontSize: 13.5, color: COLORS.inkSoft, margin: '4px 0 16px', lineHeight: 1.45 } }, (resultado.nArq ? resultado.nArq + (resultado.nArq === 1 ? ' PDF lido' : ' PDFs lidos') + nomesBancos + ' · ' : '') + resultado.entradas.length + ' entradas. Marque o que está certo e salve para aparecer o ✓ na lista ' + (festas ? 'da festa.' : 'de mensalidades.')),
             h('div', { className: 'tdb-cfp-cards', style: festas ? null : { gridTemplateColumns: 'repeat(3,1fr)' } }, cartao(contar('ok'), 'ok', '✓ Pagos e conferidos'), cartao(contar('olhar'), 'olhar', '⚠ Para você olhar'), cartao(contar('nao'), 'nao', '✕ Lançado, mas não está no extrato'), festas && cartao(sobrasVis.length, 'x', 'Pagou no extrato, sem marcar na festa', '#4a63d6')),
             painelDiag,
-            painelBaixa ? h('div', { style: { margin: '16px 0 0' } }, painelBaixa) : null,
             h('div', { className: 'tdb-cfp-duas', style: { margin: '16px 0' } }, painelEsq, painelDir, painelFalta),
             h('div', { style: { display: 'block' } },
                 h('div', null,
@@ -18499,6 +18507,7 @@ function ConferirExtratoTDB(p) {
             erro && h('div', { role: 'alert', style: { marginTop: 10, padding: '9px 12px', borderRadius: 10, background: COLORS.redBg, color: COLORS.red, fontSize: 13, fontWeight: 600 } }, erro),
             h('div', { className: 'tdb-cfp-g', style: { display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap', position: 'sticky', bottom: 0, zIndex: 5, padding: '12px 14px', borderRadius: 20, alignItems: 'center' } },
                 h('button', { type: 'button', onClick: salvar, className: 'tdb-cfp-btn tdb-cfp-main', style: btnMain }, 'Salvar conferência (' + nOk + ' ✓)'),
+                baixasL.length ? h('button', { type: 'button', onClick: baixar, disabled: !nBx, className: 'tdb-cfp-btn tdb-cfp-main', style: Object.assign({}, btnMain, { opacity: nBx ? 1 : .55, cursor: nBx ? 'pointer' : 'not-allowed' }) }, 'Dar baixa em ' + nBx + (nBx === 1 ? ' pendente' : ' pendentes')) : null,
                 h('button', { type: 'button', onClick: novaConferencia, className: 'tdb-cfp-btn', style: btn }, 'Conferir outro extrato'),
                 h('button', { type: 'button', onClick: p.onFechar, className: 'tdb-cfp-btn', style: btn }, 'Fechar')));
     }

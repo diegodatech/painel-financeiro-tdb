@@ -1,5 +1,5 @@
 window.TDB_CONFIG={
-  build: "tdb-20261128-tdb-v2-28",
-  buildLabel: "TDB\u00a0v2.28",
+  build: "tdb-20261128-tdb-v2-29",
+  buildLabel: "TDB\u00a0v2.29",
   appsScriptUrl: "https://script.google.com/macros/s/AKfycbw0CRh3ZyFfQkjRz4vRhymlBd489xDWvswt4NlZt4nc_Lf6ZoDlTQh11OfTctiJaxnnTA/exec"
 };

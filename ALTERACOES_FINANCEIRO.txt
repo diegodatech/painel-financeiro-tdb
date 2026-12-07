@@ -1,3 +1,11 @@
+V2.29 (app TDB v2.29 + servidor 2.29)
+- Conferir extrato: SAIU o painel grande "Pagaram no extrato e ainda estao pendentes" que ficava em cima. Agora so existem as 3 colunas, e os numeros batem:
+  - 1a coluna "Precisam da sua atencao": os de sempre + os pendentes com Pix de nome PARCIAL (desmarcados).
+  - 2a coluna "Achei e conferi": os pagos conferidos + os pendentes que pagaram no extrato e que o nome bate por inteiro (marcados, com a etiqueta "Pendente -> dar baixa"), mostrando o valor que entrou e o pendente ao lado.
+  - 3a coluna "Ainda nao pagaram": agora NAO traz mais quem ja tem Pix sugerido (o total "Faltam R$ ..." tambem diminui).
+- No rodape, ao lado de "Salvar conferencia", fica o botao "Dar baixa em N pendentes" (so os marcados).
+- sync.js NAO foi alterado.
+
 V2.28 (app TDB v2.28 + servidor 2.28)
 - Conferir extrato > baixa dos pendentes agora vai primeiro pela PESSOA: procura no extrato o nome do Pai/Responsavel de cada pendente. Se o nome bate por inteiro, a sugestao vem MARCADA mesmo que o valor seja diferente; vale o valor que realmente entrou no extrato (aparece ao lado, com a diferenca sobre o pendente). So parte do nome vem desmarcada (e so aparece se o valor for conhecido).
 - "Valor conhecido" = o pendente, o outro preco da aba Valores (com/sem desconto, convenios, casos especiais, avulsos) OU o que esse mesmo aluno ja pagou em outros meses (memoria automatica: nao precisa guardar nada, vem do historico das mensalidades).
