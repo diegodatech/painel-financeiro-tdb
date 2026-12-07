@@ -1,3 +1,10 @@
+V2.28 (app TDB v2.28 + servidor 2.28)
+- Conferir extrato > baixa dos pendentes agora vai primeiro pela PESSOA: procura no extrato o nome do Pai/Responsavel de cada pendente. Se o nome bate por inteiro, a sugestao vem MARCADA mesmo que o valor seja diferente; vale o valor que realmente entrou no extrato (aparece ao lado, com a diferenca sobre o pendente). So parte do nome vem desmarcada (e so aparece se o valor for conhecido).
+- "Valor conhecido" = o pendente, o outro preco da aba Valores (com/sem desconto, convenios, casos especiais, avulsos) OU o que esse mesmo aluno ja pagou em outros meses (memoria automatica: nao precisa guardar nada, vem do historico das mensalidades).
+- Ao dar baixa, o aluno vai para Pago com a data do Pix, o banco e o valor que entrou. Voce confere a lista antes e aperta "Dar baixa em N".
+- Cada Pix so e sugerido para um aluno; entre dois candidatos vale o nome completo e o valor conhecido/mais proximo.
+- sync.js NAO foi alterado.
+
 V2.27 (app TDB v2.27 + servidor 2.27)
 - Conferir extrato > baixa dos pendentes: o pendente aparece pelo preco CHEIO (apos o 5o dia util), mas o pai costuma pagar o preco com desconto (e vice-versa). Agora o programa tambem tenta o OUTRO preco da tabela de valores (Valores > integral/meio turno/casos especiais/avulsos): ex.: 1.562 <-> 1.483, 1.127 <-> 1.049, 1.432 <-> 1.360.
 - Se o nome do Pai/Responsavel bate E o valor e o outro preco da tabela, a sugestao vem MARCADA (etiqueta "Outro preco da tabela"). Ao dar baixa, fica registrado o valor que realmente entrou no extrato.

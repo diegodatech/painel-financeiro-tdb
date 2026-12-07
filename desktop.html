@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-27";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-28";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-27"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-28"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1573,9 +1573,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-27"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-27"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-27"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-28"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-28"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-28"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1605,7 +1605,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-27-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-28-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -14914,7 +14914,7 @@ function salvarTudoAgora() {
             var valor = b.valorPix != null ? TDBFinance.money(TDBFinance.received(t) + b.valorPix) : TDBFinance.money(TDBFinance.received(t) + TDBFinance.debt(t));
             var bn = ''; BANCOS.forEach(function (x) { if (!bn && b.banco && tdbNorm(x) === tdbNorm(b.banco)) bn = x; });
             var patch = { status: 'Pago', valor: valor, data: b.data || em };
-            if (b.valorPix == null && t.valorDevido != null && t.valorDevido !== '') patch.valorDevido = valor;
+            if ((b.valorPix == null || Math.abs(b.valorPix - TDBFinance.debt(t)) < 0.005) && t.valorDevido != null && t.valorDevido !== '') patch.valorDevido = valor;
             if (bn) patch.banco = bn;
             patch.conferido = { st: 'ok', em: em, banco: bn || b.banco || '', motivo: 'Baixa pelo extrato (' + (b.motivo || '') + ')', v: valor, fp: b.fp, baixaAuto: true, antes: { status: t.status || 'Pendente', valor: t.valor == null ? null : t.valor, data: t.data || '', banco: t.banco || '' } };
             return __assign(__assign({}, t), patch);
@@ -17539,33 +17539,35 @@ function ConferirExtratoTDB(p) {
             }).map(function (t) {
                 var emp = String(t.categoria || '').indexOf('Conv\u00EAnio - ') === 0, nome = nomeExibicao(t.categoria), partes = tdbPaiPartes(t.pai);
                 if (emp) partes = [nome].concat(partes);
-                return { id: t.id, nome: nome, pai: t.pai || '', partes: partes, valor: TDBFinance.debt(t), banco: '', data: '' };
+                return { id: t.id, nome: nome, pai: t.pai || '', partes: partes, valor: TDBFinance.debt(t), banco: '', data: '', cat: t.categoria };
             });
             if (pend.length && r.sobras.length) {
                 var sob = r.sobras, altsDe = p.precosAlt || function () { return []; };
-                var rpA = tdbConferir(sob, pend, tolN);
-                /* V2.27: o pendente aparece pelo preço cheio (até/após o 5º dia útil), mas o pai costuma pagar o outro preço da tabela (ex.: 1.562 e 1.483). Tenta também o preço alternativo */
-                var pendB = pend.map(function (l) { var al = altsDe(l.valor)[0]; return al != null ? Object.assign({}, l, { valor: al, _alt: true }) : null; }).filter(Boolean);
-                var rpB = pendB.length ? tdbConferir(sob, pendB, tolN) : { res: {} };
-                var usadoE = [], fila = [];
-                function livre(ent) { return usadoE.indexOf(ent) < 0; }
-                function empilha(l, q, alt, prio) { if (!q || q.entrada < 0) return; fila.push({ l: l, q: q, alt: alt, prio: prio, ent: sob[q.entrada] }); }
+                /* V2.28: a baixa vai primeiro pela PESSOA (nome do Pai/Responsável); o valor que entrou é o que vale. "Conhecido" = o valor esperado, o outro preço da tabela de Valores ou o que esse aluno já pagou em outros meses */
+                function histDe(l) {
+                    var out = [], cat = String(l.cat || '');
+                    (p.entradas || []).forEach(function (t) { if (String(t.categoria || '') === cat && t.mes !== mes) { var rv = TDBFinance.received(t); if (rv > 0 && out.indexOf(rv) < 0) out.push(rv); } });
+                    return out;
+                }
+                var pares = [];
                 pend.forEach(function (l) {
-                    var qA = rpA.res[l.id], qB = rpB.res[l.id];
-                    if (qA && qA.st === 'ok' && (qA.tipo === 'ok' || qA.tipo === 'soma')) empilha(l, qA, false, 0);
-                    if (qB && qB.st === 'ok' && (qB.tipo === 'ok' || qB.tipo === 'soma')) empilha(l, qB, true, 1);
-                    if (qB && qB.tipo === 'nomeparc') empilha(l, qB, true, 2);
-                    if (qA && (qA.tipo === 'nome' || qA.tipo === 'nomeparc')) empilha(l, qA, false, 3);
-                    if (qA && qA.tipo === 'valor') empilha(l, qA, false, 4);
+                    var conhecidos = [l.valor].concat(altsDe(l.valor)).concat(histDe(l));
+                    sob.forEach(function (e, k) {
+                        var n = 0; l.partes.forEach(function (pt) { var q = tdbNomeCasa(pt, e); if (q > n) n = q; });
+                        if (n < 1) return;
+                        var v = e.valores[0], known = conhecidos.some(function (c) { return Math.abs(c - v) <= tolN + 0.004; });
+                        if (n === 1 && !known) return;
+                        pares.push({ l: l, k: k, n: n, known: known, d: Math.abs(v - l.valor) });
+                    });
                 });
-                fila.sort(function (x, y) { return x.prio - y.prio; });
-                var feitoL = {};
-                fila.forEach(function (it) {
-                    if (feitoL[it.l.id] || !livre(it.ent)) return;
-                    feitoL[it.l.id] = true; usadoE.push(it.ent);
-                    var sure = it.prio <= 1, q = it.q, l = it.l, ent = it.ent;
-                    var motivo = it.alt ? (sure ? 'Nome bate; ' : 'Nome parcial; ') + 'o valor é o outro preço da tabela (esperado ' + brl(l.valor) + ', entrou ' + brl(ent.valores[0]) + ')' : q.motivo;
-                    baixas.push({ id: l.id, nome: l.nome, partes: l.partes, valor: l.valor, entrada: ent, fp: fps[todasEntradas.indexOf(ent)], tipo: it.alt ? (sure ? 'ok' : 'nomeparc') : q.tipo, alt: it.alt, dif: it.alt ? ent.valores[0] - l.valor : q.dif, sure: sure, motivo: motivo });
+                pares.sort(function (x, y) { return (y.n - x.n) || ((y.known ? 1 : 0) - (x.known ? 1 : 0)) || (x.d - y.d); });
+                var feitoL = {}, feitoE = {};
+                pares.forEach(function (it) {
+                    if (feitoL[it.l.id] || feitoE[it.k]) return;
+                    feitoL[it.l.id] = true; feitoE[it.k] = true;
+                    var l = it.l, ent = sob[it.k], dif = ent.valores[0] - l.valor, sure = it.n === 2;
+                    var motivo = (sure ? 'O nome bate' : 'Só parte do nome bate') + (it.known ? '; valor conhecido' : '; o valor é diferente do esperado (' + brl(l.valor) + ')');
+                    baixas.push({ id: l.id, nome: l.nome, partes: l.partes, valor: l.valor, entrada: ent, fp: fps[todasEntradas.indexOf(ent)], tipo: sure ? (it.known ? 'ok' : 'valor') : 'nome', n: it.n, known: it.known, dif: dif, sure: sure, motivo: motivo });
                 });
                 baixas.sort(function (x, y) { return String(x.nome).localeCompare(String(y.nome), 'pt-BR'); });
             }
@@ -17723,9 +17725,9 @@ function ConferirExtratoTDB(p) {
         var baixasL = resultado.baixas || [];
         var nBx = baixasL.filter(function (b) { return !!marcB[b.id]; }).length;
         function baixar() {
-            var lista = baixasL.filter(function (b) { return !!marcB[b.id]; }).map(function (b) { return { id: b.id, valor: b.valor, valorPix: (b.tipo === 'valor' || b.alt) ? b.entrada.valores[0] : null, data: tdbDataIsoPix(b.entrada.data), banco: b.entrada.banco || '', fp: b.fp, motivo: b.motivo }; });
+            var lista = baixasL.filter(function (b) { return !!marcB[b.id]; }).map(function (b) { return { id: b.id, valor: b.valor, valorPix: b.entrada.valores[0], data: tdbDataIsoPix(b.entrada.data), banco: b.entrada.banco || '', fp: b.fp, motivo: b.motivo }; });
             if (!lista.length) return;
-            if (!window.confirm('Dar baixa em ' + lista.length + (lista.length === 1 ? ' pagamento' : ' pagamentos') + ' de ' + mes + '? Eles passam para Pago, com a data e o banco do extrato.' + (lista.some(function (b) { return b.valorPix != null; }) ? ' Nos de valor diferente, fica registrado o valor que realmente entrou no extrato.' : ''))) return;
+            if (!window.confirm('Dar baixa em ' + lista.length + (lista.length === 1 ? ' pagamento' : ' pagamentos') + ' de ' + mes + '? Eles passam para Pago, com a data, o banco e o valor que entrou no extrato.')) return;
             var okB = p.onBaixar(lista);
             if (okB === false) { setErro('Não consegui dar baixa agora (o ano pode estar encerrado).'); return; }
             var feitos = {}; lista.forEach(function (b) { feitos[b.id] = true; });
@@ -17734,7 +17736,7 @@ function ConferirExtratoTDB(p) {
             if (typeof mostrarToast === 'function') mostrarToast('Baixa feita em ' + lista.length + (lista.length === 1 ? ' pagamento.' : ' pagamentos.'));
         }
         var painelBaixa = baixasL.length ? painelConf('Pagaram no extrato e ainda estão pendentes', baixasL.length, cores.ok,
-            [h('div', { key: 'dica', style: { padding: '0 16px 10px', fontSize: 12.5, color: COLORS.inkSoft, lineHeight: 1.4 } }, 'Pix do extrato que combinam com quem está pendente. Os que batem em nome e valor vêm marcados e serão passados para Pago ao apertar o botão. Os de nome parcial ou de valor diferente vêm desmarcados: confira antes.')].concat(baixasL.map(function (b) {
+            [h('div', { key: 'dica', style: { padding: '0 16px 10px', fontSize: 12.5, color: COLORS.inkSoft, lineHeight: 1.4 } }, 'O programa procurou no extrato o nome do Pai/Responsável de cada pendente. Quando o nome bate por inteiro, vem marcado, mesmo que o valor seja diferente: vale o valor que entrou no extrato (aparece ao lado). Só parte do nome vem desmarcado. Confira e aperte o botão.')].concat(baixasL.map(function (b) {
                 var ent = b.entrada;
                 return h('div', { key: b.id, className: 'tdb-cfp-linha', style: { display: 'flex', gap: 12, alignItems: 'flex-start', padding: '11px 16px', borderTop: '1px solid ' + COLORS.lineSoft } },
                     h('div', { style: { paddingTop: 2 } }, h('input', { type: 'checkbox', 'aria-label': 'Dar baixa em ' + b.nome, checked: !!marcB[b.id], onChange: function () { var o = Object.assign({}, marcB); o[b.id] = !o[b.id]; setMarcB(o); }, style: { width: 18, height: 18, accentColor: '#1fa86b' } })),
@@ -17742,7 +17744,7 @@ function ConferirExtratoTDB(p) {
                         h('div', { style: { fontWeight: 800, fontSize: 13.5, color: COLORS.ink, wordBreak: 'break-word' } }, b.nome),
                         h('div', { style: { fontSize: 12, color: COLORS.inkSoft, wordBreak: 'break-word' } }, b.partes.length ? b.partes.join(' / ') : '—'),
                         h('div', { style: { marginTop: 4, wordBreak: 'break-word' } }, h('span', { style: { fontSize: 12.5 } }, bancoTag(ent.banco), (ent.data ? ent.data + ' · ' : '') + ent.texto.slice(0, 48) + ' · ' + ent.valores[0].toFixed(2).replace('.', ','))),
-                        h('div', { style: { marginTop: 5, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } }, tag(b.sure ? 'ok' : (b.tipo === 'valor' ? 'valor' : 'nome'), b.dif), (b.alt ? h('span', { style: { fontSize: 11.5, fontWeight: 800, color: '#4a63d6' } }, 'Outro preço da tabela (' + (b.dif > 0 ? '+' : '−') + Math.abs(b.dif).toFixed(2).replace('.', ',') + ')') : null), b.motivo ? h('span', { style: { fontSize: 11.5, color: COLORS.inkSoft, lineHeight: 1.35 } }, b.motivo) : null)),
+                        h('div', { style: { marginTop: 5, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } }, tag(b.n === 2 ? (b.known ? 'ok' : 'valor') : 'nome', b.dif), (b.known && Math.abs(b.dif) > 0.004 ? h('span', { style: { fontSize: 11.5, fontWeight: 800, color: '#4a63d6' } }, 'Valor da tabela/de outro mês (' + (b.dif > 0 ? '+' : '−') + Math.abs(b.dif).toFixed(2).replace('.', ',') + ' sobre o pendente)') : null), b.motivo ? h('span', { style: { fontSize: 11.5, color: COLORS.inkSoft, lineHeight: 1.35 } }, b.motivo) : null)),
                     h('div', { className: 'mono', style: { whiteSpace: 'nowrap', fontWeight: 700, fontSize: 13, color: COLORS.ink } }, brl(b.valor)));
             }))
             , h('button', { key: 'bx', type: 'button', className: 'tdb-cfp-btn tdb-cfp-main', disabled: !nBx, onClick: baixar, style: { padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: nBx ? 'pointer' : 'not-allowed', opacity: nBx ? 1 : .55 } }, 'Dar baixa em ' + nBx)) : null;
