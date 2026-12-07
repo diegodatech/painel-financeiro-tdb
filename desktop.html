@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-23";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-24";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-23"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-24"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1573,9 +1573,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-23"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-23"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-23"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-24"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-24"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-24"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1605,7 +1605,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-23-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-24-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -17145,10 +17145,20 @@ function tdbTokCasa(p, e) { return p === e || (e.length >= 3 && p.length - e.len
 /* o banco corta o nome no fim do campo: o último pedaço pode vir incompleto ("Diane S", "JESSICK") */
 function tdbTokTrunc(p, e) { return e.length >= 1 && p.length > e.length && p.indexOf(e) === 0; }
 /* 2 = nome completo bate · 1 = só parte do nome bate · 0 = não bate */
+/* V2.24: palavras coladas no banco ("Centrosul") e separadas no cadastro ("Centro-Sul"/"Centro Sul"): junta pares vizinhos quando o par colado existe no texto do banco */
+function tdbJuntaVizinhos(tp, ent) {
+    var out = [], i;
+    for (i = 0; i < tp.length; i++) {
+        if (i + 1 < tp.length) { var jj = tp[i] + tp[i + 1]; if (jj.length >= 6 && ent.tokens.indexOf(jj) >= 0) { out.push(jj); i++; continue; } }
+        out.push(tp[i]);
+    }
+    return out;
+}
 function tdbNomeCasa(parte, ent) {
     var tp = tdbTokNome(parte);
     if (!tp.length) return 0;
     if (tdbJuntoCasa(tp, ent)) return 2;
+    tp = tdbJuntaVizinhos(tp, ent);
     var ult = ent.ult || [];
     var ok = tp.filter(function (p) { return ent.tokens.some(function (e) { return tdbTokCasa(p, e) || (ult.indexOf(e) >= 0 && tdbTokTrunc(p, e)); }); }).length;
     if (tp.length >= 2 && ok === tp.length) return 2;
@@ -17169,6 +17179,7 @@ function tdbNomeCasa(parte, ent) {
 function tdbCasaQtd(parte, ent) {
     var tp = tdbTokNome(parte), ult = ent.ult || [];
     if (tdbJuntoCasa(tp, ent)) return tp.length;
+    tp = tdbJuntaVizinhos(tp, ent);
     return tp.filter(function (p) { return ent.tokens.some(function (e) { return tdbTokCasa(p, e) || (ult.indexOf(e) >= 0 && e.length >= 2 && tdbTokTrunc(p, e)); }); }).length;
 }
 /* data da entrada ("05/10/2026" ou "05/10") e do lançamento ("2026-10-05") no mesmo formato "05/10" */

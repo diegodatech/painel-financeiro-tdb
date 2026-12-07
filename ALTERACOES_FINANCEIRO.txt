@@ -1,3 +1,8 @@
+V2.24 (app TDB v2.24 + servidor 2.24)
+- Conferir extrato: nomes que o banco escreve colados e o cadastro escreve separados agora batem como nome completo (ex.: cadastro "Centro-Sul Veiculos" / "Centro Sul Veiculos" e extrato "Centrosul Veiculos LTDA").
+- Testado com o extrato Sicoob de 01 a 07/12/2026: o leitor encontra as 37 entradas recebidas (35 Pix + 1 TED + 1 transferencia Pix), incluindo a Centrosul Veiculos.
+- sync.js NAO foi alterado.
+
 V2.23 (app TDB v2.23 + servidor 2.23)
 - Conferir extrato: CORRIGIDO um defeito na leitura do Sicoob. A linha "Pix recebido" era contada como parte do nome de quem pagou, entao o programa achava que o pagador tinha mais palavras do que tem e as regras de "nome parcial" nunca funcionavam. Agora so o nome de quem pagou conta como nome; recados (ex.: "mensalidade Yuri") ainda ajudam a achar o aluno.
 - Nome OU sobrenome (1o ou ultimo nome da coluna Pai/Responsavel) que bate com quem pagou agora e aceito, junto com o VALOR EXATO: se for a unica opcao possivel (nenhum outro aluno serve para aquele Pix e nenhum outro Pix serve para aquele aluno), vira ✓ ("Valor e nome (parcial)"). Se houver mais de uma possibilidade, continua em "Para voce olhar".
