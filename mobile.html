@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-21";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-22";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-21"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-22"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2014,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-21"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-21"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-21"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-22"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-22"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-22"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2046,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-21-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-22-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -15559,6 +15559,29 @@ function salvarTudoAgora() {
         persist(prox);
         return true;
     }
+    function baixarPeloExtrato(lista) {
+        var atual = __transLatestRef.current;
+        if (!Array.isArray(atual) || !lista || !lista.length)
+            return false;
+        if (bloquearEdicaoSeEncerrado_())
+            return false;
+        var h0 = new Date(), em = h0.getFullYear() + '-' + String(h0.getMonth() + 1).padStart(2, '0') + '-' + String(h0.getDate()).padStart(2, '0');
+        var mapa = {}; lista.forEach(function (b) { mapa[b.id] = b; });
+        var prox = atual.map(function (t) {
+            var b = mapa[t.id];
+            if (!b || t.status === 'Pago') return t;
+            var valor = TDBFinance.money(TDBFinance.received(t) + TDBFinance.debt(t));
+            var bn = ''; BANCOS.forEach(function (x) { if (!bn && b.banco && tdbNorm(x) === tdbNorm(b.banco)) bn = x; });
+            var patch = { status: 'Pago', valor: valor, data: b.data || em };
+            if (t.valorDevido != null && t.valorDevido !== '') patch.valorDevido = valor;
+            if (bn) patch.banco = bn;
+            patch.conferido = { st: 'ok', em: em, banco: bn || b.banco || '', motivo: 'Baixa pelo extrato (' + (b.motivo || '') + ')', v: valor, fp: b.fp, baixaAuto: true, antes: { status: t.status || 'Pendente', valor: t.valor == null ? null : t.valor, data: t.data || '', banco: t.banco || '' } };
+            return __assign(__assign({}, t), patch);
+        });
+        __transLatestRef.current = prox;
+        persist(prox);
+        return true;
+    }
     function marcarConferidos(mapa) {
         var atual = __transLatestRef.current;
         if (!Array.isArray(atual) || !mapa)
@@ -17853,9 +17876,23 @@ function tdbBancoDoTexto(texto) {
     return null;
 }
 /* lancs: [{id, nome, partes:[...], valor, banco}] · entradas: saída de tdbParseExtrato · tol: tolerância de valor em R$ */
-function tdbConferir(entradas, lancs, tol) {
+/* V2.22: "impressão digital" de cada Pix do extrato (banco, data, valor, começo do texto + nº de ocorrência), para reconhecer o que já foi lido em extratos anteriores */
+function tdbFpsDe(entradas) {
+    var c = {};
+    return entradas.map(function (e) {
+        var f = [tdbNorm(e.banco || ''), tdbDiaMes(e.data), ((e.valores && e.valores[0]) || 0).toFixed(2), tdbNorm(e.texto || '').slice(0, 40)].join('|');
+        c[f] = (c[f] || 0) + 1; return f + '#' + c[f];
+    });
+}
+function tdbDataIsoPix(d) {
+    var dm = tdbDiaMes(d); if (!dm) return '';
+    var dd = +dm.slice(0, 2), mm = +dm.slice(3), hoje = new Date(), y = hoje.getFullYear();
+    if (new Date(y, mm - 1, dd) > hoje) y--;
+    return y + '-' + ('0' + mm).slice(-2) + '-' + ('0' + dd).slice(-2);
+}
+function tdbConferir(entradas, lancs, tol, pre) {
     tol = tol || 0;
-    var usada = entradas.map(function () { return false; });
+    var usada = entradas.map(function (e, i) { return !!(pre && pre[i]); });
     var res = {};
     function nivel(l, ent) {
         var m = 0; l.partes.forEach(function (p) { var n = tdbNomeCasa(p, ent); if (n > m) m = n; });
@@ -18079,6 +18116,7 @@ function ConferirExtratoTDB(p) {
     var _ld = useState(false), lendo = _ld[0], setLendo = _ld[1];
     var _r = useState(null), resultado = _r[0], setResultado = _r[1];
     var _k = useState({}), marc = _k[0], setMarc = _k[1];
+    var _mb = useState({}), marcB = _mb[0], setMarcB = _mb[1];
     var _fl = useState('atencao'), filtro = _fl[0], setFiltro = _fl[1];
     var _bq = useState(''), busca = _bq[0], setBusca = _bq[1];
     var _e = useState(''), erro = _e[0], setErro = _e[1];
@@ -18134,14 +18172,14 @@ function ConferirExtratoTDB(p) {
         if (festas) return (p.linhasFesta || []).filter(function (r) {
             var st = _festasStatus(r);
             return (st === 'Pago' || st === 'Parcial') && _festasNumero(r.valor) > 0 && tdbNorm(r.banco) !== 'DINHEIRO';
-        }).map(function (r) { var pt = r.pai != null ? tdbPaiPartes(r.pai) : tdbPaisDoAluno(p.transacoes, r.nome); return { id: r.id, nome: r.nome, pai: pt.join(' / '), partes: pt, valor: _festasNumero(r.valor), banco: r.banco || '', data: r.data || '' }; });
+        }).map(function (r) { var pt = r.pai != null ? tdbPaiPartes(r.pai) : tdbPaisDoAluno(p.transacoes, r.nome); return { id: r.id, nome: r.nome, pai: pt.join(' / '), partes: pt, valor: _festasNumero(r.valor), banco: r.banco || '', data: r.data || '', conf: r.conferido || null }; });
         return (p.entradas || []).filter(function (t) {
             var c = String(t.categoria || '');
             return (c.indexOf('Mensalidade - ') === 0 || c.indexOf('Conv\u00EAnio - ') === 0) && t.mes === mm && tdbNorm(t.banco) !== 'DINHEIRO' && TDBFinance.received(t) > 0;
         }).map(function (t) {
             var emp = String(t.categoria || '').indexOf('Conv\u00EAnio - ') === 0, nome = nomeExibicao(t.categoria), partes = tdbPaiPartes(t.pai);
             if (emp) partes = [nome].concat(partes);
-            return { id: t.id, nome: nome, pai: t.pai || '', partes: partes, valor: TDBFinance.received(t), banco: t.banco || '', data: t.data || '' };
+            return { id: t.id, nome: nome, pai: t.pai || '', partes: partes, valor: TDBFinance.received(t), banco: t.banco || '', data: t.data || '', conf: t.conferido || null };
         });
     }
     function conferir() {
@@ -18149,11 +18187,47 @@ function ConferirExtratoTDB(p) {
         var ls = lancamentos();
         if (!ls.length) { setErro(festas ? 'Não há pagamentos marcados como Pago (fora dinheiro) nesta festa para conferir.' : 'Não há mensalidades pagas (fora dinheiro) em ' + mes + ' para conferir. Confira o mês.'); return; }
         if (!todasEntradas.length) { setErro('Anexe o PDF do extrato (ou cole o texto) antes de conferir.'); return; }
-        var r = tdbConferir(todasEntradas, ls, parseFloat(tolStr) || 0);
+        var tolN = parseFloat(tolStr) || 0;
+        var fps = tdbFpsDe(todasEntradas), jaSet = {}, pre = {};
+        function jaFirme(l) { var c = l.conf; return !!(c && c.st === 'ok' && c.fp && (c.v === undefined || c.v === null || Math.abs(c.v - l.valor) < 0.005)); }
+        ls.forEach(function (l) { if (jaFirme(l)) jaSet[l.conf.fp] = true; });
+        fps.forEach(function (fp, i) { if (jaSet[fp]) pre[i] = true; });
+        var lsM = ls.filter(function (l) { return !jaFirme(l); });
+        var r = tdbConferir(todasEntradas, lsM, tolN, pre);
+        function emTxt(em) { var d = tdbDiaMes(em); return d || 'antes'; }
+        ls.forEach(function (l) {
+            var c = l.conf; if (!(c && c.st === 'ok')) return;
+            if (jaFirme(l) || r.res[l.id].st !== 'ok') r.res[l.id] = { st: 'ok', tipo: 'ja', entrada: -1, ja: true, motivo: 'Já conferido em ' + emTxt(c.em) + ' (não é desfeito por um extrato novo)' };
+        });
+        /* baixa dos pendentes: só entradas do extrato que sobraram e que batem em nome e valor com quem ainda está pendente */
+        var baixas = [];
+        if (!festas && p.onBaixar) {
+            var pend = (p.entradas || []).filter(function (t) {
+                var c = String(t.categoria || '');
+                return (c.indexOf('Mensalidade - ') === 0 || c.indexOf('Conv\u00EAnio - ') === 0) && t.mes === mes && t.status !== 'Pago' && TDBFinance.debt(t) > 0 && !TDBFinance.sharedTuition(p.entradas, t) && tdbPaiPartes(t.pai).length;
+            }).map(function (t) {
+                var emp = String(t.categoria || '').indexOf('Conv\u00EAnio - ') === 0, nome = nomeExibicao(t.categoria), partes = tdbPaiPartes(t.pai);
+                if (emp) partes = [nome].concat(partes);
+                return { id: t.id, nome: nome, pai: t.pai || '', partes: partes, valor: TDBFinance.debt(t), banco: '', data: '' };
+            });
+            if (pend.length && r.sobras.length) {
+                var sob = r.sobras, rp = tdbConferir(sob, pend, tolN);
+                pend.forEach(function (l) {
+                    var q = rp.res[l.id];
+                    if (!q || q.entrada < 0) return;
+                    var sure = q.st === 'ok' && (q.tipo === 'ok' || q.tipo === 'soma');
+                    if (!sure && q.tipo !== 'nome') return;
+                    var ent = sob[q.entrada];
+                    baixas.push({ id: l.id, nome: l.nome, partes: l.partes, valor: l.valor, entrada: ent, fp: fps[todasEntradas.indexOf(ent)], tipo: q.tipo, sure: sure, motivo: q.motivo });
+                });
+            }
+        }
+        var mb = {}; baixas.forEach(function (b) { if (b.sure) mb[b.id] = true; });
+        setMarcB(mb);
         var m = {};
         ls.forEach(function (l) { if (r.res[l.id].st === 'ok') m[l.id] = true; });
         setMarc(m); setFiltro('atencao');
-        setResultado({ lancs: ls, res: r.res, sobras: r.sobras, entradas: todasEntradas, nArq: arquivos.length, bancos: arquivos.map(function (a) { return a.banco; }).filter(function (b, i, s) { return b && s.indexOf(b) === i; }) });
+        setResultado({ lancs: ls, res: r.res, sobras: r.sobras, fps: fps, baixas: baixas, entradas: todasEntradas, nArq: arquivos.length, bancos: arquivos.map(function (a) { return a.banco; }).filter(function (b, i, s) { return b && s.indexOf(b) === i; }) });
     }
     function contar(st) { return resultado.lancs.filter(function (l) { return resultado.res[l.id].st === st; }).length; }
     function salvar() {
@@ -18161,6 +18235,7 @@ function ConferirExtratoTDB(p) {
         var mapa = {};
         resultado.lancs.forEach(function (l) {
             var r = resultado.res[l.id], st = r.st;
+            if (r.ja && marc[l.id]) return; /* já conferido antes e continua marcado: mantém o ✓ original */
             var manual = false;
             if (marc[l.id]) { st = 'ok'; if (r.st !== 'ok') manual = true; }
             else if (r.st === 'ok') st = 'olhar';
@@ -18168,7 +18243,8 @@ function ConferirExtratoTDB(p) {
             if (st === 'ok' && r.st !== 'ok') motivo = 'Confirmado por você (baixa manual)';
             if (st === 'olhar' && r.st === 'ok') motivo = 'Você desmarcou a conferência';
             var ent = r.entrada >= 0 ? resultado.entradas[r.entrada] : null;
-            mapa[l.id] = { st: st, em: em, banco: (ent && ent.banco) || l.banco || '', motivo: motivo };
+            mapa[l.id] = { st: st, em: em, banco: (ent && ent.banco) || l.banco || '', motivo: motivo, v: l.valor };
+            if (st === 'ok' && ent && resultado.fps && resultado.fps[r.entrada]) mapa[l.id].fp = resultado.fps[r.entrada];
             if (manual) { mapa[l.id].manual = true; mapa[l.id].antes = r.st; mapa[l.id].motivoAntes = r.motivo || ''; }
         });
         var ok = p.onSalvar(mapa);
@@ -18176,7 +18252,7 @@ function ConferirExtratoTDB(p) {
         if (typeof mostrarToast === 'function') mostrarToast(festas ? 'Conferência salva na lista da festa.' : 'Conferência salva na lista de mensalidades.');
         p.onFechar();
     }
-    function novaConferencia() { setResultado(null); setArquivos([]); setTexto(''); setVerTexto(false); setErro(''); setMarc({}); }
+    function novaConferencia() { setResultado(null); setArquivos([]); setTexto(''); setVerTexto(false); setErro(''); setMarc({}); setMarcB({}); }
     var cores = { ok: '#1fa86b', olhar: '#d99a00', nao: '#d93a4a' };
     var card = {};
     var inp = { width: '100%', boxSizing: 'border-box', padding: '11px 14px', fontSize: 14, fontWeight: 600, fontFamily: 'inherit' };
@@ -18184,14 +18260,14 @@ function ConferirExtratoTDB(p) {
     var btn = { padding: '11px 18px', fontWeight: 700, fontSize: 14, cursor: 'pointer' };
     var btnMain = Object.assign({}, btn, { fontSize: 15, padding: '12px 22px' });
     function tag(tipo, dif) {
-        var map = { ok: ['✓ Bateu', 'ok'], soma: ['✓ Bateu (soma)', 'ok'], data: ['✓ Bateu (valor e data)', 'ok'], nome: ['⚠ Nome parecido', 'olhar'], valor: ['⚠ Valor diferente (' + brlSinal(dif || 0) + ')', 'olhar'], valoriguala: ['⚠ Valor igual, nome diferente', 'olhar'], semnome: ['⚠ Sem responsável', 'olhar'], nao: ['✕ Não achei', 'nao'] };
+        var map = { ja: ['✓ Já conferido', 'ok'], ok: ['✓ Bateu', 'ok'], soma: ['✓ Bateu (soma)', 'ok'], data: ['✓ Bateu (valor e data)', 'ok'], nome: ['⚠ Nome parecido', 'olhar'], valor: ['⚠ Valor diferente (' + brlSinal(dif || 0) + ')', 'olhar'], valoriguala: ['⚠ Valor igual, nome diferente', 'olhar'], semnome: ['⚠ Sem responsável', 'olhar'], nao: ['✕ Não achei', 'nao'] };
         var m = map[tipo] || map.nao, c = cores[m[1]];
         return h('span', { style: { display: 'inline-block', padding: '4px 11px', borderRadius: 999, fontWeight: 800, fontSize: 12, whiteSpace: 'nowrap', color: c, background: 'color-mix(in srgb, ' + c + ' 16%, transparent)', border: '1px solid color-mix(in srgb, ' + c + ' 35%, transparent)' } }, m[0]);
     }
     function bancoTag(b) { return b ? h('span', { style: { background: 'color-mix(in srgb, #4a63d6 14%, transparent)', color: '#4a63d6', fontWeight: 800, fontSize: 10.5, padding: '2px 7px', borderRadius: 999, marginRight: 6, whiteSpace: 'nowrap' } }, b) : null; }
     function achado(r) {
         var ent = r.entrada >= 0 ? ENTS[r.entrada] : null;
-        if (!ent) return h('span', { style: { color: COLORS.inkSoft, fontSize: 12.5 } }, '— não encontrei no extrato');
+        if (!ent) return h('span', { style: { color: COLORS.inkSoft, fontSize: 12.5 } }, (r.ja ? '— já conferido antes; não precisa estar neste extrato' : '— não encontrei no extrato'));
         return h('span', { style: { fontSize: 12.5 } }, bancoTag(ent.banco), (ent.data ? ent.data + ' · ' : '') + ent.texto.slice(0, 48) + ' · ' + ent.valores[0].toFixed(2).replace('.', ','));
     }
     var ENTS = resultado ? resultado.entradas : [];
@@ -18296,6 +18372,32 @@ function ConferirExtratoTDB(p) {
             listaAchados.length ? [
                 h('input', { key: 'q', type: 'search', value: busca, onChange: function (e) { setBusca(e.target.value); }, placeholder: 'Buscar aluno…', 'aria-label': 'Buscar entre os conferidos', style: { font: 'inherit', fontSize: 13, padding: '7px 14px', borderRadius: 999, border: '1px solid ' + COLORS.lineSoft, background: 'transparent', color: COLORS.ink, width: 170, maxWidth: '100%' } }),
                 h('button', { key: 'b', type: 'button', className: 'tdb-cfp-btn', onClick: function () { marcarAchados(!todosMarcados); }, style: { padding: '7px 13px', fontWeight: 700, fontSize: 12.5, cursor: 'pointer' } }, todosMarcados ? 'Desmarcar todos' : 'Marcar todos')] : null);
+        var baixasL = resultado.baixas || [];
+        var nBx = baixasL.filter(function (b) { return !!marcB[b.id]; }).length;
+        function baixar() {
+            var lista = baixasL.filter(function (b) { return !!marcB[b.id]; }).map(function (b) { return { id: b.id, valor: b.valor, data: tdbDataIsoPix(b.entrada.data), banco: b.entrada.banco || '', fp: b.fp, motivo: b.motivo }; });
+            if (!lista.length) return;
+            if (!window.confirm('Dar baixa em ' + lista.length + (lista.length === 1 ? ' pagamento' : ' pagamentos') + ' de ' + mes + '? Eles passam para Pago, com a data e o banco do extrato.')) return;
+            var okB = p.onBaixar(lista);
+            if (okB === false) { setErro('Não consegui dar baixa agora (o ano pode estar encerrado).'); return; }
+            var feitos = {}; lista.forEach(function (b) { feitos[b.id] = true; });
+            setResultado(function (r0) { return Object.assign({}, r0, { baixas: (r0.baixas || []).filter(function (b) { return !feitos[b.id]; }) }); });
+            setErro('');
+            if (typeof mostrarToast === 'function') mostrarToast('Baixa feita em ' + lista.length + (lista.length === 1 ? ' pagamento.' : ' pagamentos.'));
+        }
+        var painelBaixa = baixasL.length ? painelConf('Pagaram no extrato e ainda estão pendentes', baixasL.length, cores.ok,
+            [h('div', { key: 'dica', style: { padding: '0 16px 10px', fontSize: 12.5, color: COLORS.inkSoft, lineHeight: 1.4 } }, 'Nome e valor batem com uma entrada do extrato. Os marcados serão passados para Pago ao apertar o botão. Os de nome parcial vêm desmarcados: confira antes.')].concat(baixasL.map(function (b) {
+                var ent = b.entrada;
+                return h('div', { key: b.id, className: 'tdb-cfp-linha', style: { display: 'flex', gap: 12, alignItems: 'flex-start', padding: '11px 16px', borderTop: '1px solid ' + COLORS.lineSoft } },
+                    h('div', { style: { paddingTop: 2 } }, h('input', { type: 'checkbox', 'aria-label': 'Dar baixa em ' + b.nome, checked: !!marcB[b.id], onChange: function () { var o = Object.assign({}, marcB); o[b.id] = !o[b.id]; setMarcB(o); }, style: { width: 18, height: 18, accentColor: '#1fa86b' } })),
+                    h('div', { style: { flex: 1, minWidth: 0 } },
+                        h('div', { style: { fontWeight: 800, fontSize: 13.5, color: COLORS.ink, wordBreak: 'break-word' } }, b.nome),
+                        h('div', { style: { fontSize: 12, color: COLORS.inkSoft, wordBreak: 'break-word' } }, b.partes.length ? b.partes.join(' / ') : '—'),
+                        h('div', { style: { marginTop: 4, wordBreak: 'break-word' } }, h('span', { style: { fontSize: 12.5 } }, bancoTag(ent.banco), (ent.data ? ent.data + ' · ' : '') + ent.texto.slice(0, 48) + ' · ' + ent.valores[0].toFixed(2).replace('.', ','))),
+                        h('div', { style: { marginTop: 5, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } }, tag(b.sure ? 'ok' : 'nome'), b.motivo ? h('span', { style: { fontSize: 11.5, color: COLORS.inkSoft, lineHeight: 1.35 } }, b.motivo) : null)),
+                    h('div', { className: 'mono', style: { whiteSpace: 'nowrap', fontWeight: 700, fontSize: 13, color: COLORS.ink } }, brl(b.valor)));
+            }))
+            , h('button', { key: 'bx', type: 'button', className: 'tdb-cfp-btn tdb-cfp-main', disabled: !nBx, onClick: baixar, style: { padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: nBx ? 'pointer' : 'not-allowed', opacity: nBx ? 1 : .55 } }, 'Dar baixa em ' + nBx)) : null;
         function caixa(l) {
             var st = resultado.res[l.id].st;
             return h('input', { type: 'checkbox', 'aria-label': 'Confirmar ' + l.nome, checked: !!marc[l.id], onChange: function () { var o = Object.assign({}, marc); o[l.id] = !o[l.id]; setMarc(o); }, style: { width: 18, height: 18, accentColor: '#1fa86b' } });
@@ -18306,6 +18408,7 @@ function ConferirExtratoTDB(p) {
             h('div', { style: { fontSize: 22, fontWeight: 800, color: COLORS.ink } }, 'Conferência de ' + tituloConf),
             h('div', { style: { fontSize: 13.5, color: COLORS.inkSoft, margin: '4px 0 16px', lineHeight: 1.45 } }, (resultado.nArq ? resultado.nArq + (resultado.nArq === 1 ? ' PDF lido' : ' PDFs lidos') + nomesBancos + ' · ' : '') + resultado.entradas.length + ' entradas. Marque o que está certo e salve para aparecer o ✓ na lista ' + (festas ? 'da festa.' : 'de mensalidades.')),
             h('div', { className: 'tdb-cfp-cards', style: festas ? null : { gridTemplateColumns: 'repeat(3,1fr)' } }, cartao(contar('ok'), 'ok', '✓ Pagos e conferidos'), cartao(contar('olhar'), 'olhar', '⚠ Para você olhar'), cartao(contar('nao'), 'nao', '✕ Lançado, mas não está no extrato'), festas && cartao(sobrasVis.length, 'x', 'Pagou no extrato, sem marcar na festa', '#4a63d6')),
+            painelBaixa ? h('div', { style: { margin: '16px 0 0' } }, painelBaixa) : null,
             h('div', { className: 'tdb-cfp-duas', style: { margin: '16px 0' } }, painelEsq, painelDir, painelFalta),
             h('div', { style: { display: 'block' } },
                 h('div', null,
@@ -18935,7 +19038,7 @@ function Mensalidades(_a) {
         } }, React.createElement(Check, { size: 14 }), "Conferir extrato"), cfSelos.length > 0 && React.createElement("button", { type: "button", className: "tdb-cf-btn", onClick: limparCertinhos, title: "Tirar todos os certinhos para conferir de novo com outro extrato", style: {
             background: 'none', border: "1px solid ".concat(COLORS.line), borderRadius: 7, cursor: 'pointer', padding: '9px 12px',
             display: 'flex', alignItems: 'center', gap: 5, color: COLORS.inkSoft, fontSize: 13, fontWeight: 600, height: 39, boxSizing: 'border-box',
-        } }, "Limpar certinhos (" + cfSelos.length + ")"), conferirAberto && React.createElement(ConferirExtratoTDB, { entradas: entradas, mesInicial: filtroMes !== 'TODOS' ? filtroMes : (MESES[new Date().getMonth()] || 'SETEMBRO'), onFechar: function () { setConferirAberto(false); }, onSalvar: function (mapa) { return marcarConferidos ? marcarConferidos(mapa) : false; } }), React.createElement("button", { onClick: function () { return setPrivadoDetalhes(function (v) { return !v; }); }, title: privadoDetalhes ? 'Mostrar valores da lista' : 'Esconder valores da lista', style: {
+        } }, "Limpar certinhos (" + cfSelos.length + ")"), conferirAberto && React.createElement(ConferirExtratoTDB, { entradas: entradas, mesInicial: filtroMes !== 'TODOS' ? filtroMes : (MESES[new Date().getMonth()] || 'SETEMBRO'), onFechar: function () { setConferirAberto(false); }, onSalvar: function (mapa) { return marcarConferidos ? marcarConferidos(mapa) : false; }, onBaixar: function (lista) { return baixarPeloExtrato(lista); } }), React.createElement("button", { onClick: function () { return setPrivadoDetalhes(function (v) { return !v; }); }, title: privadoDetalhes ? 'Mostrar valores da lista' : 'Esconder valores da lista', style: {
             background: 'none', border: "1px solid ".concat(COLORS.line), borderRadius: 7, cursor: 'pointer', padding: '9px 12px',
             display: 'flex', alignItems: 'center', gap: 5, color: COLORS.inkSoft, fontSize: 13, fontWeight: 600, height: 39, boxSizing: 'border-box',
         } }, privadoDetalhes ? React.createElement(EyeOff, { size: 14 }) : React.createElement(Eye, { size: 14 }), privadoDetalhes ? 'Lista oculta' : 'Ocultar lista')), semFiltroNenhum && filtradasCompleto.length > 100 && (React.createElement("div", { style: { fontSize: 13, color: COLORS.gold, background: COLORS.goldSoft, borderRadius: 8, padding: '8px 12px' } }, "Mostrando s\u00F3 os 100 primeiros de ", filtradasCompleto.length, " registros \u2014 escolha um m\u00EAs ou busque um nome pra ver o resto (evita travar a tela).")), React.createElement("datalist", { id: "convenios-lista" }, CONVENIOS_CONHECIDOS.map(function (c) { return React.createElement("option", { key: c, value: c }); })), React.createElement("datalist", { id: "valores-fotos-lista" }, valoresConhecidos.map(function (v, i) { return (React.createElement("option", { key: i, value: formatBRLNumber(v) })); })), (function () { var m = {}; filtradasCompleto.forEach(function (t) { if (t.status === 'Pago' && TDBFinance.student(t)) { var k = t.mes + '|' + TDBFinance.norm(t.categoria) + '|' + TDBFinance.num(t.valor); (m[k] = m[k] || []).push(t); } }); var d = Object.keys(m).filter(function (k) { return m[k].length > 1; }).map(function (k) { return nomeExibicao(m[k][0].categoria) + " (" + String(m[k][0].mes).charAt(0) + String(m[k][0].mes).slice(1).toLowerCase() + ")"; }); return d.length ? React.createElement("div", { role: "note", style: { margin: "0 0 10px", padding: "8px 12px", border: "1px solid #E0AE3C", borderRadius: 8, background: "rgba(224, 174, 60, 0.12)", color: COLORS.ink, fontSize: 12.5, fontWeight: 600 } }, "\u26A0 Poss\u00EDvel lan\u00E7amento duplicado (mesma mensalidade paga mais de uma vez, com o mesmo valor): ", d.slice(0, 8).join(", "), d.length > 8 ? " e mais " + (d.length - 8) : "", ". Se for engano, exclua uma das linhas.") : null; })(), React.createElement(TabelaMensalidades, __assign(__assign({ titulo: "Alunos", itens: alunosLista, contagemAlunos: contagemAlunosLista, mostrarDetalhes: true }, linhaHandlers), { modoPrivado: privadoDetalhes })), React.createElement(TabelaMensalidades, __assign(__assign({ titulo: "Empresas / Conv\u00EAnios", itens: empresasLista, mostrarDetalhes: false }, linhaHandlers), { modoPrivado: privadoDetalhes })), outrosLista.length > 0 && React.createElement(TabelaMensalidades, __assign(__assign({ titulo: "Outros", itens: outrosLista, mostrarDetalhes: false }, linhaHandlers), { modoPrivado: privadoDetalhes }))));

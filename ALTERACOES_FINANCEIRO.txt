@@ -1,3 +1,12 @@
+V2.22 (app TDB v2.22 + servidor 2.22)
+- Conferir extrato agora LEMBRA o que ja foi lido: cada Pix que bateu com um aluno guarda uma "impressao digital" (banco, data, valor, nome). Voce pode subir o extrato varias vezes no mes (dia 1, dia 5, dia 10...) que o programa nao conta o mesmo Pix duas vezes.
+- Um certinho verde NUNCA volta atras sozinho: se o extrato novo nao traz o Pix antigo, o aluno continua verde ("Ja conferido em dd/mm"). So some se voce desmarcar a caixinha ou usar "limpar certinhos".
+- Nova caixa "Pagaram no extrato e ainda estao pendentes" (so em Mensalidades): Pix que sobraram do extrato e batem em nome e valor com quem esta Pendente/Parcial no mes. Os que batem certinho vem marcados; os de nome parcial vem desmarcados. Botao "Dar baixa em N" passa para Pago, com a data do Pix e o banco, e coloca o certinho verde.
+- Mensalidades compartilhadas entre irmaos com pagamento parcial NAO entram na baixa automatica (continuam manuais).
+- Nada e baixado sem voce marcar e confirmar. A baixa guarda como estava antes (status, valor, data, banco) no registro, mas ainda nao ha botao de desfazer: para voltar, use Editar na linha.
+- Festas: ganha a memoria dos Pix e o verde que nao desfaz; a baixa automatica fica so em Mensalidades.
+- sync.js NAO foi alterado.
+
 V2.21 (app TDB v2.21 + servidor 2.21)
 - Mensalidades: os filtros agora aceitam VARIAS opcoes ao mesmo tempo, com caixinhas (mesmo estilo de Banco e Convenio, e do seletor de meses de Lancamentos).
 - Mes: marque quantos meses quiser (atalhos: Todos, Mes atual + anterior, Ano todo). Digitando o nome do aluno na busca, aparecem as mensalidades dele em todos os meses marcados, em ordem de mes.
