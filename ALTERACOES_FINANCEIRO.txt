@@ -1,3 +1,8 @@
+V2.32 (app TDB v2.32 + servidor 2.32)
+- Mensalidades: no titulo de "Alunos" aparece o total de pagamentos somando as empresas, ex.: "· 37 pagamentos (36 alunos + 1 empresa)". Respeita todos os filtros (banco Sicoob/Itau/BTG, mes, status...). So aparece quando ha empresa/outros na lista.
+- Os numeros de cada tabela continuam iguais; o "36 alunos" aqui conta linhas (irmaos = 1 linha).
+- sync.js NAO foi alterado.
+
 V2.31 (app TDB v2.31 + servidor 2.31)
 - CORRIGIDO: o botao "Salvar conferencia ... e dar baixa" nao fazia nada na v2.30 (erro meu: a funcao da baixa nao chegava na tela de Mensalidades). Agora ela e repassada corretamente.
 - O botao passa a mostrar "Salvando... aguarde" ao clicar e, se algo der errado, aparece uma mensagem de erro em vez de ficar mudo.

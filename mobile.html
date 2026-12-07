@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-31";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-32";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-31"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-32"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2014,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-31"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-31"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-31"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-32"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-32"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-32"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2046,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-31-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-32-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -17399,7 +17399,7 @@ function TabelaMensalidades(_a) {
     var td = { padding: '9px 8px', fontSize: 12.5, color: COLORS.ink, borderTop: "1px solid ".concat(COLORS.lineSoft), verticalAlign: 'middle' };
     var inputCell = __assign(__assign({}, inputStyle), { padding: '5px 7px', fontSize: 12.5, width: '100%', minWidth: 70, boxSizing: 'border-box' });
     var _f = useState(null), linhaSelecionada = _f[0], setLinhaSelecionada = _f[1];
-    return (React.createElement("div", { className: "mensalidades-tabela-card", style: { background: COLORS.paperCard, border: "1px solid ".concat(COLORS.line), borderRadius: 10, overflow: 'hidden' } }, React.createElement("div", { className: "mensalidades-tabela-header", style: { padding: '13px 18px', background: COLORS.paperCard, borderBottom: "1px solid ".concat(COLORS.line), fontSize: 13.5, fontWeight: 700, color: COLORS.ink, display: 'flex', alignItems: 'center', justifyContent: 'space-between' } }, React.createElement("span", null, titulo, " ", React.createElement("span", { style: { fontWeight: 500, color: COLORS.inkSoft } }, "(", modoPrivado ? '••' : (titulo === 'Alunos' ? (contagemAlunos != null ? contagemAlunos.alunos : TDBFinance.listed(itens).alunos) : itens.length), ")"), titulo === 'Alunos' && !modoPrivado && (function () { var c = contagemAlunos != null ? contagemAlunos : TDBFinance.listed(itens); return c.linhas !== c.alunos ? React.createElement("span", { className: "tdb-contagem-linhas", title: "Cada linha de irm\u00E3os conta 2 alunos", style: {whiteSpace:"nowrap", fontWeight: 500, color: COLORS.inkSoft, fontSize: 11.5, marginLeft: 8 } }, "\u00B7 ", c.linhas, " linhas") : null; })(), titulo === 'Alunos' && !modoPrivado && tdbCfResumo(itens))), itens.length === 0 ? (React.createElement("div", { style: { textAlign: 'center', color: COLORS.inkSoft, padding: '28px 0', fontSize: 14 } }, "Nenhum registro encontrado.")) : (React.createElement("div", { className: "mensalidades-table-scroll", style: { overflowX: 'auto' } }, React.createElement("table", { className: mostrarDetalhes ? "tabela-mensalidades mensalidades-detalhes" : "tabela-mensalidades mensalidades-resumida", style: { width: '100%', minWidth: mostrarDetalhes ? 1180 : 760, borderCollapse: 'collapse', tableLayout: 'fixed' } }, React.createElement("colgroup", null, React.createElement("col", { style: { width: mostrarDetalhes ? '17%' : '30%' } }), mostrarDetalhes && React.createElement("col", { style: { width: '6%' } }), React.createElement("col", { style: { width: mostrarDetalhes ? '9%' : '18%' } }), React.createElement("col", { style: { width: mostrarDetalhes ? '7%' : '12%' } }), React.createElement("col", { style: { width: mostrarDetalhes ? '7%' : '12%' } }), mostrarDetalhes && React.createElement("col", { style: { width: '13%' } }), mostrarDetalhes && React.createElement("col", { style: { width: '12%' } }), mostrarDetalhes && React.createElement("col", { style: { width: '10%' } }), React.createElement("col", { style: { width: mostrarDetalhes ? '9%' : '12%' } }), React.createElement("col", { style: { width: mostrarDetalhes ? '10%' : '16%' } })), React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", { style: th }, "Nome"), mostrarDetalhes && React.createElement("th", { style: th }, "Nota"), React.createElement("th", { style: th }, "Valor"), React.createElement("th", { style: th }, "Status"), React.createElement("th", { style: th }, "Banco"), mostrarDetalhes && React.createElement("th", { style: th }, "Pai / Respons\u00E1vel"), mostrarDetalhes && React.createElement("th", { style: th }, "Tirar nota"), mostrarDetalhes && React.createElement("th", { style: th }, "Conv\u00EAnio"), React.createElement("th", { style: th }, "Data"), React.createElement("th", { style: __assign(__assign({}, th), { textAlign: 'center' }) }, "A\u00E7\u00F5es"))), React.createElement("tbody", null, itens.map(function (t) {
+    return (React.createElement("div", { className: "mensalidades-tabela-card", style: { background: COLORS.paperCard, border: "1px solid ".concat(COLORS.line), borderRadius: 10, overflow: 'hidden' } }, React.createElement("div", { className: "mensalidades-tabela-header", style: { padding: '13px 18px', background: COLORS.paperCard, borderBottom: "1px solid ".concat(COLORS.line), fontSize: 13.5, fontWeight: 700, color: COLORS.ink, display: 'flex', alignItems: 'center', justifyContent: 'space-between' } }, React.createElement("span", null, titulo, " ", React.createElement("span", { style: { fontWeight: 500, color: COLORS.inkSoft } }, "(", modoPrivado ? '••' : (titulo === 'Alunos' ? (contagemAlunos != null ? contagemAlunos.alunos : TDBFinance.listed(itens).alunos) : itens.length), ")"), titulo === 'Alunos' && !modoPrivado && (function () { var c = contagemAlunos != null ? contagemAlunos : TDBFinance.listed(itens); return c.linhas !== c.alunos ? React.createElement("span", { className: "tdb-contagem-linhas", title: "Cada linha de irm\u00E3os conta 2 alunos", style: {whiteSpace:"nowrap", fontWeight: 500, color: COLORS.inkSoft, fontSize: 11.5, marginLeft: 8 } }, "\u00B7 ", c.linhas, " linhas") : null; })(), titulo === 'Alunos' && !modoPrivado && contagemAlunos != null && (contagemAlunos.emp + contagemAlunos.outros) > 0 && React.createElement("span", { className: "tdb-contagem-total", title: "Linhas de alunos + empresas/convênios + outros, com os filtros atuais", style: { whiteSpace: "nowrap", fontWeight: 600, color: COLORS.inkSoft, fontSize: 11.5, marginLeft: 8 } }, "\u00B7 ", contagemAlunos.linhas + contagemAlunos.emp + contagemAlunos.outros, " pagamentos (", contagemAlunos.linhas, contagemAlunos.linhas === 1 ? " aluno" : " alunos", " + ", contagemAlunos.emp, contagemAlunos.emp === 1 ? " empresa" : " empresas", contagemAlunos.outros ? " + " + contagemAlunos.outros + " outros" : "", ")"), titulo === 'Alunos' && !modoPrivado && tdbCfResumo(itens))), itens.length === 0 ? (React.createElement("div", { style: { textAlign: 'center', color: COLORS.inkSoft, padding: '28px 0', fontSize: 14 } }, "Nenhum registro encontrado.")) : (React.createElement("div", { className: "mensalidades-table-scroll", style: { overflowX: 'auto' } }, React.createElement("table", { className: mostrarDetalhes ? "tabela-mensalidades mensalidades-detalhes" : "tabela-mensalidades mensalidades-resumida", style: { width: '100%', minWidth: mostrarDetalhes ? 1180 : 760, borderCollapse: 'collapse', tableLayout: 'fixed' } }, React.createElement("colgroup", null, React.createElement("col", { style: { width: mostrarDetalhes ? '17%' : '30%' } }), mostrarDetalhes && React.createElement("col", { style: { width: '6%' } }), React.createElement("col", { style: { width: mostrarDetalhes ? '9%' : '18%' } }), React.createElement("col", { style: { width: mostrarDetalhes ? '7%' : '12%' } }), React.createElement("col", { style: { width: mostrarDetalhes ? '7%' : '12%' } }), mostrarDetalhes && React.createElement("col", { style: { width: '13%' } }), mostrarDetalhes && React.createElement("col", { style: { width: '12%' } }), mostrarDetalhes && React.createElement("col", { style: { width: '10%' } }), React.createElement("col", { style: { width: mostrarDetalhes ? '9%' : '12%' } }), React.createElement("col", { style: { width: mostrarDetalhes ? '10%' : '16%' } })), React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", { style: th }, "Nome"), mostrarDetalhes && React.createElement("th", { style: th }, "Nota"), React.createElement("th", { style: th }, "Valor"), React.createElement("th", { style: th }, "Status"), React.createElement("th", { style: th }, "Banco"), mostrarDetalhes && React.createElement("th", { style: th }, "Pai / Respons\u00E1vel"), mostrarDetalhes && React.createElement("th", { style: th }, "Tirar nota"), mostrarDetalhes && React.createElement("th", { style: th }, "Conv\u00EAnio"), React.createElement("th", { style: th }, "Data"), React.createElement("th", { style: __assign(__assign({}, th), { textAlign: 'center' }) }, "A\u00E7\u00F5es"))), React.createElement("tbody", null, itens.map(function (t) {
         var emEdicao = editandoId === t.id && !(typeof window !== 'undefined' && window.innerWidth <= 760);
         return (React.createElement(React.Fragment, { key: t.id }, React.createElement("tr", { className: emEdicao ? "mensalidades-row-editando" : "mensalidades-row", "data-cf": t.conferido ? t.conferido.st : undefined, onClick: function () { return !emEdicao && setLinhaSelecionada(function (id) { return id === t.id ? id : t.id; }); }, onDoubleClick: function () { return !emEdicao && setLinhaSelecionada(null); }, style: {
                 cursor: emEdicao ? 'default' : 'pointer',
@@ -18924,7 +18924,16 @@ function Mensalidades(_a) {
     }, [entradas, filtroMes, mesesSelM, filtroStatus, filtroBanco, filtroConvenio, filtroNota, filtroData, filtroTexto]);
     var filtradas = semFiltroNenhum ? filtradasCompleto.slice(0, 100) : filtradasCompleto;
     var alunosLista = useMemo(function () { return filtradas.filter(function (t) { return t.categoria.startsWith('Mensalidade - '); }); }, [filtradas]);
-    var contagemAlunosLista = useMemo(function () { return TDBFinance.listed(filtradasCompleto); }, [filtradasCompleto]);
+    var contagemAlunosLista = useMemo(function () {
+        var c = TDBFinance.listed(filtradasCompleto), emp = 0, out = 0;
+        filtradasCompleto.forEach(function (t) {
+            var cat = String(t.categoria || '').trim(), up = cat.toUpperCase();
+            if (cat.startsWith('Mensalidade - ')) return;
+            if (cat.startsWith('Convênio - ')) { if (up !== 'CONVÊNIO - EMPRESAS (AGREGADO)' && up !== 'CONVÊNIO - TDB') emp++; }
+            else out++;
+        });
+        return { alunos: c.alunos, familias: c.familias, linhas: c.linhas, emp: emp, outros: out };
+    }, [filtradasCompleto]);
     var empresasLista = useMemo(function () { return filtradas.filter(function (t) {
         var cat = String(t.categoria || '').trim();
         var catUpper = cat.toUpperCase();
