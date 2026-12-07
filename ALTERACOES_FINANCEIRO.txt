@@ -1,3 +1,10 @@
+V2.27 (app TDB v2.27 + servidor 2.27)
+- Conferir extrato > baixa dos pendentes: o pendente aparece pelo preco CHEIO (apos o 5o dia util), mas o pai costuma pagar o preco com desconto (e vice-versa). Agora o programa tambem tenta o OUTRO preco da tabela de valores (Valores > integral/meio turno/casos especiais/avulsos): ex.: 1.562 <-> 1.483, 1.127 <-> 1.049, 1.432 <-> 1.360.
+- Se o nome do Pai/Responsavel bate E o valor e o outro preco da tabela, a sugestao vem MARCADA (etiqueta "Outro preco da tabela"). Ao dar baixa, fica registrado o valor que realmente entrou no extrato.
+- Sugestoes so por nome parcial ou com valor fora da tabela continuam DESMARCADAS.
+- Um mesmo Pix nao e mais sugerido para dois alunos; a ordem de prioridade e: nome+valor exato, nome+outro preco, nome parcial, valor diferente.
+- sync.js NAO foi alterado.
+
 V2.26 (app TDB v2.26 + servidor 2.26)
 - Conferir extrato > "Pagaram no extrato e ainda estao pendentes": agora tambem sugere quando o NOME bate mas o VALOR e diferente do pendente (ex.: pendente R$ 1.483,00 e entrou Pix de R$ 1.562,00 de "Centrosul Veiculos"). Esses vem DESMARCADOS, com a etiqueta "Valor diferente (+79,00)". Ao dar baixa neles, fica registrado o valor que realmente entrou no extrato.
 - Os que batem em nome e valor continuam vindo marcados.

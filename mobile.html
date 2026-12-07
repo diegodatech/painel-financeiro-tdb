@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-26";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-27";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-26"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-27"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2014,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-26"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-26"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-26"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-27"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-27"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-27"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2046,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-26-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-27-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -18233,15 +18233,32 @@ function ConferirExtratoTDB(p) {
                 return { id: t.id, nome: nome, pai: t.pai || '', partes: partes, valor: TDBFinance.debt(t), banco: '', data: '' };
             });
             if (pend.length && r.sobras.length) {
-                var sob = r.sobras, rp = tdbConferir(sob, pend, tolN);
+                var sob = r.sobras, altsDe = p.precosAlt || function () { return []; };
+                var rpA = tdbConferir(sob, pend, tolN);
+                /* V2.27: o pendente aparece pelo preço cheio (até/após o 5º dia útil), mas o pai costuma pagar o outro preço da tabela (ex.: 1.562 e 1.483). Tenta também o preço alternativo */
+                var pendB = pend.map(function (l) { var al = altsDe(l.valor)[0]; return al != null ? Object.assign({}, l, { valor: al, _alt: true }) : null; }).filter(Boolean);
+                var rpB = pendB.length ? tdbConferir(sob, pendB, tolN) : { res: {} };
+                var usadoE = [], fila = [];
+                function livre(ent) { return usadoE.indexOf(ent) < 0; }
+                function empilha(l, q, alt, prio) { if (!q || q.entrada < 0) return; fila.push({ l: l, q: q, alt: alt, prio: prio, ent: sob[q.entrada] }); }
                 pend.forEach(function (l) {
-                    var q = rp.res[l.id];
-                    if (!q || q.entrada < 0) return;
-                    var sure = q.st === 'ok' && (q.tipo === 'ok' || q.tipo === 'soma');
-                    if (!sure && q.tipo !== 'nome' && q.tipo !== 'nomeparc' && q.tipo !== 'valor') return;
-                    var ent = sob[q.entrada];
-                    baixas.push({ id: l.id, nome: l.nome, partes: l.partes, valor: l.valor, entrada: ent, fp: fps[todasEntradas.indexOf(ent)], tipo: q.tipo, dif: q.dif, sure: sure, motivo: q.motivo });
+                    var qA = rpA.res[l.id], qB = rpB.res[l.id];
+                    if (qA && qA.st === 'ok' && (qA.tipo === 'ok' || qA.tipo === 'soma')) empilha(l, qA, false, 0);
+                    if (qB && qB.st === 'ok' && (qB.tipo === 'ok' || qB.tipo === 'soma')) empilha(l, qB, true, 1);
+                    if (qB && qB.tipo === 'nomeparc') empilha(l, qB, true, 2);
+                    if (qA && (qA.tipo === 'nome' || qA.tipo === 'nomeparc')) empilha(l, qA, false, 3);
+                    if (qA && qA.tipo === 'valor') empilha(l, qA, false, 4);
                 });
+                fila.sort(function (x, y) { return x.prio - y.prio; });
+                var feitoL = {};
+                fila.forEach(function (it) {
+                    if (feitoL[it.l.id] || !livre(it.ent)) return;
+                    feitoL[it.l.id] = true; usadoE.push(it.ent);
+                    var sure = it.prio <= 1, q = it.q, l = it.l, ent = it.ent;
+                    var motivo = it.alt ? (sure ? 'Nome bate; ' : 'Nome parcial; ') + 'o valor é o outro preço da tabela (esperado ' + brl(l.valor) + ', entrou ' + brl(ent.valores[0]) + ')' : q.motivo;
+                    baixas.push({ id: l.id, nome: l.nome, partes: l.partes, valor: l.valor, entrada: ent, fp: fps[todasEntradas.indexOf(ent)], tipo: it.alt ? (sure ? 'ok' : 'nomeparc') : q.tipo, alt: it.alt, dif: it.alt ? ent.valores[0] - l.valor : q.dif, sure: sure, motivo: motivo });
+                });
+                baixas.sort(function (x, y) { return String(x.nome).localeCompare(String(y.nome), 'pt-BR'); });
             }
         }
         var mb = {}; baixas.forEach(function (b) { if (b.sure) mb[b.id] = true; });
@@ -18397,7 +18414,7 @@ function ConferirExtratoTDB(p) {
         var baixasL = resultado.baixas || [];
         var nBx = baixasL.filter(function (b) { return !!marcB[b.id]; }).length;
         function baixar() {
-            var lista = baixasL.filter(function (b) { return !!marcB[b.id]; }).map(function (b) { return { id: b.id, valor: b.valor, valorPix: b.tipo === 'valor' ? b.entrada.valores[0] : null, data: tdbDataIsoPix(b.entrada.data), banco: b.entrada.banco || '', fp: b.fp, motivo: b.motivo }; });
+            var lista = baixasL.filter(function (b) { return !!marcB[b.id]; }).map(function (b) { return { id: b.id, valor: b.valor, valorPix: (b.tipo === 'valor' || b.alt) ? b.entrada.valores[0] : null, data: tdbDataIsoPix(b.entrada.data), banco: b.entrada.banco || '', fp: b.fp, motivo: b.motivo }; });
             if (!lista.length) return;
             if (!window.confirm('Dar baixa em ' + lista.length + (lista.length === 1 ? ' pagamento' : ' pagamentos') + ' de ' + mes + '? Eles passam para Pago, com a data e o banco do extrato.' + (lista.some(function (b) { return b.valorPix != null; }) ? ' Nos de valor diferente, fica registrado o valor que realmente entrou no extrato.' : ''))) return;
             var okB = p.onBaixar(lista);
@@ -18416,7 +18433,7 @@ function ConferirExtratoTDB(p) {
                         h('div', { style: { fontWeight: 800, fontSize: 13.5, color: COLORS.ink, wordBreak: 'break-word' } }, b.nome),
                         h('div', { style: { fontSize: 12, color: COLORS.inkSoft, wordBreak: 'break-word' } }, b.partes.length ? b.partes.join(' / ') : '—'),
                         h('div', { style: { marginTop: 4, wordBreak: 'break-word' } }, h('span', { style: { fontSize: 12.5 } }, bancoTag(ent.banco), (ent.data ? ent.data + ' · ' : '') + ent.texto.slice(0, 48) + ' · ' + ent.valores[0].toFixed(2).replace('.', ','))),
-                        h('div', { style: { marginTop: 5, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } }, tag(b.sure ? 'ok' : (b.tipo === 'valor' ? 'valor' : 'nome'), b.dif), b.motivo ? h('span', { style: { fontSize: 11.5, color: COLORS.inkSoft, lineHeight: 1.35 } }, b.motivo) : null)),
+                        h('div', { style: { marginTop: 5, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } }, tag(b.sure ? 'ok' : (b.tipo === 'valor' ? 'valor' : 'nome'), b.dif), (b.alt ? h('span', { style: { fontSize: 11.5, fontWeight: 800, color: '#4a63d6' } }, 'Outro preço da tabela (' + (b.dif > 0 ? '+' : '−') + Math.abs(b.dif).toFixed(2).replace('.', ',') + ')') : null), b.motivo ? h('span', { style: { fontSize: 11.5, color: COLORS.inkSoft, lineHeight: 1.35 } }, b.motivo) : null)),
                     h('div', { className: 'mono', style: { whiteSpace: 'nowrap', fontWeight: 700, fontSize: 13, color: COLORS.ink } }, brl(b.valor)));
             }))
             , h('button', { key: 'bx', type: 'button', className: 'tdb-cfp-btn tdb-cfp-main', disabled: !nBx, onClick: baixar, style: { padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: nBx ? 'pointer' : 'not-allowed', opacity: nBx ? 1 : .55 } }, 'Dar baixa em ' + nBx)) : null;
@@ -19087,7 +19104,17 @@ function Mensalidades(_a) {
         } }, React.createElement(Check, { size: 14 }), "Conferir extrato"), cfSelos.length > 0 && React.createElement("button", { type: "button", className: "tdb-cf-btn", onClick: limparCertinhos, title: "Tirar todos os certinhos para conferir de novo com outro extrato", style: {
             background: 'none', border: "1px solid ".concat(COLORS.line), borderRadius: 7, cursor: 'pointer', padding: '9px 12px',
             display: 'flex', alignItems: 'center', gap: 5, color: COLORS.inkSoft, fontSize: 13, fontWeight: 600, height: 39, boxSizing: 'border-box',
-        } }, "Limpar certinhos (" + cfSelos.length + ")"), conferirAberto && React.createElement(ConferirExtratoTDB, { entradas: entradas, mesInicial: filtroMes !== 'TODOS' ? filtroMes : (MESES[new Date().getMonth()] || 'SETEMBRO'), onFechar: function () { setConferirAberto(false); }, onSalvar: function (mapa) { return marcarConferidos ? marcarConferidos(mapa) : false; }, onBaixar: function (lista) { return baixarPeloExtrato(lista); } }), React.createElement("button", { onClick: function () { return setPrivadoDetalhes(function (v) { return !v; }); }, title: privadoDetalhes ? 'Mostrar valores da lista' : 'Esconder valores da lista', style: {
+        } }, "Limpar certinhos (" + cfSelos.length + ")"), conferirAberto && React.createElement(ConferirExtratoTDB, { entradas: entradas, mesInicial: filtroMes !== 'TODOS' ? filtroMes : (MESES[new Date().getMonth()] || 'SETEMBRO'), onFechar: function () { setConferirAberto(false); }, onSalvar: function (mapa) { return marcarConferidos ? marcarConferidos(mapa) : false; }, onBaixar: function (lista) { return baixarPeloExtrato(lista); }, precosAlt: function (v) {
+            var pares = [], n = function (x) { return Math.round(Number(x) * 100) / 100; };
+            try {
+                if (tabelaValores) Object.keys(tabelaValores).forEach(function (k) { ((tabelaValores[k] || {}).grupos || []).forEach(function (g) { if (g.comDesconto > 0 && g.semDesconto > 0 && g.comDesconto !== g.semDesconto) pares.push([n(g.comDesconto), n(g.semDesconto)]); }); });
+                (typeof casosValores !== 'undefined' && casosValores ? casosValores : []).forEach(function (c) { if (c.comDesconto > 0 && c.semDesconto > 0 && c.comDesconto !== c.semDesconto) pares.push([n(c.comDesconto), n(c.semDesconto)]); });
+                (avulsos || []).forEach(function (a) { if (a.cheio && a.pago && a.cheio !== a.pago) pares.push([n(a.pago), n(a.cheio)]); });
+            } catch (e) { }
+            var out = [], x = n(v);
+            pares.forEach(function (pr) { if (pr[0] === x && out.indexOf(pr[1]) < 0) out.push(pr[1]); else if (pr[1] === x && out.indexOf(pr[0]) < 0) out.push(pr[0]); });
+            return out;
+        } }), React.createElement("button", { onClick: function () { return setPrivadoDetalhes(function (v) { return !v; }); }, title: privadoDetalhes ? 'Mostrar valores da lista' : 'Esconder valores da lista', style: {
             background: 'none', border: "1px solid ".concat(COLORS.line), borderRadius: 7, cursor: 'pointer', padding: '9px 12px',
             display: 'flex', alignItems: 'center', gap: 5, color: COLORS.inkSoft, fontSize: 13, fontWeight: 600, height: 39, boxSizing: 'border-box',
         } }, privadoDetalhes ? React.createElement(EyeOff, { size: 14 }) : React.createElement(Eye, { size: 14 }), privadoDetalhes ? 'Lista oculta' : 'Ocultar lista')), semFiltroNenhum && filtradasCompleto.length > 100 && (React.createElement("div", { style: { fontSize: 13, color: COLORS.gold, background: COLORS.goldSoft, borderRadius: 8, padding: '8px 12px' } }, "Mostrando s\u00F3 os 100 primeiros de ", filtradasCompleto.length, " registros \u2014 escolha um m\u00EAs ou busque um nome pra ver o resto (evita travar a tela).")), React.createElement("datalist", { id: "convenios-lista" }, CONVENIOS_CONHECIDOS.map(function (c) { return React.createElement("option", { key: c, value: c }); })), React.createElement("datalist", { id: "valores-fotos-lista" }, valoresConhecidos.map(function (v, i) { return (React.createElement("option", { key: i, value: formatBRLNumber(v) })); })), (function () { var m = {}; filtradasCompleto.forEach(function (t) { if (t.status === 'Pago' && TDBFinance.student(t)) { var k = t.mes + '|' + TDBFinance.norm(t.categoria) + '|' + TDBFinance.num(t.valor); (m[k] = m[k] || []).push(t); } }); var d = Object.keys(m).filter(function (k) { return m[k].length > 1; }).map(function (k) { return nomeExibicao(m[k][0].categoria) + " (" + String(m[k][0].mes).charAt(0) + String(m[k][0].mes).slice(1).toLowerCase() + ")"; }); return d.length ? React.createElement("div", { role: "note", style: { margin: "0 0 10px", padding: "8px 12px", border: "1px solid #E0AE3C", borderRadius: 8, background: "rgba(224, 174, 60, 0.12)", color: COLORS.ink, fontSize: 12.5, fontWeight: 600 } }, "\u26A0 Poss\u00EDvel lan\u00E7amento duplicado (mesma mensalidade paga mais de uma vez, com o mesmo valor): ", d.slice(0, 8).join(", "), d.length > 8 ? " e mais " + (d.length - 8) : "", ". Se for engano, exclua uma das linhas.") : null; })(), React.createElement(TabelaMensalidades, __assign(__assign({ titulo: "Alunos", itens: alunosLista, contagemAlunos: contagemAlunosLista, mostrarDetalhes: true }, linhaHandlers), { modoPrivado: privadoDetalhes })), React.createElement(TabelaMensalidades, __assign(__assign({ titulo: "Empresas / Conv\u00EAnios", itens: empresasLista, mostrarDetalhes: false }, linhaHandlers), { modoPrivado: privadoDetalhes })), outrosLista.length > 0 && React.createElement(TabelaMensalidades, __assign(__assign({ titulo: "Outros", itens: outrosLista, mostrarDetalhes: false }, linhaHandlers), { modoPrivado: privadoDetalhes }))));
