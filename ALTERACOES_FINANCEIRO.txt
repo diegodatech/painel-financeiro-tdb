@@ -1,3 +1,9 @@
+V2.23 (app TDB v2.23 + servidor 2.23)
+- Conferir extrato: CORRIGIDO um defeito na leitura do Sicoob. A linha "Pix recebido" era contada como parte do nome de quem pagou, entao o programa achava que o pagador tinha mais palavras do que tem e as regras de "nome parcial" nunca funcionavam. Agora so o nome de quem pagou conta como nome; recados (ex.: "mensalidade Yuri") ainda ajudam a achar o aluno.
+- Nome OU sobrenome (1o ou ultimo nome da coluna Pai/Responsavel) que bate com quem pagou agora e aceito, junto com o VALOR EXATO: se for a unica opcao possivel (nenhum outro aluno serve para aquele Pix e nenhum outro Pix serve para aquele aluno), vira ✓ ("Valor e nome (parcial)"). Se houver mais de uma possibilidade, continua em "Para voce olhar".
+- Na baixa dos pendentes, esses casos de nome parcial vem DESMARCADOS (voce confere antes).
+- sync.js NAO foi alterado.
+
 V2.22 (app TDB v2.22 + servidor 2.22)
 - Conferir extrato agora LEMBRA o que ja foi lido: cada Pix que bateu com um aluno guarda uma "impressao digital" (banco, data, valor, nome). Voce pode subir o extrato varias vezes no mes (dia 1, dia 5, dia 10...) que o programa nao conta o mesmo Pix duas vezes.
 - Um certinho verde NUNCA volta atras sozinho: se o extrato novo nao traz o Pix antigo, o aluno continua verde ("Ja conferido em dd/mm"). So some se voce desmarcar a caixinha ou usar "limpar certinhos".

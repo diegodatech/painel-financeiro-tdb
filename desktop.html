@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-22";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-23";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-22"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-23"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1573,9 +1573,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-22"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-22"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-22"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-23"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-23"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-23"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1605,7 +1605,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-22-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-23-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -17069,14 +17069,15 @@ function tdbParseBlocos(linhas, banco) {
             var lt = l.replace(/(?:R\$\s*)?-?(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}\s*[CD]?\*?/g, ' ').replace(/\s+/g, ' ').trim();
             if (!/[A-Za-zÀ-ÿ]{2}/.test(lt)) return;
             if (idx === 0) return;
-            if (/^(Recebimento|Pagamento|Transfer[eê]ncia|Solicita[cç][aã]o)\s+Pix$/i.test(lt)) return;
+            if (/^(Recebimento|Pagamento|Transfer[eê]ncia|Solicita[cç][aã]o)\s+Pix$/i.test(lt) || /^Pix\s+(recebido|enviado)$/i.test(lt)) return;
             nomes.push(lt.replace(/^REM\.?:?\s*/i, ''));
         });
         var rotulo = corpo[0].replace(/(?:R\$\s*)?-?(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}\s*[CD]?\*?/g, ' ').replace(/\s+/g, ' ').trim();
         rotulo = rotulo.replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, ' ').replace(/\b\d{1,2}[h:]\d{2}(?::\d{2})?\b/gi, ' ').replace(/\s+/g, ' ').trim();
         var seg = nomes.length ? nomes : [rotulo.replace(/^(?:(?:PIX|TRANSF|QRS|DEV|DEVOLU[C\u00C7][A\u00C3]O|RECEB|RECEBIDO|RECEBIMENTO|TED|DOC|CRED|TRANSFER[E\u00CA]NCIA)\b\.?\s*)+/i, '')];
         var nomeTok = [], ult = [];
-        seg.forEach(function (s) { var tk = tdbNorm(s).split(' ').filter(Boolean); nomeTok = nomeTok.concat(tk); if (tk.length) ult.push(tk[tk.length - 1]); });
+        /* V2.23: nomeTok/ult = só o nome de quem pagou (1ª linha de nome); recados como "mensalidade Yuri" continuam em tokens, mas não contam como nome */
+        (nomes.length ? [nomes[0]] : seg).forEach(function (s) { var tk = tdbNorm(s).split(' ').filter(Boolean); nomeTok = nomeTok.concat(tk); if (tk.length) ult.push(tk[tk.length - 1]); });
         var txt = (nomes.join(' ') || rotulo).replace(/\s+/g, ' ').trim();
         out.push({
             banco: banco || null,
@@ -17160,6 +17161,8 @@ function tdbNomeCasa(parte, ent) {
         if (!achou) return 2;
     }
     if (tp.length >= 3 && ok >= tp.length - 1) return 1;
+    /* V2.23: nome OU sobrenome (1º ou último do cadastro) bate com quem pagou: só "parte do nome" (vira ✓ só com valor exato e sem outra opção) */
+    if (tp.length >= 2 && ok >= 1 && ent.nomeTok && ent.nomeTok.length <= 4 && [tp[0], tp[tp.length - 1]].some(function (x) { return x.length >= 3 && ent.tokens.some(function (e) { return tdbTokCasa(x, e) || (ult.indexOf(e) >= 0 && tdbTokTrunc(x, e)); }); })) return 1;
     return 0;
 }
 /* quantos nomes do cadastro aparecem no texto da entrada (para usar junto com valor e data) */
@@ -17260,6 +17263,13 @@ function tdbConferir(entradas, lancs, tol, pre) {
     lancs.forEach(function (l) {
         if (res[l.id] || !l.partes.length) return;
         var i = acha(l, function (e) { return tdbTemValor(e, l.valor, tol) && nivel(l, e) === 1; });
+        /* V2.23: valor exato + um nome/sobrenome do cadastro bate + nenhuma outra opção possível (nem outro aluno para esse Pix, nem outro Pix para esse aluno) = conferido */
+        if (i >= 0) {
+            var cE = 0, cL = 0;
+            entradas.forEach(function (e, k) { if (!usada[k] && tdbTemValor(e, l.valor, tol) && nivel(l, e) >= 1) cE++; });
+            lancs.forEach(function (o) { if (o !== l && !res[o.id] && o.partes.length && Math.abs(o.valor - l.valor) <= tol + 0.004 && nivel(o, entradas[i]) >= 1) cL++; });
+            if (cE === 1 && cL === 0) { usada[i] = true; res[l.id] = { st: 'ok', tipo: 'nomeparc', entrada: i, motivo: 'Valor exato e um nome do cadastro bate; nenhum outro aluno serve para esse pagamento' }; return; }
+        }
         if (i >= 0) { usada[i] = true; res[l.id] = { st: 'olhar', tipo: 'nome', entrada: i, motivo: 'Valor bate, mas s\u00F3 parte do nome confere \u2014 cadastre o nome completo' }; }
     });
     lancs.forEach(function (l) {
@@ -17525,7 +17535,7 @@ function ConferirExtratoTDB(p) {
                     var q = rp.res[l.id];
                     if (!q || q.entrada < 0) return;
                     var sure = q.st === 'ok' && (q.tipo === 'ok' || q.tipo === 'soma');
-                    if (!sure && q.tipo !== 'nome') return;
+                    if (!sure && q.tipo !== 'nome' && q.tipo !== 'nomeparc') return;
                     var ent = sob[q.entrada];
                     baixas.push({ id: l.id, nome: l.nome, partes: l.partes, valor: l.valor, entrada: ent, fp: fps[todasEntradas.indexOf(ent)], tipo: q.tipo, sure: sure, motivo: q.motivo });
                 });
@@ -17569,7 +17579,7 @@ function ConferirExtratoTDB(p) {
     var btn = { padding: '11px 18px', fontWeight: 700, fontSize: 14, cursor: 'pointer' };
     var btnMain = Object.assign({}, btn, { fontSize: 15, padding: '12px 22px' });
     function tag(tipo, dif) {
-        var map = { ja: ['✓ Já conferido', 'ok'], ok: ['✓ Bateu', 'ok'], soma: ['✓ Bateu (soma)', 'ok'], data: ['✓ Bateu (valor e data)', 'ok'], nome: ['⚠ Nome parecido', 'olhar'], valor: ['⚠ Valor diferente (' + brlSinal(dif || 0) + ')', 'olhar'], valoriguala: ['⚠ Valor igual, nome diferente', 'olhar'], semnome: ['⚠ Sem responsável', 'olhar'], nao: ['✕ Não achei', 'nao'] };
+        var map = { nomeparc: ['✓ Valor e nome (parcial)', 'ok'], ja: ['✓ Já conferido', 'ok'], ok: ['✓ Bateu', 'ok'], soma: ['✓ Bateu (soma)', 'ok'], data: ['✓ Bateu (valor e data)', 'ok'], nome: ['⚠ Nome parecido', 'olhar'], valor: ['⚠ Valor diferente (' + brlSinal(dif || 0) + ')', 'olhar'], valoriguala: ['⚠ Valor igual, nome diferente', 'olhar'], semnome: ['⚠ Sem responsável', 'olhar'], nao: ['✕ Não achei', 'nao'] };
         var m = map[tipo] || map.nao, c = cores[m[1]];
         return h('span', { style: { display: 'inline-block', padding: '4px 11px', borderRadius: 999, fontWeight: 800, fontSize: 12, whiteSpace: 'nowrap', color: c, background: 'color-mix(in srgb, ' + c + ' 16%, transparent)', border: '1px solid color-mix(in srgb, ' + c + ' 35%, transparent)' } }, m[0]);
     }
