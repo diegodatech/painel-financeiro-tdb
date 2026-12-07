@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-30";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-31";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-30"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-31"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2014,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-30"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-30"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-30"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-31"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-31"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-31"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2046,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-30-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-31-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -15949,7 +15949,7 @@ function salvarTudoAgora() {
             { label: 'Saídas (com dados)', valor: kpis.saidas, icon: TrendingDown, cor: COLORS.red, bg: COLORS.redBg },
             { label: 'Resultado', valor: kpis.resultado, icon: kpis.resultado >= 0 ? TrendingUp : TrendingDown, cor: '#4A5A58', bg: COLORS.lineSoft, destaque: true },
             { label: 'A receber', valor: aReceber.valor, icon: Receipt, cor: '#2878de', bg: COLORS.paperCard, detalhe: aReceber.mes ? (MESES_ABREV[aReceber.mes] + ' · ' + ((modoPrivado || privadoTotais) ? 'mensalidades em aberto' : aReceber.qtd + (aReceber.qtd === 1 ? ' mensalidade em aberto' : ' mensalidades em aberto'))) : 'Sem mensalidades cadastradas' },
-        ] }))), tab === 'visao' ? (React.createElement(VisaoGeral, { resumoMensal: resumoMensal, top10: top10, fixasVsVariaveis: fixasVsVariaveis, saldoEvolucao: saldoEvolucao, transacoes: transacoes, saldosMensais: saldosMensais, salvarSaldoMensal: salvarSaldoMensal, modoPrivado: modoPrivado, setModoPrivado: setModoPrivado, exercicioAtual: exercicioAtual })) : tab === 'lancamentos' ? (React.createElement(Lancamentos, { transacoes: transacoes, agrupadoPorMes: agrupadoPorMes, filtroMes: filtroMes, setFiltroMes: setFiltroMes, filtroTexto: filtroTexto, setFiltroTexto: setFiltroTexto, filtroStatusLancamento: filtroStatusLancamento, setFiltroStatusLancamento: setFiltroStatusLancamento, mesesAbertos: mesesAbertos, setMesesAbertos: setMesesAbertos, toggleMes: toggleMes, removerLancamento: removerLancamento, editarLancamento: editarLancamento, novoMes: novoMes, setNovoMes: setNovoMes, novaCategoria: novaCategoria, setNovaCategoria: setNovaCategoria, novoTipo: novoTipo, setNovoTipo: setNovoTipo, novoValor: novoValor, setNovoValor: setNovoValor, novoStatus: novoStatus, setNovoStatus: setNovoStatus, novaData: novaData, setNovaData: setNovaData, adicionarLancamento: adicionarLancamento, mesesSel: mesesSel, setMesesSel: setMesesSel, copiarParaMesSeguinte: copiarParaMesSeguinte, formErro: formErro, formOk: formOk, saldosMensais: saldosMensais, salvarSaldoMensal: salvarSaldoMensal, privadoTotais: privadoTotais, setPrivadoTotais: setPrivadoTotais, privadoDetalhes: privadoDetalhes, setPrivadoDetalhes: setPrivadoDetalhes, chamarIA: chamarIA })) : tab === 'mensalidades' ? (React.createElement(Mensalidades, { copiarNomes: copiarNomesParaProximos, marcarConferidos: marcarConferidos, transacoes: transacoes, darBaixa: darBaixa, darNota: darNota, definirFoto: definirFoto, editarLancamento: editarLancamento, removerLancamento: removerLancamento, adicionarEntrada: adicionarEntrada, privadoTotais: privadoTotais, setPrivadoTotais: setPrivadoTotais, privadoDetalhes: privadoDetalhes, setPrivadoDetalhes: setPrivadoDetalhes, chamarIA: chamarIA, exercicioAtual: exercicioAtual })) : tab === 'contratos' ? (React.createElement(Contratos, { chamarIA: chamarIA })) : tab === 'compras' ? (React.createElement(Compras, { chamarIA: chamarIA })) : tab === 'recibos' ? (React.createElement(Recibos, { chamarIA: chamarIA })) : tab === 'valores' ? (React.createElement(Valores, { modoPrivado: modoPrivadoValores, setModoPrivado: setModoPrivadoValores, exercicioAtual: exercicioAtual })) : tab === 'rematricula' ? (React.createElement(Rematricula, { transacoes: transacoes, resumoMensal: resumoMensal, exercicioAtual: exercicioAtual, modoPrivado: modoPrivadoRematricula, setModoPrivado: setModoPrivadoRematricula })) : tab === 'anotacoes' ? (React.createElement(Anotacoes, { chamarIA: chamarIA })) : tab === 'arquivos' ? (React.createElement(Arquivos, null)) : tab === 'festasTdb' ? (React.createElement(FestasTDB, { transacoes: transacoes, exercicioAtual: exercicioAtual })) : tab === 'calendario' ? (React.createElement(CalendarioTDB, null)) : tab === 'municipioCb' ? (React.createElement(MunicipioCbTDB, null)) : tab === 'notasFiscais' ? (React.createElement(NotasFiscaisTDB, { transacoes: transacoes, exercicioAtual: exercicioAtual, marcarNotasEnviadas: marcarNotasEnviadas })) : (React.createElement(ContasPessoais, { chamarIA: chamarIA, onAbrirIA: function () { setPerguntaInicialIA(null); setIaAberta(true); } })))));
+        ] }))), tab === 'visao' ? (React.createElement(VisaoGeral, { resumoMensal: resumoMensal, top10: top10, fixasVsVariaveis: fixasVsVariaveis, saldoEvolucao: saldoEvolucao, transacoes: transacoes, saldosMensais: saldosMensais, salvarSaldoMensal: salvarSaldoMensal, modoPrivado: modoPrivado, setModoPrivado: setModoPrivado, exercicioAtual: exercicioAtual })) : tab === 'lancamentos' ? (React.createElement(Lancamentos, { transacoes: transacoes, agrupadoPorMes: agrupadoPorMes, filtroMes: filtroMes, setFiltroMes: setFiltroMes, filtroTexto: filtroTexto, setFiltroTexto: setFiltroTexto, filtroStatusLancamento: filtroStatusLancamento, setFiltroStatusLancamento: setFiltroStatusLancamento, mesesAbertos: mesesAbertos, setMesesAbertos: setMesesAbertos, toggleMes: toggleMes, removerLancamento: removerLancamento, editarLancamento: editarLancamento, novoMes: novoMes, setNovoMes: setNovoMes, novaCategoria: novaCategoria, setNovaCategoria: setNovaCategoria, novoTipo: novoTipo, setNovoTipo: setNovoTipo, novoValor: novoValor, setNovoValor: setNovoValor, novoStatus: novoStatus, setNovoStatus: setNovoStatus, novaData: novaData, setNovaData: setNovaData, adicionarLancamento: adicionarLancamento, mesesSel: mesesSel, setMesesSel: setMesesSel, copiarParaMesSeguinte: copiarParaMesSeguinte, formErro: formErro, formOk: formOk, saldosMensais: saldosMensais, salvarSaldoMensal: salvarSaldoMensal, privadoTotais: privadoTotais, setPrivadoTotais: setPrivadoTotais, privadoDetalhes: privadoDetalhes, setPrivadoDetalhes: setPrivadoDetalhes, chamarIA: chamarIA })) : tab === 'mensalidades' ? (React.createElement(Mensalidades, { copiarNomes: copiarNomesParaProximos, marcarConferidos: marcarConferidos, baixarPeloExtrato: baixarPeloExtrato, transacoes: transacoes, darBaixa: darBaixa, darNota: darNota, definirFoto: definirFoto, editarLancamento: editarLancamento, removerLancamento: removerLancamento, adicionarEntrada: adicionarEntrada, privadoTotais: privadoTotais, setPrivadoTotais: setPrivadoTotais, privadoDetalhes: privadoDetalhes, setPrivadoDetalhes: setPrivadoDetalhes, chamarIA: chamarIA, exercicioAtual: exercicioAtual })) : tab === 'contratos' ? (React.createElement(Contratos, { chamarIA: chamarIA })) : tab === 'compras' ? (React.createElement(Compras, { chamarIA: chamarIA })) : tab === 'recibos' ? (React.createElement(Recibos, { chamarIA: chamarIA })) : tab === 'valores' ? (React.createElement(Valores, { modoPrivado: modoPrivadoValores, setModoPrivado: setModoPrivadoValores, exercicioAtual: exercicioAtual })) : tab === 'rematricula' ? (React.createElement(Rematricula, { transacoes: transacoes, resumoMensal: resumoMensal, exercicioAtual: exercicioAtual, modoPrivado: modoPrivadoRematricula, setModoPrivado: setModoPrivadoRematricula })) : tab === 'anotacoes' ? (React.createElement(Anotacoes, { chamarIA: chamarIA })) : tab === 'arquivos' ? (React.createElement(Arquivos, null)) : tab === 'festasTdb' ? (React.createElement(FestasTDB, { transacoes: transacoes, exercicioAtual: exercicioAtual })) : tab === 'calendario' ? (React.createElement(CalendarioTDB, null)) : tab === 'municipioCb' ? (React.createElement(MunicipioCbTDB, null)) : tab === 'notasFiscais' ? (React.createElement(NotasFiscaisTDB, { transacoes: transacoes, exercicioAtual: exercicioAtual, marcarNotasEnviadas: marcarNotasEnviadas })) : (React.createElement(ContasPessoais, { chamarIA: chamarIA, onAbrirIA: function () { setPerguntaInicialIA(null); setIaAberta(true); } })))));
 }
 function ModalExercicioEncerrado(_a) {
     var ano = _a.ano, onFechar = _a.onFechar;
@@ -18139,6 +18139,7 @@ function ConferirExtratoTDB(p) {
     var _k = useState({}), marc = _k[0], setMarc = _k[1];
     var _mb = useState({}), marcB = _mb[0], setMarcB = _mb[1];
     var _dg = useState(''), diag = _dg[0], setDiag = _dg[1];
+    var _sv = useState(false), salvando = _sv[0], setSalvando = _sv[1];
     var _fl = useState('atencao'), filtro = _fl[0], setFiltro = _fl[1];
     var _bq = useState(''), busca = _bq[0], setBusca = _bq[1];
     var _e = useState(''), erro = _e[0], setErro = _e[1];
@@ -18291,14 +18292,16 @@ function ConferirExtratoTDB(p) {
         /* V2.30: o mesmo OK também dá baixa nos pendentes marcados: Pago, com o valor, a data e o banco do extrato */
         var listaBx = (resultado.baixas || []).filter(function (b) { return !!marcB[b.id]; }).map(function (b) { return { id: b.id, valor: b.valor, valorPix: b.entrada.valores[0], data: tdbDataIsoPix(b.entrada.data), banco: b.entrada.banco || '', fp: b.fp, motivo: b.motivo }; });
         if (listaBx.length && p.onBaixar) {
-            var okBx = p.onBaixar(listaBx);
-            if (okBx === false) { setErro('Não consegui dar baixa agora (o ano pode estar encerrado).'); return; }
+            var okBx = false;
+            try { okBx = p.onBaixar(listaBx); } catch (e1) { setErro('Não consegui dar baixa: ' + ((e1 && e1.message) || 'erro')); setSalvando(false); return; }
+            if (okBx === false) { setErro('Não consegui dar baixa agora (o ano pode estar encerrado).'); setSalvando(false); return; }
         }
         var ok = p.onSalvar(mapa);
-        if (ok === false) { setErro('Não consegui salvar agora (o ano pode estar encerrado).'); return; }
+        if (ok === false) { setErro('Não consegui salvar agora (o ano pode estar encerrado).'); setSalvando(false); return; }
         if (typeof mostrarToast === 'function') mostrarToast(festas ? 'Conferência salva na lista da festa.' : 'Conferência salva na lista de mensalidades.' + (listaBx.length ? ' Baixa feita em ' + listaBx.length + (listaBx.length === 1 ? ' pendente.' : ' pendentes.') : ''));
         p.onFechar();
     }
+    function clicarSalvar() { if (salvando) return; setSalvando(true); setErro(''); setTimeout(function () { try { salvar(); } catch (e2) { setErro('Não consegui salvar: ' + ((e2 && e2.message) || 'erro')); setSalvando(false); } }, 60); }
     function novaConferencia() { setResultado(null); setArquivos([]); setTexto(''); setVerTexto(false); setErro(''); setMarc({}); setMarcB({}); }
     var cores = { ok: '#1fa86b', olhar: '#d99a00', nao: '#d93a4a' };
     var card = {};
@@ -18512,7 +18515,7 @@ function ConferirExtratoTDB(p) {
                         [['ok', '✓ Bateu', 'valor igual e o nome (ou a data do pagamento) confere'], ['olhar', '⚠ Olhar', 'nome parecido ou valor diferente'], ['nao', '✕ Não achei', 'sem entrada no extrato; se você deu baixa manual, marque a caixinha para dar o ✓']].map(function (x) { var c = cores[x[0]]; return h('div', { key: x[0], style: { padding: '7px 0', borderTop: x[0] === 'ok' ? 'none' : '1px solid ' + COLORS.lineSoft, fontSize: 12.5, color: COLORS.ink } }, h('span', { style: { fontWeight: 800, color: c, background: 'color-mix(in srgb, ' + c + ' 16%, transparent)', borderRadius: 999, padding: '3px 10px', marginRight: 8 } }, x[1]), x[2]); })))),
             erro && h('div', { role: 'alert', style: { marginTop: 10, padding: '9px 12px', borderRadius: 10, background: COLORS.redBg, color: COLORS.red, fontSize: 13, fontWeight: 600 } }, erro),
             h('div', { className: 'tdb-cfp-g', style: { display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap', position: 'sticky', bottom: 0, zIndex: 5, padding: '12px 14px', borderRadius: 20, alignItems: 'center' } },
-                h('button', { type: 'button', onClick: salvar, className: 'tdb-cfp-btn tdb-cfp-main', style: btnMain }, 'Salvar conferência (' + nOk + ' ✓)' + (nBx ? ' e dar baixa em ' + nBx : '')),
+                h('button', { type: 'button', onClick: clicarSalvar, disabled: salvando, 'aria-busy': salvando, className: 'tdb-cfp-btn tdb-cfp-main', style: Object.assign({}, btnMain, salvando ? { opacity: .75, cursor: 'progress' } : {}) }, salvando ? 'Salvando… aguarde' : 'Salvar conferência (' + nOk + ' ✓)' + (nBx ? ' e dar baixa em ' + nBx : '')),
                 nBx ? h('span', { style: { fontSize: 12, color: COLORS.inkSoft, maxWidth: 360, lineHeight: 1.35 } }, 'Os ' + nBx + (nBx === 1 ? ' pendente marcado vira' : ' pendentes marcados viram') + ' Pago, com o valor e a data do extrato.') : null,
                 h('button', { type: 'button', onClick: novaConferencia, className: 'tdb-cfp-btn', style: btn }, 'Conferir outro extrato'),
                 h('button', { type: 'button', onClick: p.onFechar, className: 'tdb-cfp-btn', style: btn }, 'Fechar')));
@@ -18609,6 +18612,7 @@ function CopiarNomesTDB(p) {
 function Mensalidades(_a) {
     var _this = this;
     var marcarConferidos = _a.marcarConferidos;
+    var baixarPeloExtrato = _a.baixarPeloExtrato;
     var copiarNomes = _a.copiarNomes;
     var transacoes = _a.transacoes, darBaixa = _a.darBaixa, darNota = _a.darNota, definirFoto = _a.definirFoto, editarLancamento = _a.editarLancamento, removerLancamento = _a.removerLancamento, adicionarEntrada = _a.adicionarEntrada, privadoTotais = _a.privadoTotais, setPrivadoTotais = _a.setPrivadoTotais, privadoDetalhes = _a.privadoDetalhes, setPrivadoDetalhes = _a.setPrivadoDetalhes, chamarIA = _a.chamarIA, _b = _a.exercicioAtual, exercicioAtual = _b === void 0 ? 2026 : _b;
     var _c = useState(function () {
@@ -19121,7 +19125,7 @@ function Mensalidades(_a) {
         } }, React.createElement(Check, { size: 14 }), "Conferir extrato"), cfSelos.length > 0 && React.createElement("button", { type: "button", className: "tdb-cf-btn", onClick: limparCertinhos, title: "Tirar todos os certinhos para conferir de novo com outro extrato", style: {
             background: 'none', border: "1px solid ".concat(COLORS.line), borderRadius: 7, cursor: 'pointer', padding: '9px 12px',
             display: 'flex', alignItems: 'center', gap: 5, color: COLORS.inkSoft, fontSize: 13, fontWeight: 600, height: 39, boxSizing: 'border-box',
-        } }, "Limpar certinhos (" + cfSelos.length + ")"), conferirAberto && React.createElement(ConferirExtratoTDB, { entradas: entradas, mesInicial: filtroMes !== 'TODOS' ? filtroMes : (MESES[new Date().getMonth()] || 'SETEMBRO'), onFechar: function () { setConferirAberto(false); }, onSalvar: function (mapa) { return marcarConferidos ? marcarConferidos(mapa) : false; }, onBaixar: function (lista) { return baixarPeloExtrato(lista); }, precosAlt: function (v) {
+        } }, "Limpar certinhos (" + cfSelos.length + ")"), conferirAberto && React.createElement(ConferirExtratoTDB, { entradas: entradas, mesInicial: filtroMes !== 'TODOS' ? filtroMes : (MESES[new Date().getMonth()] || 'SETEMBRO'), onFechar: function () { setConferirAberto(false); }, onSalvar: function (mapa) { return marcarConferidos ? marcarConferidos(mapa) : false; }, onBaixar: function (lista) { return typeof baixarPeloExtrato === 'function' ? baixarPeloExtrato(lista) : false; }, precosAlt: function (v) {
             var pares = [], n = function (x) { return Math.round(Number(x) * 100) / 100; };
             try {
                 if (tabelaValores) Object.keys(tabelaValores).forEach(function (k) { ((tabelaValores[k] || {}).grupos || []).forEach(function (g) { if (g.comDesconto > 0 && g.semDesconto > 0 && g.comDesconto !== g.semDesconto) pares.push([n(g.comDesconto), n(g.semDesconto)]); }); });
