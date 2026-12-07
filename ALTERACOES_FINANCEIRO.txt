@@ -1,3 +1,12 @@
+V2.26 (app TDB v2.26 + servidor 2.26)
+- Conferir extrato > "Pagaram no extrato e ainda estao pendentes": agora tambem sugere quando o NOME bate mas o VALOR e diferente do pendente (ex.: pendente R$ 1.483,00 e entrou Pix de R$ 1.562,00 de "Centrosul Veiculos"). Esses vem DESMARCADOS, com a etiqueta "Valor diferente (+79,00)". Ao dar baixa neles, fica registrado o valor que realmente entrou no extrato.
+- Os que batem em nome e valor continuam vindo marcados.
+- sync.js NAO foi alterado.
+
+V2.25 (app TDB v2.25 + servidor 2.25)
+- Conferir extrato: novo quadro "Procurar um nome" na tela de resultado. Digite um pedaco do nome (ex.: "sul", "Melissa", "Grolli") e ele mostra: (1) as entradas do extrato com esse nome e a quem foram ligadas (ou "nao ligado a nenhum aluno"); (2) os alunos PAGOS do mes com esse nome no cadastro/Pai-Responsavel e o resultado da conferencia (motivo); (3) os alunos ainda pendentes com esse nome. Serve para descobrir em que ponto um pagamento esta se perdendo.
+- sync.js NAO foi alterado.
+
 V2.24 (app TDB v2.24 + servidor 2.24)
 - Conferir extrato: nomes que o banco escreve colados e o cadastro escreve separados agora batem como nome completo (ex.: cadastro "Centro-Sul Veiculos" / "Centro Sul Veiculos" e extrato "Centrosul Veiculos LTDA").
 - Testado com o extrato Sicoob de 01 a 07/12/2026: o leitor encontra as 37 entradas recebidas (35 Pix + 1 TED + 1 transferencia Pix), incluindo a Centrosul Veiculos.
