@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-33";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-34";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-33"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-34"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2014,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-33"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-33"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-33"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-34"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-34"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-34"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2046,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-33-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-34-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -17307,10 +17307,10 @@ function Lancamentos(props) {
         var aReceberMes = itens.reduce(function (s, t) { return s + (t.tipo === 'Entrada' ? TDBFinance.debt(t) : 0); }, 0);
         var aPagarMes = itens.reduce(function (s, t) { return s + (t.tipo === 'Entrada' ? 0 : TDBFinance.debt(t)); }, 0);
         var dupMes = (function () { var m = {}; itens.forEach(function (t) { if (t.status === 'Pago' && TDBFinance.student(t)) { var k = TDBFinance.norm(t.categoria) + '|' + TDBFinance.num(t.valor); (m[k] = m[k] || []).push(String(t.categoria).slice(14)); } }); return Object.keys(m).filter(function (k) { return m[k].length > 1; }).map(function (k) { return m[k][0]; }); })();
-        return (React.createElement("div", { key: mes, className: "lancamentos-mes-card", style: { background: COLORS.paperCard, border: "1px solid ".concat(COLORS.line), borderRadius: 10, overflow: 'hidden' } }, React.createElement("button", { onClick: function () { return toggleMes(mes); }, style: {
+        return (React.createElement("div", { key: mes, className: "lancamentos-mes-card", style: { background: COLORS.paperCard, border: "1px solid ".concat(COLORS.line), borderRadius: 10, overflow: 'hidden' } }, React.createElement("button", { className: "tdb-lanc-mes-head", onClick: function () { return toggleMes(mes); }, style: {
                 width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 padding: '13px 18px', background: COLORS.lineSoft, border: 'none', cursor: 'pointer',
-            } }, React.createElement("span", { className: "serif", style: { fontWeight: 600, fontSize: 15, color: COLORS.ink } }, mes.charAt(0) + mes.slice(1).toLowerCase(), " ", React.createElement("span", { style: { fontSize: 12.5, color: COLORS.inkSoft, fontFamily: 'Inter, sans-serif', fontWeight: 500 } }, "(", itens.length, " lan\u00E7amentos)")), React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 12 } }, (dupMes.length ? React.createElement("span", { title: "Mensalidade paga mais de uma vez, com o mesmo valor, neste m\u00EAs. Confira se n\u00E3o \u00E9 lan\u00E7amento duplicado.", style: { fontSize: 11.5, color: "#B7791F", fontWeight: 600 } }, "\u26A0 poss\u00EDvel duplicidade: ", dupMes.join(", ")) : null), (aReceberMes > 0.004 ? React.createElement("span", { title: "Entradas ainda n\u00E3o recebidas (n\u00E3o entram no total)", style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 500 } }, "a receber ", formatBRLPrivado(aReceberMes, privadoDetalhes)) : null), (aPagarMes > 0.004 ? React.createElement("span", { title: "Despesas ainda n\u00E3o pagas (n\u00E3o entram no total)", style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 500 } }, "a pagar ", formatBRLPrivado(aPagarMes, privadoDetalhes)) : null), React.createElement("span", { className: "mono", style: { fontSize: 13.5, fontWeight: 600, color: totalMes >= 0 ? COLORS.green : COLORS.red } }, formatBRLPrivado(totalMes, privadoDetalhes)), React.createElement(ChevronDown, { size: 16, color: COLORS.inkSoft, style: { transform: aberto ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' } }))), aberto && (React.createElement("div", null, (function () {
+            } }, React.createElement("span", { className: "serif", style: { fontWeight: 600, fontSize: 15, color: COLORS.ink } }, mes.charAt(0) + mes.slice(1).toLowerCase(), " ", React.createElement("span", { style: { fontSize: 12.5, color: COLORS.inkSoft, fontFamily: 'Inter, sans-serif', fontWeight: 500 } }, "(", itens.length, " lan\u00E7amentos)")), React.createElement("div", { className: "tdb-lanc-mes-dir", style: { display: 'flex', alignItems: 'center', gap: 12 } }, (dupMes.length ? React.createElement("span", { title: "Mensalidade paga mais de uma vez, com o mesmo valor, neste m\u00EAs. Confira se n\u00E3o \u00E9 lan\u00E7amento duplicado.", style: { fontSize: 11.5, color: "#B7791F", fontWeight: 600 } }, "\u26A0 poss\u00EDvel duplicidade: ", dupMes.join(", ")) : null), (aReceberMes > 0.004 ? React.createElement("span", { title: "Entradas ainda n\u00E3o recebidas (n\u00E3o entram no total)", style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 500 } }, "a receber ", formatBRLPrivado(aReceberMes, privadoDetalhes)) : null), (aPagarMes > 0.004 ? React.createElement("span", { title: "Despesas ainda n\u00E3o pagas (n\u00E3o entram no total)", style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 500 } }, "a pagar ", formatBRLPrivado(aPagarMes, privadoDetalhes)) : null), React.createElement("span", { className: "mono", style: { fontSize: 13.5, fontWeight: 600, color: totalMes >= 0 ? COLORS.green : COLORS.red } }, formatBRLPrivado(totalMes, privadoDetalhes)), React.createElement(ChevronDown, { size: 16, color: COLORS.inkSoft, style: { transform: aberto ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' } }))), aberto && (React.createElement("div", null, (function () {
             var idxM = MESES.indexOf(mes), fixasM = itens.filter(function (x) { return x.tipo === 'Fixa' && x.valor != null; });
             if (!copiarParaMesSeguinte || idxM < 0 || idxM >= MESES.length - 1 || !fixasM.length) return null;
             var prox = MESES[idxM + 1];
@@ -17319,7 +17319,7 @@ function Lancamentos(props) {
         })(), itens.map(function (t) {
             var emEdicao = editandoId === t.id && !(typeof window !== 'undefined' && window.innerWidth <= 760);
             var semValor = t.valor == null;
-            return (React.createElement("div", { key: t.id, onClick: function () { return !emEdicao && setLinhaSelecionada(function (id) { return id === t.id ? id : t.id; }); }, onDoubleClick: function () { return !emEdicao && setLinhaSelecionada(null); }, style: {
+            return (React.createElement("div", { key: t.id, className: "tdb-lanc-row", onClick: function () { return !emEdicao && setLinhaSelecionada(function (id) { return id === t.id ? id : t.id; }); }, onDoubleClick: function () { return !emEdicao && setLinhaSelecionada(null); }, style: {
                     display: 'grid', gridTemplateColumns: '1fr auto auto auto auto auto', gap: 12, alignItems: 'center',
                     padding: '9px 18px', borderTop: "1px solid ".concat(COLORS.lineSoft), fontSize: 13.5,
                     cursor: emEdicao ? 'default' : 'pointer',
@@ -25413,6 +25413,27 @@ html:not(.tdb-aurora-pdf) body .contas-pessoais-raiz[data-tdbl-cp-view="month"] 
 html:not(.tdb-aurora-pdf) body .contas-pessoais-raiz[data-tdbl-cp-view="month"] .contas-pessoais-scroll tbody tr.tdb2-editing:not(:has(td[colspan])) td:last-child{margin-top:2px}
 html:not(.tdb-aurora-pdf) body .contas-pessoais-raiz[data-tdbl-cp-view="month"] .contas-pessoais-scroll tbody tr.tdb2-editing:not(:has(td[colspan])) td.tdbm-cp-extra-data input.tdbm-cp-date:not(#tdb1x){max-width:none!important;width:100%!important}
 html:not(.tdb-aurora-pdf) body .contas-pessoais-raiz[data-tdbl-cp-view="month"] .contas-pessoais-scroll tbody tr.tdb2-editing:not(:has(td[colspan])) td,html:not(.tdb-aurora-pdf) body .contas-pessoais-raiz[data-tdbl-cp-view="month"] .contas-pessoais-scroll tbody tr[style*="224, 174, 60"]:not(:has(td[colspan])) td{border:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important}
+}
+
+/* ---------- Lançamentos no celular: cada lançamento vira um cartão (nome + valor em cima; tipo, data, status e botões embaixo) ---------- */
+@media(max-width:760px){
+html body .lancamentos-mes-card{max-width:100%;overflow:hidden}
+html body .lancamentos-mes-card .tdb-lanc-mes-head{flex-wrap:wrap!important;gap:6px 10px!important;padding:12px 14px!important;text-align:left}
+html body .lancamentos-mes-card .tdb-lanc-mes-head>span:first-child{flex:1 1 100%;min-width:0}
+html body .lancamentos-mes-card .tdb-lanc-mes-dir{flex:1 1 100%;flex-wrap:wrap!important;gap:4px 12px!important;justify-content:flex-start!important;min-width:0}
+html body .lancamentos-mes-card .tdb-lanc-mes-dir>*{white-space:nowrap}
+html body .lancamentos-mes-card .tdb-lanc-mes-dir>span[title^="Mensalidade"]{white-space:normal;flex:1 1 100%}
+html body .lancamentos-mes-card .tdb-lanc-mes-dir>:last-child{margin-left:auto}
+html body .lancamentos-mes-card .tdb-lanc-row{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto!important;grid-template-areas:"n n n v" "tp dt st ac"!important;gap:8px 10px!important;align-items:center!important;padding:12px 14px!important;min-width:0;box-sizing:border-box;width:100%}
+html body .lancamentos-mes-card .tdb-lanc-row>*{min-width:0}
+html body .lancamentos-mes-card .tdb-lanc-row>:nth-child(1){grid-area:n;font-size:14.5px;font-weight:600;overflow-wrap:anywhere;white-space:normal}
+html body .lancamentos-mes-card .tdb-lanc-row>:nth-child(1) span[data-copiada-de]{display:inline-block;margin:4px 0 0 0!important}
+html body .lancamentos-mes-card .tdb-lanc-row>:nth-child(2){grid-area:tp;justify-self:start}
+html body .lancamentos-mes-card .tdb-lanc-row>:nth-child(3){grid-area:dt;font-size:12.5px!important}
+html body .lancamentos-mes-card .tdb-lanc-row>:nth-child(4){grid-area:st;justify-self:start;font-size:12.5px!important}
+html body .lancamentos-mes-card .tdb-lanc-row>:nth-child(5){grid-area:v;justify-self:end;text-align:right!important;min-width:0!important;font-size:15px!important;white-space:nowrap}
+html body .lancamentos-mes-card .tdb-lanc-row>:nth-child(6){grid-area:ac;justify-self:end}
+html body .lancamentos-mes-card .tdb-lanc-row>:nth-child(6) button{min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center}
 }
 
 /* ---------- Mensalidades no celular: cada aluno vira um cartão ---------- */

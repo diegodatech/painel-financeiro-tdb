@@ -1,3 +1,9 @@
+V2.34 (app TDB v2.34 + servidor 2.34)
+- Lancamentos no CELULAR: cada lancamento virou um cartao (igual ao estilo das Mensalidades). Em cima: nome e valor; embaixo: tipo (Fixa/Variavel), data, status e os botoes de editar/excluir. Nada mais vaza para o lado nem fica um em cima do outro. A etiqueta "veio de NOV" fica logo abaixo do nome.
+- Cabecalho do mes: o titulo fica numa linha e "a pagar" + total do mes na linha de baixo (antes o sinal de menos quebrava de linha).
+- O computador (desktop.html) nao mudou.
+- sync.js NAO foi alterado.
+
 V2.33 (app TDB v2.33 + servidor 2.33)
 - Festas (Natal, Formatura, Excursao etc.): nova coluna "Entr." (Entregue) entre "Pago" e "Acoes". Uma caixinha por linha: clique para marcar/desmarcar. Ao marcar fica guardada a data; passe o mouse para ver "Entregue em ...".
 - No cabecalho de cada grupo aparece "Entregues: X de Y".
