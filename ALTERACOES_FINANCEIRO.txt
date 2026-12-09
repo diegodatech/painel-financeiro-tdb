@@ -1,3 +1,11 @@
+V2.33 (app TDB v2.33 + servidor 2.33)
+- Festas (Natal, Formatura, Excursao etc.): nova coluna "Entr." (Entregue) entre "Pago" e "Acoes". Uma caixinha por linha: clique para marcar/desmarcar. Ao marcar fica guardada a data; passe o mouse para ver "Entregue em ...".
+- No cabecalho de cada grupo aparece "Entregues: X de Y".
+- No filtro "Pagos" foram acrescentadas as opcoes "So entregues" e "So nao entregues".
+- A coluna nao sai nos PDFs/exportacoes (igual a coluna Acoes).
+- Aparece na tela larga (computador). No modo celular a tabela continua como antes.
+- sync.js NAO foi alterado.
+
 V2.32 (app TDB v2.32 + servidor 2.32)
 - Mensalidades: no titulo de "Alunos" aparece o total de pagamentos somando as empresas, ex.: "· 37 pagamentos (36 alunos + 1 empresa)". Respeita todos os filtros (banco Sicoob/Itau/BTG, mes, status...). So aparece quando ha empresa/outros na lista.
 - Os numeros de cada tabela continuam iguais; o "36 alunos" aqui conta linhas (irmaos = 1 linha).
