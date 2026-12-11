@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-41";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-42";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-41"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-42"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1573,9 +1573,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-41"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-41"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-41"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-42"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-42"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-42"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1605,7 +1605,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-41-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-42-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -10541,6 +10541,8 @@ function _festasVersoesCandidatas(abaKey) {
 function ServidorSelo() {
     var _st = React.useState(null), st = _st[0], setSt = _st[1];
     var _tk = React.useState(0), tick = _tk[0], setTick = _tk[1];
+    var _ab = React.useState(false), aberto = _ab[0], setAberto = _ab[1];
+    var _ms = React.useState(''), msgCopia = _ms[0], setMsgCopia = _ms[1];
     React.useEffect(function () {
         var vivo = true;
         function ler() {
@@ -10567,11 +10569,45 @@ function ServidorSelo() {
         if (pend > 0 && st.ok !== undefined && tick > 0 && !(!st.ok && st.erro)) { cor = COLORS.gold || '#B7791F'; fundo = COLORS.goldSoft || '#FFF4D6'; texto = 'Servidor: ' + pend + ' aguardando envio'; dica = 'Há alterações deste aparelho que ainda não chegaram ao computador da escola. O app tenta de novo sozinho a cada 30 segundos.'; }
     }
     var local = /^(127\.0\.0\.1|localhost)$/.test(String(window.location.hostname));
-    return React.createElement("span", {
-        className: "tdb-servidor-selo", title: dica + (st && local ? ' Clique para copiar agora.' : ''),
-        onClick: function () { if (!st || !local) return; fetch('/restaurar/api/copiar-agora', { method: 'POST' }).then(function () { return fetch('/copia-status', { cache: 'no-store' }); }).then(function (r) { return r.json(); }).then(setSt).catch(function () { }); },
-        style: { display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 999, background: fundo, border: '1px solid ' + cor + '55', fontSize: 11.5, fontWeight: 700, color: cor, cursor: st && local ? 'pointer' : 'default', whiteSpace: 'nowrap' }
-    }, React.createElement("span", { style: { width: 6, height: 6, borderRadius: '50%', background: cor, display: 'inline-block' } }), texto);
+    function atualizarStatus() { return fetch('/copia-status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(setSt).catch(function () { }); }
+    function copiarAgoraSrv() {
+        setMsgCopia('Copiando… aguarde.');
+        fetch('/restaurar/api/copiar-agora', { method: 'POST' }).then(function (r) { return r.json().catch(function () { return {}; }); })
+            .then(function (j) { setMsgCopia(j && j.ok === false ? ('Não deu certo: ' + (j.erro || 'erro')) : 'Pronto, cópia feita.'); return atualizarStatus(); })
+            .catch(function () { setMsgCopia('Não consegui falar com o servidor.'); });
+    }
+    function fmt(iso) { var ms = iso ? Date.parse(iso) : NaN; return isFinite(ms) ? new Date(ms).toLocaleString('pt-BR') : 'ainda não'; }
+    function linha(rot, val, cor2) {
+        return React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', gap: 12, padding: '7px 0', borderBottom: '1px solid rgba(120,120,120,.18)', fontSize: 13 } },
+            React.createElement("span", { style: { color: '#6b6b6b' } }, rot), React.createElement("span", { style: { fontWeight: 600, textAlign: 'right', wordBreak: 'break-word', color: cor2 || 'inherit' } }, val));
+    }
+    var painel = null;
+    if (aberto) {
+        var s2 = st || {}, pend2 = Number(window.__tdbSrvPendentes || 0);
+        var trab = !st ? 'Sem contato com o servidor' : (s2.copiando ? 'Copiando para o Google Drive agora…' : (s2.erro && !s2.ok ? 'Parado: a última cópia falhou' : 'Ativo, em espera (copia a cada ' + (s2.minutos || 10) + ' min)'));
+        var corTrab = !st || (s2.erro && !s2.ok) ? '#B3261E' : '#1D7A4D';
+        var conteudo = React.createElement("div", { style: { background: '#fff', color: '#222', borderRadius: 14, padding: 18, width: 'min(420px, 92vw)', maxHeight: '86vh', overflow: 'auto', boxShadow: '0 12px 40px rgba(0,0,0,.3)', fontFamily: 'Inter, -apple-system, sans-serif' }, onClick: function (e) { e.stopPropagation(); } },
+            React.createElement("div", { style: { fontSize: 16, fontWeight: 800, marginBottom: 4 } }, "Servidor (computador da escola)"),
+            React.createElement("div", { style: { fontSize: 12.5, color: '#6b6b6b', marginBottom: 8 } }, "Cópia dos seus dados guardada no computador central, além do Google Drive."),
+            linha('Situação', trab, corTrab),
+            linha('Último envio feito pelo app (na hora)', fmt(s2.diretoEm)),
+            linha('Última cópia do Google Drive', fmt(s2.okEm)),
+            linha('Pasta onde fica salvo', s2.pasta ? s2.pasta : 'Pasta "Dados", no computador da escola'),
+            linha('Alterações deste aparelho aguardando envio', pend2 > 0 ? String(pend2) : 'nenhuma', pend2 > 0 ? '#B7791F' : null),
+            (s2.erro && !s2.ok) ? linha('Erro', s2.erro, '#B3261E') : null,
+            msgCopia ? React.createElement("div", { style: { fontSize: 12.5, marginTop: 8, color: '#444' } }, msgCopia) : null,
+            React.createElement("div", { style: { display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' } },
+                (st && local) ? React.createElement("button", { onClick: copiarAgoraSrv, style: { padding: '8px 14px', borderRadius: 10, border: 'none', background: '#1D7A4D', color: '#fff', fontWeight: 700, cursor: 'pointer' } }, 'Copiar agora') : null,
+                (st && local) ? React.createElement("a", { href: '/restaurar', target: '_blank', rel: 'noopener', style: { padding: '8px 14px', borderRadius: 10, border: '1px solid #bbb', color: '#222', fontWeight: 700, textDecoration: 'none' } }, 'Restaurar dados') : null,
+                React.createElement("button", { onClick: function () { setAberto(false); }, style: { padding: '8px 14px', borderRadius: 10, border: '1px solid #bbb', background: '#fff', color: '#222', fontWeight: 700, cursor: 'pointer', marginLeft: 'auto' } }, 'Fechar')));
+        var cx = React.createElement("div", { onClick: function () { setAberto(false); }, style: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 100000, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, conteudo);
+        painel = (typeof ReactDOM !== 'undefined' && ReactDOM.createPortal) ? ReactDOM.createPortal(cx, document.body) : cx;
+    }
+    return React.createElement(React.Fragment, null, React.createElement("span", {
+        className: "tdb-servidor-selo", title: dica + ' Clique para ver detalhes.',
+        onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); setMsgCopia(''); setAberto(true); atualizarStatus(); },
+        style: { display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 999, background: fundo, border: '1px solid ' + cor + '55', fontSize: 11.5, fontWeight: 700, color: cor, cursor: 'pointer', whiteSpace: 'nowrap' }
+    }, React.createElement("span", { style: { width: 6, height: 6, borderRadius: '50%', background: cor, display: 'inline-block' } }), texto), painel);
 }
 function _festasMesclarAlunos(dados, transacoes, abasConfig) {
     var alunos = _festasAlunosMensalidades(transacoes);
@@ -15232,7 +15268,7 @@ function salvarTudoAgora() {
             width: 58, height: 58, borderRadius: '50%', overflow: 'hidden', flexShrink: 0,
             border: "1.5px solid ".concat(COLORS.line), background: '#FFFFFF',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-        } }, React.createElement("img", { src: LOGO_B64, alt: "Escola Infantil Tempo de Brincar", style: { width: '100%', height: '100%', objectFit: 'contain', padding: 3, boxSizing: 'border-box' } })), React.createElement("div", null, React.createElement("div", { style: { fontSize: 15.5, fontWeight: 700, color: COLORS.ink, lineHeight: 1.15 } }, "Tempo de Brincar"), React.createElement("div", { style: { fontSize: 11.5, color: COLORS.inkSoft } }, "Painel financeiro")), statusPlanilha && (React.createElement("span", { style: {
+        } }, React.createElement("img", { src: LOGO_B64, alt: "Escola Infantil Tempo de Brincar", style: { width: '100%', height: '100%', objectFit: 'contain', padding: 3, boxSizing: 'border-box' } })), React.createElement("div", null, React.createElement("div", { style: { fontSize: 15.5, fontWeight: 700, color: COLORS.ink, lineHeight: 1.15 } }, "Tempo de Brincar"), React.createElement("div", { style: { fontSize: 11.5, color: COLORS.inkSoft } }, "Painel financeiro")), statusPlanilha && (React.createElement("span", { "data-tdb-sync-pill": "1", style: {
             display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 999,
             background: syncEmAndamento > 0 ? (COLORS.goldSoft || '#FFF4D6') : (pendenciasSync > 0 ? (COLORS.goldSoft || '#FFF4D6') : (statusPlanilha === 'ok' ? COLORS.greenBg : COLORS.greenBg)),
             border: "1px solid ".concat(syncEmAndamento > 0 ? COLORS.gold : (pendenciasSync > 0 ? COLORS.gold : (statusPlanilha === 'ok' ? COLORS.green : COLORS.green)), "55"),

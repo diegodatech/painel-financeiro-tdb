@@ -1,3 +1,7 @@
+v2.42 - Sincronizacao so abre no selo; painel do selo "Servidor"
+- O texto longo de sincronizacao agora abre SOMENTE ao clicar no selo "Sincronizado (Google Drive)". Clicar em qualquer outro ponto do topo nao abre mais nada.
+- Clicar no selo "Servidor" abre um painel: situacao (ativo / copiando agora / parado), hora do ultimo envio feito pelo app, hora da ultima copia do Google Drive, pasta onde fica salvo (no computador da escola mostra o caminho completo), alteracoes deste aparelho aguardando envio e erro, se houver. No computador da escola tem os botoes "Copiar agora" e "Restaurar dados".
+
 V2.41 (app TDB v2.41 + servidor 2.41)
 - NOVO: COPIA DIRETA NO COMPUTADOR DA ESCOLA. Cada alteracao que o app grava (festas, mensalidades, lancamentos...) e enviada tambem, 1,5 s depois, para o servidor (pasta Dados\direto), SEM depender do Google Drive. Se o servidor estiver fora do ar, o app guarda o pedido e reenvia sozinho a cada 30 s. Assim, mesmo que o navegador ou o Drive nao gravem, a ultima versao existe no computador.
 - A pagina de restaurar (/restaurar ou RESTAURAR DADOS.bat) agora lista as duas origens: "Enviado pelo app (na hora)" e "Copia do Google Drive".

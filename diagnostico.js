@@ -157,15 +157,12 @@
   }
   window.tdbDiagnostico = abrir;
 
-  /* Abre ao tocar na etiqueta de status de sincronização. */
+  /* v2.42: abre SOMENTE ao tocar no selo de sincronização (marcado com data-tdb-sync-pill no app). */
   document.addEventListener('click', function (e) {
     try {
-      var n = e.target, i = 0;
-      while (n && n !== document.body && i++ < 4) {
-        var tx = (n.textContent || '');
-        if (tx.length < 110 && /Sincronizado \(Google Drive\)|Modo local|aguardando confirma|Salvo neste aparelho|Google Drive conectado|Drive indispon/i.test(tx) && !/Salvar|Atualizar/.test(tx.replace(/Salvo neste aparelho/, ''))) { abrir(); return; }
-        n = n.parentElement;
-      }
+      var n = e.target;
+      var pill = n && n.closest ? n.closest('[data-tdb-sync-pill]') : null;
+      if (pill) abrir();
     } catch (x) {}
   }, false);
 })();
