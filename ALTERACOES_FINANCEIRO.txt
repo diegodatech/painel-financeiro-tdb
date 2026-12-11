@@ -1,3 +1,10 @@
+V2.41 (app TDB v2.41 + servidor 2.41)
+- NOVO: COPIA DIRETA NO COMPUTADOR DA ESCOLA. Cada alteracao que o app grava (festas, mensalidades, lancamentos...) e enviada tambem, 1,5 s depois, para o servidor (pasta Dados\direto), SEM depender do Google Drive. Se o servidor estiver fora do ar, o app guarda o pedido e reenvia sozinho a cada 30 s. Assim, mesmo que o navegador ou o Drive nao gravem, a ultima versao existe no computador.
+- A pagina de restaurar (/restaurar ou RESTAURAR DADOS.bat) agora lista as duas origens: "Enviado pelo app (na hora)" e "Copia do Google Drive".
+- O selo "Servidor: ha X min" considera a copia mais recente das duas e avisa "N aguardando envio" se algo deste aparelho ainda nao chegou ao servidor.
+- Historico direto compactado: tudo por 3 dias, 1 por hora ate 14 dias, 1 por dia ate 60 dias.
+- ATENCAO: este pacote altera o sync.js (so acrescenta o envio ao servidor; o caminho do Google Drive nao foi alterado).
+
 V2.40 (app TDB v2.40 + servidor 2.40)
 - NOVO selo "Servidor: ha X min" ao lado do "Sincronizado (Google Drive)": mostra quando o computador da escola fez a ultima copia dos dados (pasta Dados). Verde = copiou ha menos de 30 min; amarelo = atrasado (ou aguardando a 1a copia); vermelho = a ultima copia falhou; cinza = este aparelho nao fala com o servidor.
 - Passe o mouse (ou segure no celular) para ver a hora exata e o motivo. No computador da escola, clique no selo para copiar agora.

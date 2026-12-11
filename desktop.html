@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-40";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-41";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-40"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-41"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1573,9 +1573,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-40"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-40"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-40"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-41"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-41"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-41"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1605,7 +1605,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-40-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-41-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -10555,14 +10555,16 @@ function ServidorSelo() {
     if (st === null) return null;
     var cor = '#6b6b6b', fundo = 'rgba(120,120,120,.12)', texto = 'Servidor: indisponível', dica = 'Este aparelho não está falando com o computador da escola (ou ele está desligado).';
     if (st) {
-        var okMs = st.okEm ? Date.parse(st.okEm) : NaN, agora = Date.now();
+        var okMs = Math.max(st.okEm ? Date.parse(st.okEm) || 0 : 0, st.diretoEm ? Date.parse(st.diretoEm) || 0 : 0) || NaN, agora = Date.now();
+        var pend = Number(window.__tdbSrvPendentes || 0);
         var min = isFinite(okMs) ? Math.max(0, Math.round((agora - okMs) / 60000)) : null;
         var idade = min === null ? '' : (min < 1 ? 'agora' : (min < 60 ? 'há ' + min + ' min' : (min < 1440 ? 'há ' + Math.floor(min / 60) + ' h' : 'há ' + Math.floor(min / 1440) + ' d')));
         var hora = isFinite(okMs) ? new Date(okMs).toLocaleString('pt-BR') : 'nunca';
         if (!st.ok && st.erro) { cor = '#B3261E'; fundo = 'rgba(179,38,30,.12)'; texto = 'Servidor: falhou'; dica = 'A última cópia falhou: ' + st.erro + '. Última cópia boa: ' + hora + '.'; }
         else if (min === null) { cor = COLORS.gold || '#B7791F'; fundo = COLORS.goldSoft || '#FFF4D6'; texto = 'Servidor: aguardando'; dica = 'O servidor ainda não fez a primeira cópia (ela roda 20 segundos depois de ligar).'; }
         else if (min > 30) { cor = COLORS.gold || '#B7791F'; fundo = COLORS.goldSoft || '#FFF4D6'; texto = 'Servidor: ' + idade; dica = 'A última cópia boa foi em ' + hora + '. Está atrasada (o normal é a cada ' + (st.minutos || 10) + ' min).'; }
-        else { cor = COLORS.green || '#1D7A4D'; fundo = COLORS.greenBg || '#E3F4EA'; texto = 'Servidor: ' + idade; dica = 'Última cópia dos dados no computador da escola: ' + hora + '.'; }
+        else { cor = COLORS.green || '#1D7A4D'; fundo = COLORS.greenBg || '#E3F4EA'; texto = 'Servidor: ' + idade; dica = 'Última cópia dos dados no computador da escola: ' + hora + '. O app também envia cada alteração para lá na hora.'; }
+        if (pend > 0 && st.ok !== undefined && tick > 0 && !(!st.ok && st.erro)) { cor = COLORS.gold || '#B7791F'; fundo = COLORS.goldSoft || '#FFF4D6'; texto = 'Servidor: ' + pend + ' aguardando envio'; dica = 'Há alterações deste aparelho que ainda não chegaram ao computador da escola. O app tenta de novo sozinho a cada 30 segundos.'; }
     }
     var local = /^(127\.0\.0\.1|localhost)$/.test(String(window.location.hostname));
     return React.createElement("span", {

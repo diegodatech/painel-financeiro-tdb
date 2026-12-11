@@ -1465,6 +1465,39 @@
 
       window.__chaveAnualParaAno = chaveAnualParaAno_;
 
+      // v2.41 — CÓPIA DIRETA NO SERVIDOR DA ESCOLA: tudo que o app grava também é enviado, na hora e em paralelo, para o
+      // computador central (pasta Dados\direto). Não depende do Google Drive: se o navegador ou o Drive falharem, essa cópia existe.
+      const SRV_PEND_KEY = 'tdb_srv_pend_v1';
+      const srvTimers_ = new Map();
+      const srvValores_ = new Map();
+      let srvDesligadoAte_ = 0;
+      function srvLerPend_() { try { return new Set(JSON.parse(localStorage.getItem(SRV_PEND_KEY) || '[]')); } catch (e) { return new Set(); } }
+      function srvGravarPend_(set) { try { localStorage.setItem(SRV_PEND_KEY, JSON.stringify(Array.from(set))); } catch (e) { } window.__tdbSrvPendentes = set.size; }
+      function srvAgendar_(key, ms) { clearTimeout(srvTimers_.get(key)); srvTimers_.set(key, setTimeout(() => { srvEnviar_(key); }, ms)); }
+      function srvMarcar_(key, val) {
+        if (!key || key.indexOf('anexo_') !== -1 || val == null) return;
+        srvValores_.set(key, String(val));
+        const p = srvLerPend_(); p.add(key); srvGravarPend_(p);
+        srvAgendar_(key, 1500);
+      }
+      async function srvEnviar_(key) {
+        if (Date.now() < srvDesligadoAte_) { srvAgendar_(key, 60000); return; }
+        let val = srvValores_.has(key) ? srvValores_.get(key) : null;
+        if (val === null) { try { val = localStorage.getItem(key); } catch (e) { val = null; } }
+        const p = srvLerPend_();
+        if (val === null) { p.delete(key); srvGravarPend_(p); return; }
+        try {
+          const r = await fetch('/dados-salvar', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: key, value: val, clientId: clienteId(), em: Date.now() }) });
+          if (r.status === 404 || r.status === 405 || r.status === 501) { srvDesligadoAte_ = Date.now() + 10 * 60000; srvAgendar_(key, 10 * 60000); return; }   // este endereço não é o servidor da escola
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          if (srvValores_.get(key) === val) srvValores_.delete(key);
+          const q = srvLerPend_(); if (!srvValores_.has(key)) q.delete(key); srvGravarPend_(q);
+          window.__tdbSrvUltimoEnvio = Date.now();
+          if (srvValores_.has(key)) srvAgendar_(key, 1500);   // o valor mudou enquanto enviava
+        } catch (e) { srvAgendar_(key, 30000); }
+      }
+      setTimeout(() => { try { const p = srvLerPend_(); window.__tdbSrvPendentes = p.size; p.forEach(k => srvAgendar_(k, 500)); } catch (e) { } }, 4000);
+
       window.storage = {
         // v4.38: nenhum efeito financeiro monta antes de uma leitura válida.
         prepararAbertura: async (forcarDrive) => {
@@ -1622,6 +1655,7 @@
 
         set: async (key, val, exigirConfirmacao) => {
           key = resolverChaveAnual_(key);
+          try { srvMarcar_(key, val); } catch (e) { }   // v2.41: cópia direta no servidor (antes de qualquer bloqueio)
           marcarEscritaLocal_(key);
           if (/^transacoes_financas\d{4}$/.test(key) && !window.__transacoesProntas) {
             throw new Error('Gravação bloqueada: carregue lançamentos válidos antes de editar.');
