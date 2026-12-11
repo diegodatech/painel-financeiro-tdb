@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-38";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-40";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-38"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-40"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2014,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-38"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-38"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-38"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-40"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-40"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-40"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2046,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-38-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-40-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -11070,6 +11070,40 @@ function _festasVersoesCandidatas(abaKey) {
     return out.map(function (c) { return { t: c.t, origem: c.origem, json: c.json, resumo: _festasResumoVersao(c.json, abaKey) }; })
         .filter(function (c) { return c.resumo; }).sort(function (a, b) { return b.t - a.t; });
 }
+// v2.40 — selo "Servidor": mostra há quanto tempo o computador da escola copiou os dados do Google Drive (pasta Dados).
+function ServidorSelo() {
+    var _st = React.useState(null), st = _st[0], setSt = _st[1];
+    var _tk = React.useState(0), tick = _tk[0], setTick = _tk[1];
+    React.useEffect(function () {
+        var vivo = true;
+        function ler() {
+            fetch('/copia-status', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('x')); })
+                .then(function (j) { if (vivo && j && typeof j === 'object' && 'okEm' in j) setSt(j); else if (vivo) setSt(false); })
+                .catch(function () { if (vivo) setSt(false); });
+        }
+        ler();
+        var t1 = setInterval(ler, 60000), t2 = setInterval(function () { setTick(function (n) { return n + 1; }); }, 30000);
+        return function () { vivo = false; clearInterval(t1); clearInterval(t2); };
+    }, []);
+    if (st === null) return null;
+    var cor = '#6b6b6b', fundo = 'rgba(120,120,120,.12)', texto = 'Servidor: indisponível', dica = 'Este aparelho não está falando com o computador da escola (ou ele está desligado).';
+    if (st) {
+        var okMs = st.okEm ? Date.parse(st.okEm) : NaN, agora = Date.now();
+        var min = isFinite(okMs) ? Math.max(0, Math.round((agora - okMs) / 60000)) : null;
+        var idade = min === null ? '' : (min < 1 ? 'agora' : (min < 60 ? 'há ' + min + ' min' : (min < 1440 ? 'há ' + Math.floor(min / 60) + ' h' : 'há ' + Math.floor(min / 1440) + ' d')));
+        var hora = isFinite(okMs) ? new Date(okMs).toLocaleString('pt-BR') : 'nunca';
+        if (!st.ok && st.erro) { cor = '#B3261E'; fundo = 'rgba(179,38,30,.12)'; texto = 'Servidor: falhou'; dica = 'A última cópia falhou: ' + st.erro + '. Última cópia boa: ' + hora + '.'; }
+        else if (min === null) { cor = COLORS.gold || '#B7791F'; fundo = COLORS.goldSoft || '#FFF4D6'; texto = 'Servidor: aguardando'; dica = 'O servidor ainda não fez a primeira cópia (ela roda 20 segundos depois de ligar).'; }
+        else if (min > 30) { cor = COLORS.gold || '#B7791F'; fundo = COLORS.goldSoft || '#FFF4D6'; texto = 'Servidor: ' + idade; dica = 'A última cópia boa foi em ' + hora + '. Está atrasada (o normal é a cada ' + (st.minutos || 10) + ' min).'; }
+        else { cor = COLORS.green || '#1D7A4D'; fundo = COLORS.greenBg || '#E3F4EA'; texto = 'Servidor: ' + idade; dica = 'Última cópia dos dados no computador da escola: ' + hora + '.'; }
+    }
+    var local = /^(127\.0\.0\.1|localhost)$/.test(String(window.location.hostname));
+    return React.createElement("span", {
+        className: "tdb-servidor-selo", title: dica + (st && local ? ' Clique para copiar agora.' : ''),
+        onClick: function () { if (!st || !local) return; fetch('/restaurar/api/copiar-agora', { method: 'POST' }).then(function () { return fetch('/copia-status', { cache: 'no-store' }); }).then(function (r) { return r.json(); }).then(setSt).catch(function () { }); },
+        style: { display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 999, background: fundo, border: '1px solid ' + cor + '55', fontSize: 11.5, fontWeight: 700, color: cor, cursor: st && local ? 'pointer' : 'default', whiteSpace: 'nowrap' }
+    }, React.createElement("span", { style: { width: 6, height: 6, borderRadius: '50%', background: cor, display: 'inline-block' } }), texto);
+}
 function _festasMesclarAlunos(dados, transacoes, abasConfig) {
     var alunos = _festasAlunosMensalidades(transacoes);
     var listaAbas = (abasConfig && abasConfig.length ? abasConfig : FESTAS_TDB_ABAS);
@@ -15868,7 +15902,7 @@ function salvarTudoAgora() {
             ? ('⏳ ' + pendenciasSync + ' alteraç' + (pendenciasSync === 1 ? 'ão' : 'ões') + ' aguardando confirmação do Google Drive')
             : (window.__driveDisponivel === false
                 ? '◉ Modo local — nenhuma alteração pendente'
-                : 'Sincronizado · Google Drive')))), avisoErroSync && pendenciasSync > 0 && (React.createElement(Toast, { mensagem: 'Não consegui confirmar no Google Drive agora' + (motivoErroSync ? (': ' + motivoErroSync) : '') + '. A alteração continua protegida neste aparelho e será reenviada automaticamente.', tipo: "aviso" })), React.createElement("div", { className: "mobile-header-search", style: { marginLeft: 'auto', position: 'relative', width: '100%', maxWidth: 320, flexShrink: 0 } }, React.createElement(Search, { size: 15, color: COLORS.inkSoft, style: { position: 'absolute', left: 14, top: 12, zIndex: 1 } }), React.createElement("input", { value: buscaGlobal, onChange: function (e) { setBuscaGlobal(e.target.value); setBuscaGlobalAberta(true); }, onFocus: function () { return setBuscaGlobalAberta(true); }, onBlur: function () { return setTimeout(function () { return setBuscaGlobalAberta(false); }, 150); }, placeholder: "Buscar aluno, conv\u00EAnio ou conta...", className: "busca-liquid-glass", style: {
+                : 'Sincronizado · Google Drive')))), React.createElement(ServidorSelo, null), avisoErroSync && pendenciasSync > 0 && (React.createElement(Toast, { mensagem: 'Não consegui confirmar no Google Drive agora' + (motivoErroSync ? (': ' + motivoErroSync) : '') + '. A alteração continua protegida neste aparelho e será reenviada automaticamente.', tipo: "aviso" })), React.createElement("div", { className: "mobile-header-search", style: { marginLeft: 'auto', position: 'relative', width: '100%', maxWidth: 320, flexShrink: 0 } }, React.createElement(Search, { size: 15, color: COLORS.inkSoft, style: { position: 'absolute', left: 14, top: 12, zIndex: 1 } }), React.createElement("input", { value: buscaGlobal, onChange: function (e) { setBuscaGlobal(e.target.value); setBuscaGlobalAberta(true); }, onFocus: function () { return setBuscaGlobalAberta(true); }, onBlur: function () { return setTimeout(function () { return setBuscaGlobalAberta(false); }, 150); }, placeholder: "Buscar aluno, conv\u00EAnio ou conta...", className: "busca-liquid-glass", style: {
             width: '100%', boxSizing: 'border-box', border: 'none', borderRadius: 999,
             padding: '10px 14px 10px 38px', fontSize: 13.5, color: COLORS.ink, position: 'relative',
         } }), buscaGlobalAberta && buscaGlobal.trim() && (React.createElement("div", { className: "busca-liquid-glass", style: {

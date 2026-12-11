@@ -1,3 +1,15 @@
+V2.40 (app TDB v2.40 + servidor 2.40)
+- NOVO selo "Servidor: ha X min" ao lado do "Sincronizado (Google Drive)": mostra quando o computador da escola fez a ultima copia dos dados (pasta Dados). Verde = copiou ha menos de 30 min; amarelo = atrasado (ou aguardando a 1a copia); vermelho = a ultima copia falhou; cinza = este aparelho nao fala com o servidor.
+- Passe o mouse (ou segure no celular) para ver a hora exata e o motivo. No computador da escola, clique no selo para copiar agora.
+- O servidor ganhou o endereco /copia-status (so a hora da ultima copia, sem dados).
+- sync.js NAO foi alterado.
+
+V2.39 (app TDB v2.39 + servidor 2.39)
+- NOVO: COPIA DOS DADOS no computador da escola. O servidor passa a ler tudo do Google Drive a cada 10 minutos e guardar na pasta "Dados" (atual + historico de 45 dias, uma copia cada vez que algo muda). So copia do Drive para o PC; nunca devolve nada sozinho.
+- NOVO: pagina de RESTAURAR (http://127.0.0.1:8081/restaurar ou o .bat "RESTAURAR DADOS"): escolhe o que restaurar, ve a data e "N linhas, P pagas" de cada versao e restaura para o Google Drive. Antes de restaurar guarda o estado atual (da para desfazer). So funciona no PC da escola, nao pelo endereco publico.
+- Arquivos novos na pasta: RESTAURAR DADOS.bat, COPIAR DADOS AGORA.bat, ABRIR PASTA DADOS.bat, LEIA-ME COPIA DOS DADOS.txt. Nao precisa instalar nada: reinicie o Financeiro.
+- O app (HTMLs, sync.js) NAO foi alterado nesta versao.
+
 V2.38 (app TDB v2.38 + servidor 2.38)
 - Festas: botao "Versoes salvas" (ao lado de Renomear/Excluir). A partir de agora cada alteracao nas Festas gera uma copia automatica neste aparelho (ate 15). Para voltar: escolha a versao (mostra data e "N pagos de M linhas") e "Usar esta". So a festa aberta e trocada e a versao de agora fica guardada.
 - A lista tambem mostra versoes que o app guardou em conflitos de sincronizacao (a copia DESTE aparelho antes de perder para o Drive e a do Drive). Pode ter suas baixas perdidas.
