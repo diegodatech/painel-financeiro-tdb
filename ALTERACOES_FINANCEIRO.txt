@@ -1,3 +1,9 @@
+V2.38 (app TDB v2.38 + servidor 2.38)
+- Festas: botao "Versoes salvas" (ao lado de Renomear/Excluir). A partir de agora cada alteracao nas Festas gera uma copia automatica neste aparelho (ate 15). Para voltar: escolha a versao (mostra data e "N pagos de M linhas") e "Usar esta". So a festa aberta e trocada e a versao de agora fica guardada.
+- A lista tambem mostra versoes que o app guardou em conflitos de sincronizacao (a copia DESTE aparelho antes de perder para o Drive e a do Drive). Pode ter suas baixas perdidas.
+- Se uma gravacao das Festas falhar, agora aparece um aviso na tela (antes falhava em silencio e a tela parecia salva).
+- sync.js NAO foi alterado.
+
 V2.37 (app TDB v2.37 + servidor 2.37)
 - Festas: a retirada automatica de linhas apagadas (v2.36) agora so acontece se a linha continua IGUAL a que voce apagou. Se ela ja recebeu baixa, valor, banco, data ou pessoas depois, ela FICA. Protege o trabalho refeito.
 - sync.js NAO foi alterado.

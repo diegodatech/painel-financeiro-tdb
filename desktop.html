@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-37";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-38";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-37"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-38"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1573,9 +1573,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-37"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-37"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-37"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-38"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-38"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-38"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1605,7 +1605,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-37-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-38-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -10503,6 +10503,40 @@ function _festasReaplicarLixeira(dados, lixeira) {
     });
     return { dados: out, mudou: mudou, n: n };
 }
+// v2.38 — copias automaticas das Festas (so neste aparelho) + recuperacao de versoes (copias + conflitos de sincronizacao guardados pelo app).
+var _FESTAS_HIST_KEY = 'tdb_festas_hist_v1';
+function _festasHistLer() { try { var l = JSON.parse(localStorage.getItem(_FESTAS_HIST_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function _festasHistGuardar(obj, forcar) {
+    try {
+        var txt = JSON.stringify(obj), l = _festasHistLer(), agora = Date.now(), ult = l[l.length - 1];
+        if (ult && ult.v === txt) return;
+        var ent = { t: agora, v: txt };
+        if (ult && !forcar && agora - ult.t < 60000) l[l.length - 1] = ent; else l.push(ent);
+        while (l.length > 15) l.shift();
+        while (l.length > 1 && JSON.stringify(l).length > 1800000) l.shift();
+        localStorage.setItem(_FESTAS_HIST_KEY, JSON.stringify(l));
+    } catch (e) {}
+}
+function _festasResumoVersao(json, abaKey) {
+    try {
+        var o = JSON.parse(json), rows = o && Array.isArray(o[abaKey]) ? o[abaKey] : null;
+        if (!rows) return null;
+        return { linhas: rows.length, pagos: rows.filter(function (r) { return _festasPago(r); }).length };
+    } catch (e) { return null; }
+}
+function _festasVersoesCandidatas(abaKey) {
+    var out = [];
+    _festasHistLer().forEach(function (h) { if (h && h.v) out.push({ t: h.t, origem: 'Cópia automática', json: h.v }); });
+    try {
+        (window.__listarConflitosOffline ? window.__listarConflitosOffline() : []).forEach(function (c) {
+            if (!c || String(c.key || '').indexOf('festas_tdb') !== 0 || String(c.key).indexOf('festas_tdb_abas') === 0) return;
+            if (c.localValue) out.push({ t: c.criadoEm || 0, origem: 'Deste aparelho, antes de um conflito de sincronização', json: c.localValue });
+            if (c.serverValue) out.push({ t: c.criadoEm || 0, origem: 'Do Google Drive, num conflito de sincronização', json: c.serverValue });
+        });
+    } catch (e) {}
+    return out.map(function (c) { return { t: c.t, origem: c.origem, json: c.json, resumo: _festasResumoVersao(c.json, abaKey) }; })
+        .filter(function (c) { return c.resumo; }).sort(function (a, b) { return b.t - a.t; });
+}
 function _festasMesclarAlunos(dados, transacoes, abasConfig) {
     var alunos = _festasAlunosMensalidades(transacoes);
     var listaAbas = (abasConfig && abasConfig.length ? abasConfig : FESTAS_TDB_ABAS);
@@ -11663,13 +11697,35 @@ function FestasTDB(_a) {
             });
         }); })();
     }, [transacoes, abasFestas, exercicioAtual, abasProntas]);
+    function _festasAvisoFalha(e) {
+        var agora = Date.now();
+        if (window.__festasAvisoEm && agora - window.__festasAvisoEm < 20000) return;
+        window.__festasAvisoEm = agora;
+        try { window.alert('ATENÇÃO: não consegui salvar a última alteração das Festas.\n\nNão feche o app. Tente de novo; se continuar, use "Versões salvas" para voltar a uma cópia.\n\n' + ((e && e.message) || e || '')); } catch (e2) {}
+    }
     function salvar(next) {
         _festasSalvarUltimaAba(exercicioAtual, subTab);
+        _festasHistGuardar(next, false);
         setDados(next);
-        try { window.storage.set('festas_tdb', JSON.stringify(next), false); } catch (e) {}
+        try {
+            var _p = window.storage.set('festas_tdb', JSON.stringify(next), false);
+            if (_p && typeof _p.catch === 'function') _p.catch(_festasAvisoFalha);
+        } catch (e) { _festasAvisoFalha(e); }
+    }
+    function restaurarVersaoFesta(c) {
+        try {
+            var o = JSON.parse(c.json);
+            if (!o || !Array.isArray(o[subTab])) { window.alert('Essa versão não tem esta festa.'); return; }
+            if (!window.confirm('Trocar a lista de ' + (abaAtual ? abaAtual.label : 'esta festa') + ' por esta versão (' + c.resumo.pagos + ' pagos de ' + c.resumo.linhas + ' linhas)?\n\nA versão de agora fica guardada em "Versões salvas".')) return;
+            _festasHistGuardar(dados, true);
+            var next = __assign({}, dados); next[subTab] = o[subTab];
+            salvar(next);
+            setHistAberto(false);
+        } catch (e) { window.alert('Não consegui restaurar essa versão.'); }
     }
     var _selF = useState(null), selF = _selF[0], setSelF = _selF[1];
     var _selFb = useState(false), apagandoF = _selFb[0], setApagandoF = _selFb[1];
+    var _hvS = useState(false), histAberto = _hvS[0], setHistAberto = _hvS[1];
     useEffect(function () { setSelF(null); }, [subTab]);
     if (!dados) return React.createElement("div", { style: { padding: 40, textAlign: 'center', color: COLORS.inkSoft } }, "Carregando Festas TDB...");
     var abaAtual = abasFestas.find(function (a) { return a.key === subTab; }) || abasFestas[0] || FESTAS_TDB_ABAS[0];
@@ -12050,6 +12106,22 @@ function FestasTDB(_a) {
                     React.createElement("button", { type: "button", onClick: abrirNovaFesta, className: "busca-liquid-glass festas-nova-aba-btn", style: { minHeight: 40, minWidth: 108, borderRadius: 12, padding: '7px 12px', border: '1px dashed ' + COLORS.gold, color: COLORS.gold, fontWeight: 900, fontSize: 12.5, cursor: 'pointer' } }, "+ Nova festa")
                 ),
                 React.createElement("div", { style: { display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center' } },
+                    subTab !== EXCURSAO_TDB_KEY && !renomeandoAba && !criandoFesta && React.createElement("button", { type: "button", onClick: function () { setHistAberto(true); }, className: "busca-liquid-glass", title: "Voltar a uma versão anterior desta festa (cópias automáticas)", style: { borderRadius: 10, padding: '7px 10px', fontSize: 11.5, fontWeight: 800, color: COLORS.ink, cursor: 'pointer' } }, "Versões salvas"),
+                    histAberto && subTab !== EXCURSAO_TDB_KEY && (function () {
+                        var cands = _festasVersoesCandidatas(subTab);
+                        return React.createElement("div", { onClick: function () { setHistAberto(false); }, style: { position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 } },
+                            React.createElement("div", { onClick: function (e) { e.stopPropagation(); }, style: { background: COLORS.paperCard || '#fff', color: COLORS.ink, borderRadius: 14, padding: 18, width: 'min(560px,100%)', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 12px 40px rgba(0,0,0,.3)' } },
+                                React.createElement("div", { style: { fontWeight: 900, fontSize: 16, marginBottom: 4 } }, "Versões salvas \u2014 ", abaAtual ? abaAtual.label : ''),
+                                React.createElement("div", { style: { fontSize: 12, color: COLORS.inkSoft, marginBottom: 12 } }, "Escolha uma versão com as baixas que você já tinha dado. Só esta festa é trocada; a versão de agora fica guardada na lista."),
+                                !cands.length && React.createElement("div", { style: { fontSize: 13, padding: '10px 0' } }, "Ainda não há versões guardadas neste aparelho. A partir de agora, cada alteração nas Festas gera uma cópia automática."),
+                                cands.map(function (c, i) {
+                                    var d = c.t ? new Date(c.t).toLocaleString('pt-BR') : 'data desconhecida';
+                                    return React.createElement("div", { key: i, style: { display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', border: '1px solid ' + COLORS.line, borderRadius: 10, padding: '8px 10px', marginBottom: 6 } },
+                                        React.createElement("div", { style: { fontSize: 12.5, minWidth: 0 } }, React.createElement("b", null, d), React.createElement("div", { style: { color: COLORS.inkSoft } }, c.origem), React.createElement("div", null, c.resumo.pagos, " pagos de ", c.resumo.linhas, " linhas")),
+                                        React.createElement("button", { type: "button", onClick: function () { restaurarVersaoFesta(c); }, style: { borderRadius: 9, padding: '7px 10px', fontWeight: 800, fontSize: 12, cursor: 'pointer', border: '1px solid ' + COLORS.gold, background: 'transparent', color: COLORS.ink, whiteSpace: 'nowrap' } }, "Usar esta"));
+                                }),
+                                React.createElement("div", { style: { textAlign: 'right', marginTop: 10 } }, React.createElement("button", { type: "button", onClick: function () { setHistAberto(false); }, style: { borderRadius: 9, padding: '7px 12px', fontWeight: 800, fontSize: 12, cursor: 'pointer' } }, "Fechar"))));
+                    })(),
                     subTab !== EXCURSAO_TDB_KEY && !renomeandoAba && !criandoFesta && React.createElement("button", { type: "button", onClick: iniciarRenomearFesta, className: "busca-liquid-glass", style: { borderRadius: 10, padding: '7px 10px', fontSize: 11.5, fontWeight: 800, color: COLORS.ink, cursor: 'pointer' } }, React.createElement(Pencil, { size: 12, color: COLORS.ink }), " Renomear / emoji"),
                     subTab !== EXCURSAO_TDB_KEY && !renomeandoAba && !criandoFesta && React.createElement("button", { type: "button", onClick: excluirFestaAtual, className: "busca-liquid-glass", title: "Excluir esta festa e todos os dados dela", style: { borderRadius: 10, padding: '7px 10px', fontSize: 11.5, fontWeight: 800, color: COLORS.red, border: '1px solid ' + COLORS.red + '55', cursor: 'pointer' } }, React.createElement(Trash2, { size: 12, color: COLORS.red }), " Excluir ", abaAtual ? abaAtual.label : "festa"),
                     renomeandoAba && React.createElement("form", { onSubmit: salvarNomeFesta, className: "busca-liquid-glass", style: { display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'end', padding: 8, borderRadius: 12, flex: '1 1 520px' } },
