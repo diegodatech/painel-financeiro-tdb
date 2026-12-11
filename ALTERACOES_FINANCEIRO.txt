@@ -1,3 +1,6 @@
+v2.43 - Copia do Google Drive no computador da escola agora a cada 2 minutos (antes 10)
+- O servidor passa a copiar o Google Drive a cada 2 minutos. A copia "na hora" feita pelo app continua igual. Para mudar, crie copia-dados.json com {"minutos": 5} e reinicie o servidor.
+
 v2.42 - Sincronizacao so abre no selo; painel do selo "Servidor"
 - O texto longo de sincronizacao agora abre SOMENTE ao clicar no selo "Sincronizado (Google Drive)". Clicar em qualquer outro ponto do topo nao abre mais nada.
 - Clicar no selo "Servidor" abre um painel: situacao (ativo / copiando agora / parado), hora do ultimo envio feito pelo app, hora da ultima copia do Google Drive, pasta onde fica salvo (no computador da escola mostra o caminho completo), alteracoes deste aparelho aguardando envio e erro, se houver. No computador da escola tem os botoes "Copiar agora" e "Restaurar dados".
