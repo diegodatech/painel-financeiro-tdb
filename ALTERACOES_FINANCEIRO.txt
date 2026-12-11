@@ -1,3 +1,8 @@
+V2.36 (app TDB v2.36 + servidor 2.36)
+- Festas: o que voce apagou (e ainda esta na Lixeira) nao volta mais. Ao abrir as Festas, se uma copia antiga trouxe de volta uma linha que esta na Lixeira, ela e retirada de novo automaticamente (em todas as abas de festa, ex.: Natal, Formatura...). Se voce restaurar pela Lixeira, a linha fica.
+- Nao cobre a aba "Excursao TDB" (ela guarda os dados em outro lugar).
+- sync.js NAO foi alterado.
+
 V2.35 (app TDB v2.35 + servidor 2.35)
 - Visualizacoes (graficos): ao virar um grafico em LISTA, o cartao agora cresce ate caber todos os meses. Antes, "Saldo em conta" e "Alunos x ponto de equilibrio" tinham altura fixa de 250 px e a lista passava por cima do cartao de baixo.
 - A lista sempre comeca logo abaixo do titulo (antes aparecia um vao em branco em cartoes esticados) e a linha vazia da legenda some no modo lista.

@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-35";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-36";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-35"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-36"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1573,9 +1573,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-35"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-35"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-35"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-36"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-36"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-36"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1605,7 +1605,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-35-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-36-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -10478,6 +10478,27 @@ function _festasAddVistos(next, abaKey, ks) {
     });
     return mudou ? __assign(__assign({}, next), { __vistos__: l }) : next;
 }
+// v2.36 — o que voce apagou das festas (e ainda esta na Lixeira) nao volta mais: se uma copia antiga de outro aparelho/Drive trouxer a linha de volta,
+// ela e retirada de novo ao abrir as Festas. Quem voce restaurar pela Lixeira sai da lista de apagados e fica.
+function _festasReaplicarLixeira(dados, lixeira) {
+    var out = dados, mudou = false, n = 0;
+    (Array.isArray(lixeira) ? lixeira : []).forEach(function (it) {
+        var ops = it && Array.isArray(it.restoreOps) ? it.restoreOps : [];
+        ops.forEach(function (op) {
+            if (!op || op.op !== 'insert' || op.key !== 'festas_tdb' || !Array.isArray(op.path) || op.path.length !== 1 || !op.item || op.item.id == null) return;
+            var aba = String(op.path[0]);
+            if (!out || !Array.isArray(out[aba])) return;
+            var nomeK = _festasNormalizarNome(op.item.nome).toLocaleLowerCase('pt-BR');
+            var tem = out[aba].some(function (r) { return r && r.id === op.item.id && _festasNormalizarNome(r.nome).toLocaleLowerCase('pt-BR') === nomeK; });
+            if (!tem) return;
+            var novo = __assign({}, out);
+            novo[aba] = out[aba].filter(function (r) { return !(r && r.id === op.item.id); });
+            out = _festasAddExcl(novo, aba, [op.item.nome]);
+            mudou = true; n++;
+        });
+    });
+    return { dados: out, mudou: mudou, n: n };
+}
 function _festasMesclarAlunos(dados, transacoes, abasConfig) {
     var alunos = _festasAlunosMensalidades(transacoes);
     var listaAbas = (abasConfig && abasConfig.length ? abasConfig : FESTAS_TDB_ABAS);
@@ -11605,7 +11626,7 @@ function FestasTDB(_a) {
                 switch (_a.label) {
                     case 0:
                         _a.trys.push([0, 5, , 6]);
-                        return [4 /*yield*/, window.storage.get('festas_tdb', false)];
+                        return [4 /*yield*/, window.storage.get('festas_tdb', false).then(function (r0) { return window.storage.get('lixeira_temporaria', false).then(function (rl) { try { window.__festasLixCache = rl && rl.value ? JSON.parse(rl.value) : []; } catch (e2) { window.__festasLixCache = []; } return r0; }, function () { window.__festasLixCache = []; return r0; }); })];
                     case 1:
                         r = _a.sent();
                         carregado = r && r.value ? JSON.parse(r.value) : null;
@@ -11618,6 +11639,8 @@ function FestasTDB(_a) {
                         return [3 /*break*/, 4];
                     case 3:
                         mesclado = _festasMesclarAlunos(carregado, transacoes, abasFestas);
+                        var _rea = _festasReaplicarLixeira(mesclado.dados, window.__festasLixCache);
+                        if (_rea.mudou) { mesclado = { dados: _rea.dados, mudou: true, quantidadeBase: mesclado.quantidadeBase }; }
                         carregado = mesclado.dados;
                         setQtdBaseMesAtual(mesclado.quantidadeBase);
                         if (!mesclado.mudou) return [3 /*break*/, 4];
