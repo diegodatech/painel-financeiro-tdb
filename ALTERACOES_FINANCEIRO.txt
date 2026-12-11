@@ -1,3 +1,7 @@
+V2.37 (app TDB v2.37 + servidor 2.37)
+- Festas: a retirada automatica de linhas apagadas (v2.36) agora so acontece se a linha continua IGUAL a que voce apagou. Se ela ja recebeu baixa, valor, banco, data ou pessoas depois, ela FICA. Protege o trabalho refeito.
+- sync.js NAO foi alterado.
+
 V2.36 (app TDB v2.36 + servidor 2.36)
 - Festas: o que voce apagou (e ainda esta na Lixeira) nao volta mais. Ao abrir as Festas, se uma copia antiga trouxe de volta uma linha que esta na Lixeira, ela e retirada de novo automaticamente (em todas as abas de festa, ex.: Natal, Formatura...). Se voce restaurar pela Lixeira, a linha fica.
 - Nao cobre a aba "Excursao TDB" (ela guarda os dados em outro lugar).
