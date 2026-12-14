@@ -1,3 +1,7 @@
+v2.51 - Fold: tabela de Mensalidades sem rolagem lateral; caixa "Exportar mes" nao vaza mais no celular
+- Fold aberto (so nele): na aba Mensalidades cada aluno ocupa duas linhas. Linha 1: Nome, Valor, Status, Banco, Data, Acoes. Linha 2 (menor): Pai/Responsavel, Nota, Tirar nota, Convenio. A tabela de Empresas/Convenios tambem cabe sem rolar. A linha em edicao continua larga (rola so enquanto edita). Computador, celular e Fold fechado nao mudam.
+- Celular (Android e iPhone): a caixa "Exportar mes" (Lancamentos, Mensalidades, Valores) tinha o botao "Exportar mes em PDF" saindo da tela; agora o seletor e o botao quebram de linha e cabem.
+
 v2.50 - Rolagem no Android (Fold fechado/celular), aviso so uma vez, troca mais rapida
 - Causa da rolagem travada: o corpo da pagina (body) tinha overscroll-behavior-y:none e tambem e um conteiner de rolagem; no Android/Chrome isso prende o gesto antes de chegar a pagina (o iPhone/Safari ignora a regra, por isso la funcionava). Agora body usa overscroll-behavior-y:auto. Reproduzido e corrigido em teste (roda do mouse: 0 -> 500 px).
 - O aviso "GitHub ativo / Conferindo Google Drive" aparece so na primeira abertura da aba, nao a cada troca celular <-> computador.

@@ -99,6 +99,7 @@ html body{overscroll-behavior-y:auto!important}
         window.__tdbZoomValor = n;
       }
       window.__tdbZoomAtivo = true;
+      document.documentElement.setAttribute('data-tdb-dobravel', '1');
       aplicar(v);
       window.__tdbSetZoom = function (n) {
         n = Number(n); if (!(n >= 60 && n <= 100)) return;
@@ -118,9 +119,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-50";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-51";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-50"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-51"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1334,6 +1335,55 @@ html.dark-mode {
 </style>
 
 
+<style id="tdb-fold-mensalidades">
+/* v2.51 - SO NO FOLD ABERTO (html[data-tdb-dobravel]): a tabela de Mensalidades deixa de rolar para o lado.
+   Cada aluno ocupa duas linhas: 1) Nome, Valor, Status, Banco, Data, Ações; 2) Pai/Responsável, Nota, Tirar nota, Convênio. */
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .mensalidades-table-scroll{overflow-x:hidden!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .mensalidades-table-scroll:has(tr.mensalidades-row-editando){overflow-x:auto!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes{min-width:0!important;width:100%!important;display:block}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes colgroup{display:none}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes thead,html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody{display:block;width:100%}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes thead tr,
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row{display:grid!important;width:100%;box-sizing:border-box;align-items:center;column-gap:6px;
+  grid-template-columns:minmax(0,2.3fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.85fr) minmax(0,1fr)}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes thead th:nth-child(2),
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes thead th:nth-child(6),
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes thead th:nth-child(7),
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes thead th:nth-child(8){display:none!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes th,
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes td{padding:6px 5px!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* linha 1 */
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(1){grid-column:1;grid-row:1}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(3){grid-column:2;grid-row:1}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(4){grid-column:3;grid-row:1}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(5){grid-column:4;grid-row:1}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(9){grid-column:5;grid-row:1}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(10){grid-column:6;grid-row:1}
+/* linha 2 (menor) */
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(6){grid-column:1;grid-row:2;font-size:11px!important;color:var(--c-inkSoft,#6b7a78);padding-top:0!important;border-top:none!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(2){grid-column:2 / span 2;grid-row:2;font-size:11px!important;padding-top:0!important;border-top:none!important;text-align:left!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(7){grid-column:4;grid-row:2;font-size:11px!important;padding-top:0!important;border-top:none!important;text-align:left!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(8){grid-column:5 / span 2;grid-row:2;font-size:11px!important;padding-top:0!important;border-top:none!important;text-align:left!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(7)::before{content:"Tirar nota: ";color:var(--c-inkSoft,#6b7a78)}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(2)::before{content:"Nota: ";color:var(--c-inkSoft,#6b7a78)}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td:nth-child(3){text-align:right}
+/* linha em edição: continua tabela larga (rola para o lado só enquanto edita) */
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row-editando{display:table!important;min-width:1000px;width:100%}
+/* tabela de Empresas / Convênios: sem largura mínima */
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-resumida{min-width:0!important;width:100%!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-resumida th,html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-resumida td{padding-left:5px!important;padding-right:5px!important}
+/* separador por linha (e nao por celula) */
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row{border-top:1px solid var(--c-lineSoft,#e4eceb);padding:3px 0}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-detalhes tbody tr.mensalidades-row td{border-top:none!important}
+/* colunas da tabela de Empresas/Convênios no Fold: Valor com mais espaço */
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-resumida col:nth-child(1){width:22%!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-resumida col:nth-child(2){width:15%!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-resumida col:nth-child(3){width:12%!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-resumida col:nth-child(4){width:27%!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-resumida col:nth-child(5){width:12%!important}
+html[data-tdb-dobravel]:not(#tdbfa):not(#tdbfb) .tabela-mensalidades.mensalidades-resumida col:nth-child(6){width:12%!important}
+</style>
+
 <style id="tdb-export-padrao">
 /* TEMPO 10 — um só desenho para todos os botões de exportar PDF (o mesmo do Visão geral / Valores / Anotações). */
 html:not(.tdb-aurora-pdf) body .tdb-xbtn.tdb-xbtn.tdb-xbtn:not(#tdb-x){
@@ -1668,9 +1718,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-50"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-50"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-50"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-51"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-51"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-51"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1700,7 +1750,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-50-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-51-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
