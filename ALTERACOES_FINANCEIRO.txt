@@ -1,3 +1,6 @@
+v2.46 - Teclado do PIN (celular) com as teclas mais proximas
+- O espaco entre as teclas na horizontal era ~32 px e na vertical ~13 px. Agora e 14 px nos dois sentidos; o tamanho das teclas nao mudou.
+
 v2.45 - Troca automatica celular <-> computador (Galaxy Z Fold)
 - Ao abrir ou fechar o Fold com o painel aberto, o app troca sozinho: tela fechada = versao celular (menu embaixo), tela aberta = versao computador. Espera ~1,5 s depois da mudanca e nao troca enquanto voce estiver digitando em um campo (tenta de novo a cada 3 s).
 - O limite de "tela de celular" no Android passou de 700 para 600 px (lado menor), para separar bem a tela externa da interna do Fold.
