@@ -8,13 +8,54 @@
         var sw=(window.screen&&Number(window.screen.width))||window.innerWidth||9999;
         var sh=(window.screen&&Number(window.screen.height))||window.innerHeight||9999;
         var ladoMenor=Math.min(sw,sh);
-        var phone=/iPhone|iPod|Windows Phone/i.test(ua)||(/Android/i.test(ua)&&/Mobile/i.test(ua)&&ladoMenor<=700);
+        var toque=(navigator.maxTouchPoints||0)>1; var phone=/iPhone|iPod|Windows Phone/i.test(ua)||(/Android/i.test(ua)&&ladoMenor<=600)||(toque&&/Linux|X11|CrOS/i.test(ua)&&!/Windows|Macintosh/i.test(ua)&&ladoMenor<=600);
         if(!phone && !/desktop\.html$/i.test(location.pathname)){
           location.replace('./desktop.html'+(location.search||''));
         }
       } catch(e) {}
     })();
   </script>
+  <script id="tdb-fold-switch">
+/* v2.45: dobrável (Fold) e giro de tela. Se o tamanho da tela mudar com o app aberto (abrir/fechar o Fold),
+   troca sozinho entre a versão celular e a de computador. Só troca quando não há campo sendo digitado. */
+(function(){
+  try {
+    var ehMobile = /mobile\.html$/i.test(location.pathname);
+    var ehDesktop = /desktop\.html$/i.test(location.pathname);
+    if (!ehMobile && !ehDesktop) return;
+    function celular(){
+      var ua = navigator.userAgent || '';
+      var sw = (window.screen && Number(window.screen.width)) || window.innerWidth || 9999;
+      var sh = (window.screen && Number(window.screen.height)) || window.innerHeight || 9999;
+      var lado = Math.min(sw, sh);
+      var toque = (navigator.maxTouchPoints || 0) > 1;
+      return /iPhone|iPod|Windows Phone/i.test(ua) || (/Android/i.test(ua) && lado <= 600) || (toque && /Linux|X11|CrOS/i.test(ua) && !/Windows|Macintosh/i.test(ua) && lado <= 600);
+    }
+    var timer = null, tentativas = 0;
+    function digitando(){
+      var a = document.activeElement;
+      return !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable));
+    }
+    function verificar(){
+      timer = null;
+      var deveCelular = celular();
+      if ((ehMobile && deveCelular) || (ehDesktop && !deveCelular)) { tentativas = 0; return; }
+      if (digitando() && tentativas < 20) { tentativas++; timer = setTimeout(verificar, 3000); return; }
+      try {
+        var ult = Number(sessionStorage.getItem('tdb_troca_layout') || 0);
+        if (Date.now() - ult < 8000) return;
+        sessionStorage.setItem('tdb_troca_layout', String(Date.now()));
+      } catch (e) { }
+      location.replace((deveCelular ? './mobile.html' : './desktop.html') + (location.search || '') + (location.hash || ''));
+    }
+    function agendar(){ if (timer) clearTimeout(timer); tentativas = 0; timer = setTimeout(verificar, 1500); }
+    window.addEventListener('resize', agendar);
+    window.addEventListener('orientationchange', agendar);
+    if (window.screen && window.screen.addEventListener) window.screen.addEventListener('change', agendar);
+  } catch (e) { }
+})();
+</script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.75, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
   <title>Financeiro TDB</title>
@@ -24,9 +65,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-43";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-45";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-43"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-45"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2055,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-43"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-43"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-43"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-45"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-45"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-45"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2087,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-43-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-45-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {

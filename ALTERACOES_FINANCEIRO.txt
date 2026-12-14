@@ -1,3 +1,11 @@
+v2.45 - Troca automatica celular <-> computador (Galaxy Z Fold)
+- Ao abrir ou fechar o Fold com o painel aberto, o app troca sozinho: tela fechada = versao celular (menu embaixo), tela aberta = versao computador. Espera ~1,5 s depois da mudanca e nao troca enquanto voce estiver digitando em um campo (tenta de novo a cada 3 s).
+- O limite de "tela de celular" no Android passou de 700 para 600 px (lado menor), para separar bem a tela externa da interna do Fold.
+
+v2.44 - Android abre o layout do celular (menu embaixo) igual ao iPhone
+- Causa: o painel so abria a versao de celular no Android se o navegador se identificasse como celular ("Mobile" no user-agent). Com "Site para computador" ligado no Chrome/Samsung Internet, isso some e o Android caia na versao de computador (abas no topo, com rolagem lateral). Agora Android com tela de celular (lado menor ate 700 px) abre sempre a versao de celular.
+- Tablets e computadores continuam abrindo a versao de computador.
+
 v2.43 - Copia do Google Drive no computador da escola agora a cada 2 minutos (antes 10)
 - O servidor passa a copiar o Google Drive a cada 2 minutos. A copia "na hora" feita pelo app continua igual. Para mudar, crie copia-dados.json com {"minutos": 5} e reinicie o servidor.
 
