@@ -27,7 +27,8 @@
       var ua = navigator.userAgent || '';
       var sw = (window.screen && Number(window.screen.width)) || window.innerWidth || 9999;
       var sh = (window.screen && Number(window.screen.height)) || window.innerHeight || 9999;
-      var lado = Math.min(sw, sh);
+      var vv = window.visualViewport, real = (window.innerWidth || 9999) * ((vv && vv.scale) || 1);
+      var lado = Math.min(sw, sh, real);
       var toque = (navigator.maxTouchPoints || 0) > 1;
       return /iPhone|iPod|Windows Phone/i.test(ua) || (/Android/i.test(ua) && lado <= 600) || (toque && /Linux|X11|CrOS/i.test(ua) && !/Windows|Macintosh/i.test(ua) && lado <= 600);
     }
@@ -52,6 +53,22 @@
     window.addEventListener('resize', agendar);
     window.addEventListener('orientationchange', agendar);
     if (window.screen && window.screen.addEventListener) window.screen.addEventListener('change', agendar);
+    /* v2.49: o Chrome do Fold às vezes não avisa a mudança (ou avisa antes de a tela atualizar): confere também de tempos em tempos. */
+    setInterval(function(){ if (!document.hidden && !timer) { var d = celular(); if ((ehMobile && !d) || (ehDesktop && d)) agendar(); } }, 2000);
+    window.addEventListener('focus', agendar);
+    window.addEventListener('pageshow', agendar);
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) agendar(); });
+    /* Rolagem presa: se o corpo da página ficou com overflow:hidden sem nenhuma janela aberta por 4 s seguidos, solta. */
+    var presa = 0;
+    setInterval(function(){
+      try {
+        var b = document.body, h = document.documentElement;
+        var trava = b && (b.style.overflow === 'hidden' || b.style.overflowY === 'hidden' || (h.style.overflow === 'hidden'));
+        if (!trava) { presa = 0; return; }
+        if (document.querySelector('dialog[open],[aria-modal="true"],[role="dialog"],.tdb-more-overlay,.tdb-more-sheet,#tdb-diag')) { presa = 0; return; }
+        if (++presa >= 2) { b.style.overflow = ''; b.style.overflowY = ''; h.style.overflow = ''; presa = 0; }
+      } catch (e) { }
+    }, 2000);
   } catch (e) { }
 })();
 </script>
@@ -65,9 +82,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-48";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-49";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-48"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-49"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2055,9 +2072,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-48"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-48"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-48"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-49"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-49"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-49"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2087,7 +2104,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-48-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-49-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
