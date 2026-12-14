@@ -119,9 +119,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-51";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-53";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-51"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-53"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1718,9 +1718,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-51"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-51"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-51"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-53"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-53"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-53"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1750,7 +1750,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-51-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-53-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -14058,7 +14058,7 @@ function salvarTudoAgora() {
                         return [4 /*yield*/, window.storage.set('@@raw:' + chaveTxNovo, JSON.stringify(novas_1), false)];
                     case 3:
                         _c.sent();
-                        copiarBases = ['valores_mensalidade', 'valores_avulsos', 'capacidade_maxima', 'categorias_indicadores', 'valores_casos_especiais', 'rematricula_reajuste_padrao', 'contas_pessoais_v1'];
+                        copiarBases = ['valores_mensalidade', 'valores_avulsos', 'capacidade_maxima', 'categorias_indicadores', 'valores_casos_especiais', 'rematricula_reajuste_padrao', 'contas_pessoais_v1', 'meta_lucro_mensal'];
                         _i = 0, copiarBases_1 = copiarBases;
                         _c.label = 4;
                     case 4:
@@ -14123,7 +14123,38 @@ function salvarTudoAgora() {
                     case 13:
                         _c.sent();
                         festasDadosNovo = _festasCriarBase(novas_1, festasAbasDestino);
-                        return [4 /*yield*/, salvarAnoExato_('festas_tdb', novoAno, JSON.stringify(festasDadosNovo))];
+                        // v2.52: listas importadas uma única vez em 2026 (ex.: Natal Prefeitura) NÃO voltam em 2027.
+                        festasDadosNovo.__imp__ = _FESTAS_IMPORTS.map(function (imp) { return { id: imp.id, em: new Date().toISOString().slice(0, 10) }; });
+                        return [4 /*yield*/, (async function () {
+ // v2.52: Excursão TDB leva só o CADASTRO (aluno, pais, CPFs, avós) dos alunos selecionados; quem saiu não vai.
+ await salvarAnoExato_('festas_tdb', novoAno, JSON.stringify(festasDadosNovo));
+                        try {
+                            var excOrigem = await lerAnoExato_('excursao_tdb', exercicioAtual);
+                            if (excOrigem && excOrigem.value) {
+                                var excLista = JSON.parse(excOrigem.value);
+                                if (Array.isArray(excLista)) {
+                                    var chavesSel = {};
+                                    Array.from(nomesSelecionados_1).forEach(function (n) { chavesSel[_excChaveNome(String(n).replace(/^Mensalidade - /, ''))] = n; });
+                                    var excNova = [], jaTem = {}, idsUsados = {};
+                                    excLista.forEach(function (r) {
+                                        var k = _excChaveNome(r && r.aluno);
+                                        if (!r || !chavesSel[k] || jaTem[k]) return;
+                                        jaTem[k] = 1; idsUsados[r.id] = 1; excNova.push(_excNorm(r));
+                                    });
+                                    var contaExc = 0;
+                                    Array.from(nomesSelecionados_1).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }).forEach(function (n) {
+                                        var nm = String(n).replace(/^Mensalidade - /, ''), k = _excChaveNome(nm);
+                                        if (jaTem[k]) return;
+                                        var r = _excVazio(); do { r.id = 'exc-m-' + (++contaExc); } while (idsUsados[r.id]);
+                                        idsUsados[r.id] = 1; r.aluno = _excNome(nm); try { _excPreencherPais(r, novas_1); } catch (e) { }
+                                        excNova.push(r); jaTem[k] = 1;
+                                    });
+                                    await salvarAnoExato_('excursao_tdb', novoAno, JSON.stringify(excNova));
+                                    await salvarAnoExato_('excursao_tdb_fichas', novoAno, '1');
+                                }
+                            }
+                        } catch (eExc) { }
+})()];
                     case 14:
                         _c.sent();
                         saldoRef = (TDBFinance.balance(saldosMensais) || {valor:0}).valor;

@@ -1,3 +1,11 @@
+v2.53 - Novo exercicio: a meta de lucro mensal passa para o ano novo
+- Ao preparar o novo exercicio (ex.: 2027), o valor da meta de lucro mensal e copiado do ano atual (voce pode alterar depois).
+
+v2.52 - Novo exercicio (ex.: 2027): Natal nao traz mais criancas de 2026; Excursao TDB leva o cadastro
+- Festas: a lista da Prefeitura importada no Natal de 2026 nao volta mais no Natal do ano novo (o ano novo ja nasce marcado como "importado").
+- Excursao TDB: o ano novo leva o cadastro dos alunos selecionados (CPFs, pais, avos) e nao traz mais quem saiu nem recarrega as fichas antigas. Alunos novos entram com pais preenchidos das mensalidades.
+- Continua igual: mensalidades, lancamentos, festas e contas pessoais comecam sem valores (so nomes); Anotacoes, Contratos, Compras e Recibos nao mudam; meta de lucro comeca vazia.
+
 v2.51 - Fold: tabela de Mensalidades sem rolagem lateral; caixa "Exportar mes" nao vaza mais no celular
 - Fold aberto (so nele): na aba Mensalidades cada aluno ocupa duas linhas. Linha 1: Nome, Valor, Status, Banco, Data, Acoes. Linha 2 (menor): Pai/Responsavel, Nota, Tirar nota, Convenio. A tabela de Empresas/Convenios tambem cabe sem rolar. A linha em edicao continua larga (rola so enquanto edita). Computador, celular e Fold fechado nao mudam.
 - Celular (Android e iPhone): a caixa "Exportar mes" (Lancamentos, Mensalidades, Valores) tinha o botao "Exportar mes em PDF" saindo da tela; agora o seletor e o botao quebram de linha e cabem.
