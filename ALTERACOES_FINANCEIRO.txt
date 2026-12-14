@@ -1,3 +1,7 @@
+v2.48 - Fold aberto: menu de abas cabe sem barra lateral (equivale a Chrome em 80%)
+- Correcao da v2.47: o zoom de CSS encolhia a tela mas nao mudava a largura que o layout enxerga, entao o menu de abas continuava com barra lateral. Agora o Fold aberto usa o viewport (largura de layout = tela / 0,80), igual ao zoom do Chrome: o menu mostra as 15 abas em grade, sem rolagem.
+- Em Aparencia, "Tamanho da tela" (60% a 100%) continua so nesse aparelho. Sem dados salvos volta para 80%.
+
 v2.47 - Zoom proprio no Fold aberto (80%)
 - No Galaxy Z Fold aberto (versao de computador em tela de toque) o painel abre em 80% por conta propria, sem depender do zoom do Chrome. Resetar o Chrome ou limpar o cache nao muda isso: sem dados salvos ele volta para 80%.
 - Em Aparencia aparece "Tamanho da tela" (60% a 100%), so nesse aparelho. A escolha fica salva neste navegador.

@@ -56,30 +56,39 @@
 })();
 </script>
   <script id="tdb-zoom-dobravel">
-  /* v2.47: Fold aberto (versão de computador em tela de toque) abre em 80% por conta própria, sem depender do zoom do Chrome.
-     Computador comum: sem alteração. */
+  /* v2.48: Fold aberto (versão de computador em tela de toque) abre como se o Chrome estivesse em 80%: a largura de layout
+     aumenta (tela / 0,80), então o menu de abas cabe sem barra lateral. Feito pelo viewport, que também muda a largura que os
+     estilos enxergam; um zoom de CSS só encolheria. Computador comum: sem alteração. */
   (function(){
     try {
       var ua = navigator.userAgent || '';
       var toque = (navigator.maxTouchPoints || 0) > 1;
       var movel = toque && /Android|Linux|X11/i.test(ua) && !/Windows|Macintosh/i.test(ua);
-      if (!movel) return;
+      if (!movel) { var m0 = document.createElement('meta'); m0.setAttribute('name', 'viewport'); m0.setAttribute('content', 'width=device-width, initial-scale=1.0'); document.head.appendChild(m0); return; }
       var chave = 'tdb_tamanho_tela_dobravel', v = NaN;
       try { v = Number(localStorage.getItem(chave)); } catch (e) { }
       if (!(v >= 60 && v <= 100)) v = 80;
-      window.__tdbZoomAtivo = true; window.__tdbZoomValor = v;
-      document.documentElement.style.zoom = String(v / 100);
+      var larg0 = Number(window.screen && window.screen.width) || window.innerWidth || 0;
+      function aplicar(n) {
+        var esc = n / 100, w = Math.round((Number(window.screen && window.screen.width) || larg0) / esc);
+        var m = document.querySelector('meta[name="viewport"]');
+        if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'viewport'); document.head.appendChild(m); }
+        m.setAttribute('content', 'width=' + (n >= 100 ? 'device-width' : w) + ', initial-scale=' + esc + ', minimum-scale=0.5, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover');
+        window.__tdbZoomValor = n;
+      }
+      window.__tdbZoomAtivo = true;
+      aplicar(v);
       window.__tdbSetZoom = function (n) {
         n = Number(n); if (!(n >= 60 && n <= 100)) return;
         try { localStorage.setItem(chave, String(n)); } catch (e) { }
-        window.__tdbZoomValor = n; document.documentElement.style.zoom = String(n / 100);
+        aplicar(n);
       };
+      window.addEventListener('orientationchange', function () { setTimeout(function () { aplicar(window.__tdbZoomValor || v); }, 400); });
     } catch (e) { }
   })();
   </script>
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Financeiro TDB</title>
   <!-- TDB GITHUB BUILD: TDB 02n -->
   <!-- v8.4 FINAL: revisão atual do servidor embutida na própria resposta HTML.
@@ -87,9 +96,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-47";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-48";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-47"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-48"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1637,9 +1646,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-47"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-47"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-47"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-48"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-48"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-48"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1669,7 +1678,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-47-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-48-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
