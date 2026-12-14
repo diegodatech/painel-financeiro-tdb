@@ -55,6 +55,28 @@
   } catch (e) { }
 })();
 </script>
+  <script id="tdb-zoom-dobravel">
+  /* v2.47: Fold aberto (versão de computador em tela de toque) abre em 80% por conta própria, sem depender do zoom do Chrome.
+     Computador comum: sem alteração. */
+  (function(){
+    try {
+      var ua = navigator.userAgent || '';
+      var toque = (navigator.maxTouchPoints || 0) > 1;
+      var movel = toque && /Android|Linux|X11/i.test(ua) && !/Windows|Macintosh/i.test(ua);
+      if (!movel) return;
+      var chave = 'tdb_tamanho_tela_dobravel', v = NaN;
+      try { v = Number(localStorage.getItem(chave)); } catch (e) { }
+      if (!(v >= 60 && v <= 100)) v = 80;
+      window.__tdbZoomAtivo = true; window.__tdbZoomValor = v;
+      document.documentElement.style.zoom = String(v / 100);
+      window.__tdbSetZoom = function (n) {
+        n = Number(n); if (!(n >= 60 && n <= 100)) return;
+        try { localStorage.setItem(chave, String(n)); } catch (e) { }
+        window.__tdbZoomValor = n; document.documentElement.style.zoom = String(n / 100);
+      };
+    } catch (e) { }
+  })();
+  </script>
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -65,9 +87,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-46";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-47";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-46"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-47"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1002,6 +1024,7 @@ html.dark-mode {
    dialog.innerHTML='<div class="aurora-row" style="margin-top:0"><h2 id="aurora-title">Aparência</h2><button type="button" id="aurora-close" aria-label="Fechar aparência">✕</button></div><p>Liquid Glass · escolha o fundo e a transparência dos quadros.</p>'
     +'<div class="aurora-trab" id="aurora-trab"><div class="aurora-trab-row"><div class="aurora-trab-tx"><b>Modo trabalho</b><small class="aurora-trab-d">leitura nítida · quadros firmes</small><small class="aurora-trab-m"></small></div><button type="button" class="aurora-trab-aj" id="aurora-trab-aj" aria-expanded="false">Ajustar ▾</button><div class="aurora-trab-more"><div class="aurora-pills" role="group" aria-label="Tamanho do texto"><button type="button" class="aurora-pill" data-tfs="0">Normal</button><button type="button" class="aurora-pill" data-tfs="1">Grande</button><button type="button" class="aurora-pill" data-tfs="2">Extra grande</button></div><div class="aurora-pills" role="group" aria-label="Destaques"><button type="button" class="aurora-pill" data-ttog="trabNum">Números em destaque</button><button type="button" class="aurora-pill" data-ttog="trabZebra">Linhas alternadas</button></div></div><button type="button" class="aurora-sw" id="aurora-trab-sw" role="switch" aria-checked="false" aria-label="Modo trabalho: leitura nítida"><i></i></button></div></div>'
     +'<div class="aurora-trab aurora-nit" id="aurora-nit"><div class="aurora-trab-row"><div class="aurora-trab-tx"><b>Nítido</b><small class="aurora-trab-d">sem vidro nem desfoque · bordas claras</small></div><button type="button" class="aurora-sw" id="aurora-nit-sw" role="switch" aria-checked="false" aria-label="Estilo Nítido: sem vidro"><i></i></button><div class="aurora-trab-more"><div class="aurora-pg"><span>Texto</span><button type="button" class="aurora-pill" data-tfs="0">Normal</button><button type="button" class="aurora-pill" data-tfs="1">Grande</button><button type="button" class="aurora-pill" data-tfs="2">Extra grande</button></div><div class="aurora-pg"><span>Bordas</span><button type="button" class="aurora-pill" data-nit="nitBorda" data-v="suave">Suaves</button><button type="button" class="aurora-pill" data-nit="nitBorda" data-v="firme">Firmes</button></div><div class="aurora-pg"><span>Contraste</span><button type="button" class="aurora-pill" data-nit="nitContraste" data-v="padrao">Padrão</button><button type="button" class="aurora-pill" data-nit="nitContraste" data-v="alto">Alto</button></div><div class="aurora-pg"><span>Fundo</span><button type="button" class="aurora-pill" data-nit="nitFundo" data-v="liso">Liso</button><button type="button" class="aurora-pill" data-nit="nitFundo" data-v="foto">Manter foto</button></div><div class="aurora-pg"><span>Espaçamento</span><button type="button" class="aurora-pill" data-nit="nitDens" data-v="normal">Normal</button><button type="button" class="aurora-pill" data-nit="nitDens" data-v="compacto">Compacto</button></div><div class="aurora-pg"><span>Destaques</span><button type="button" class="aurora-pill" data-ttog="trabNum">Números em destaque</button><button type="button" class="aurora-pill" data-ttog="trabZebra">Linhas alternadas</button></div></div></div></div>'
+    +(window.__tdbZoomAtivo?'<div class="aurora-trab"><div class="aurora-trab-row"><div class="aurora-trab-tx"><b>Tamanho da tela</b><small class="aurora-trab-d">zoom deste aparelho (Fold aberto)</small></div><select id="aurora-tz" aria-label="Tamanho da tela" onchange="window.__tdbSetZoom(this.value)" style="padding:6px 8px;border-radius:10px">'+[60,70,75,80,85,90,95,100].map(function(n){return '<option value="'+n+'"'+(n===window.__tdbZoomValor?' selected':'')+'>'+n+'%</option>';}).join('')+'</select></div></div>':'')
     +'<div class="aurora-cols"><div class="aurora-col"><span class="aurora-h">Foto de fundo</span><input id="aurora-upload" class="aurora-sr" type="file" accept="image/jpeg,image/png,image/webp"><label for="aurora-upload" class="aurora-bigbtn"><span class="aurora-ic" aria-hidden="true">📷</span><span><strong id="aurora-upload-title">Adicionar foto de fundo</strong><small>Toque para escolher uma foto (JPG, PNG ou WebP, até 20 MB)</small></span></label>'
     +'<div id="aurora-load" class="aurora-load" hidden role="status" aria-live="polite"><div class="aurora-load-top"><span class="aurora-load-txt"></span><b class="aurora-load-pct"></b></div><div class="aurora-load-bar" role="progressbar" aria-label="Carregamento da foto" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>'
     +'<p class="aurora-nota-drive" style="font-size:12px">A foto de fundo é salva no Google Drive e aparece nos outros aparelhos (computador, tablet e celular). Os ajustes de opacidade/desfoque ficam só neste navegador — nenhum dos dois entra nos backups financeiros ou nos PDFs.</p>'
@@ -1614,9 +1637,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-46"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-46"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-46"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-47"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-47"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-47"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1646,7 +1669,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-46-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-47-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -8466,7 +8489,11 @@ function _tdbEsconderIgnoradosClone(alvo) {
 }
 window.__tdbH2C = async function (el, opts) {
     var _P = window.__tdbProg; if (_P) _P.capIni();
-    try { return await window.__tdbH2C0(el, opts); } finally { if (_P) _P.capFim(); }
+    var _z = document.documentElement.style.zoom;
+    try {
+        if (_z) { document.documentElement.style.zoom = ''; await new Promise(function (r) { requestAnimationFrame(function () { r(); }); }); }
+        return await window.__tdbH2C0(el, opts);
+    } finally { if (_z) document.documentElement.style.zoom = _z; if (_P) _P.capFim(); }
 };
 window.__tdbH2C0 = async function (el, opts) {
     var tentativas = [_escalaAltaPDF(el, opts), 2, 1.5], ultimo = null;

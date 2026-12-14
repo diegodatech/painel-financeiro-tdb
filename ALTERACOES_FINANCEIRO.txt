@@ -1,3 +1,9 @@
+v2.47 - Zoom proprio no Fold aberto (80%)
+- No Galaxy Z Fold aberto (versao de computador em tela de toque) o painel abre em 80% por conta propria, sem depender do zoom do Chrome. Resetar o Chrome ou limpar o cache nao muda isso: sem dados salvos ele volta para 80%.
+- Em Aparencia aparece "Tamanho da tela" (60% a 100%), so nesse aparelho. A escolha fica salva neste navegador.
+- Computador comum e celular: sem alteracao.
+- A exportacao de PDF tira o zoom so durante a captura e depois devolve.
+
 v2.46 - Teclado do PIN (celular) com as teclas mais proximas
 - O espaco entre as teclas na horizontal era ~32 px e na vertical ~13 px. Agora e 14 px nos dois sentidos; o tamanho das teclas nao mudou.
 
