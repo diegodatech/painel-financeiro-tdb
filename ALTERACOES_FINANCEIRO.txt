@@ -1,3 +1,8 @@
+v2.50 - Rolagem no Android (Fold fechado/celular), aviso so uma vez, troca mais rapida
+- Causa da rolagem travada: o corpo da pagina (body) tinha overscroll-behavior-y:none e tambem e um conteiner de rolagem; no Android/Chrome isso prende o gesto antes de chegar a pagina (o iPhone/Safari ignora a regra, por isso la funcionava). Agora body usa overscroll-behavior-y:auto. Reproduzido e corrigido em teste (roda do mouse: 0 -> 500 px).
+- O aviso "GitHub ativo / Conferindo Google Drive" aparece so na primeira abertura da aba, nao a cada troca celular <-> computador.
+- Troca celular <-> computador mais rapida: espera 0,4 s (antes 1,5 s) e confere a cada 1 s (antes 2 s). Fechar leva ~1 s no teste.
+
 v2.49 - Fold: troca para celular mais confiavel e rolagem que nao fica presa
 - A troca entre computador e celular agora tambem confere a largura real da pagina e roda a cada 2 s (alem dos avisos do Chrome), ao voltar para o app e ao mudar a visibilidade. Antes dependia de um aviso unico que o Chrome do Fold as vezes nao dava.
 - Rolagem presa: se o corpo da pagina ficar travado (overflow hidden) sem nenhuma janela aberta por 4 s seguidos, o app solta sozinho.
