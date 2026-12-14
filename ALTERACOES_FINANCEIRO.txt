@@ -1,3 +1,10 @@
+v2.54 - Novo exercicio: a aba Valores do ano novo comeca ZERADA (so a estrutura)
+- Valores (Particular, Tramontina, Sta Clara, Irmaos...): ficam os nomes, titulos e grupos; todos os precos e notas comecam em R$ 0,00 para voce digitar os novos.
+- Convenios multivaga: ficam nome, vagas e total; valor por aluno zerado. Casos especiais: ficam os nomes com valores zerados. Valores avulsos: lista vazia.
+- Continuam copiados: capacidade maxima, reajuste padrao (%), meta de lucro e as categorias.
+- O campo "Escolher valor..." das Mensalidades so lista valores maiores que zero: conforme voce digita os precos na aba Valores, eles passam a aparecer la.
+- Se a tabela do ano novo ja existir (ex.: gravada pela Rematricula/Reajuste), ela NAO e substituida.
+
 v2.53 - Novo exercicio: a meta de lucro mensal passa para o ano novo
 - Ao preparar o novo exercicio (ex.: 2027), o valor da meta de lucro mensal e copiado do ano atual (voce pode alterar depois).
 

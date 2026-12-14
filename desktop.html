@@ -119,9 +119,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-53";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-54";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-53"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-54"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1718,9 +1718,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-53"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-53"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-53"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-54"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-54"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-54"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1750,7 +1750,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-53-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-54-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -14087,6 +14087,32 @@ function salvarTudoAgora() {
                                 }
                             } catch (e) { }
                         }
+                        // v2.54: tabela de Valores do ano novo começa ZERADA (mantém nomes, títulos, grupos); os preços são digitados de novo.
+                        try {
+                            var _z = function (n) { return (typeof n === 'number' || (typeof n === 'string' && n !== '' && !isNaN(parseFloat(n)))) ? 0 : n; };
+                            if (base === 'valores_mensalidade') {
+                                var vObj_ = JSON.parse(atual.value);
+                                Object.keys(vObj_ || {}).forEach(function (k) {
+                                    var g = vObj_[k]; if (!g || typeof g !== 'object') return;
+                                    if (Array.isArray(g.grupos)) g.grupos = g.grupos.map(function (r) { return __assign(__assign({}, r), { comDesconto: 0, semDesconto: 0 }); });
+                                    if (g.nota != null) g.nota = _z(g.nota);
+                                });
+                                atual.value = JSON.stringify(vObj_);
+                            } else if (base === 'valores_avulsos') {
+                                atual.value = '[]';
+                            } else if (base === 'valores_casos_especiais') {
+                                var cObj_ = JSON.parse(atual.value);
+                                if (Array.isArray(cObj_)) {
+                                    cObj_ = cObj_.map(function (c) {
+                                        var n = __assign({}, c);
+                                        ['comDesconto', 'semDesconto', 'valorUnico'].forEach(function (f) { if (n[f] != null) n[f] = 0; });
+                                        if (Array.isArray(n.notas)) n.notas = n.notas.map(function (x) { return __assign(__assign({}, x), { valor: 0 }); });
+                                        return n;
+                                    });
+                                    atual.value = JSON.stringify(cObj_);
+                                }
+                            }
+                        } catch (eZ) { }
                         return [4 /*yield*/, (async function(){var dest=await lerAnoExato_(base,novoAno);if(base==='valores_mensalidade'&&dest&&dest.value)return;return salvarAnoExato_(base,novoAno,atual.value);})()];
                     case 6:
                         _c.sent();
@@ -14103,7 +14129,7 @@ function salvarTudoAgora() {
                             listaCv = JSON.parse(cv.value);
                         }
                         catch (e) { }
-                        listaCv = (Array.isArray(listaCv) ? listaCv : []).map(function (item) { return (__assign(__assign({}, item), { historicoVagas: { JANEIRO: Number(item.vagasPreenchidas) || 0 }, historicoValores: { JANEIRO: Number(item.valorPorAluno) || 0 } })); });
+                        listaCv = (Array.isArray(listaCv) ? listaCv : []).map(function (item) { return (__assign(__assign({}, item), { valorPorAluno: 0, historicoVagas: { JANEIRO: Number(item.vagasPreenchidas) || 0 }, historicoValores: { JANEIRO: 0 } })); });
                         return [4 /*yield*/, salvarAnoExato_('convenios_multivaga', novoAno, JSON.stringify(listaCv))];
                     case 10:
                         _c.sent();
