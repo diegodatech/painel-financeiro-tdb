@@ -94,9 +94,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-72";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-73";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-72"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-73"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2087,9 +2087,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-72"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-72"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-72"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-73"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-73"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-73"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2119,7 +2119,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-72-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-73-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -17731,7 +17731,7 @@ function VisaoGeral(_a) {
                 background: temValor ? COLORS.greenBg : COLORS.lineSoft,
                 border: mesAtualSaldo ? "1.5px solid ".concat(COLORS.blue || COLORS.green) : "1px solid ".concat(temValor ? COLORS.green + '33' : COLORS.line),
                 borderRadius: 10, padding: '8px 10px', minWidth: 0, boxSizing: 'border-box',
-            } }, React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 } }, React.createElement("span", { style: { fontSize: 10.5, letterSpacing: '.06em', color: mesAtualSaldo ? (COLORS.blue || COLORS.green) : COLORS.inkSoft, fontWeight: 800 } }, MESES_ABREV[mes], mesAtualSaldo ? ' · atual' : ''), React.createElement("span", { style: { width: 6, height: 6, borderRadius: '50%', background: corPonto, flexShrink: 0 } })), emEdicao ? (React.createElement("div", { style: { display: 'flex', gap: 3, alignItems: 'center', minWidth: 0 } }, React.createElement("span", { style: { fontSize: 9.5, color: COLORS.inkSoft, flexShrink: 0 } }, "R$"), React.createElement("input", { className: "saldo-edit-inp mono", autoFocus: true, inputMode: "decimal", value: saldoEditValor, placeholder: "0,00", onFocus: function (e) { window.__saldoCancel = false; var t = e.target; setTimeout(function () { try { t.select(); } catch (_) { } }, 0); }, onChange: function (e) { return setSaldoEditValor(e.target.value); }, onBlur: function () { if (window.__saldoCancel) { window.__saldoCancel = false; return; } salvarEdicaoSaldo(); }, onKeyDown: function (e) {
+            } }, React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 } }, React.createElement("span", { style: { fontSize: 10.5, letterSpacing: '.06em', color: mesAtualSaldo ? (COLORS.blue || COLORS.green) : COLORS.inkSoft, fontWeight: 800 } }, MESES_ABREV[mes], mesAtualSaldo ? ' · atual' : ''), React.createElement("span", { style: { width: 6, height: 6, borderRadius: '50%', background: corPonto, flexShrink: 0 } })), emEdicao ? (React.createElement("div", { style: { display: 'flex', gap: 3, alignItems: 'center', minWidth: 0 } }, React.createElement("span", { style: { fontSize: 9.5, color: COLORS.inkSoft, flexShrink: 0 } }, "R$"), React.createElement("input", { className: "saldo-edit-inp mono", ref: function (el) { if (!el) return; [["background", "transparent"], ["background-image", "none"], ["border", "0"], ["border-radius", "0"], ["box-shadow", "none"], ["outline", "0"], ["padding", "0"], ["margin", "0"], ["height", "auto"], ["min-height", "0"], ["backdrop-filter", "none"], ["-webkit-backdrop-filter", "none"], ["transition", "none"]].forEach(function (p) { el.style.setProperty(p[0], p[1], "important"); }); }, autoFocus: true, inputMode: "decimal", value: saldoEditValor, placeholder: "0,00", onFocus: function (e) { window.__saldoCancel = false; var t = e.target; setTimeout(function () { try { t.select(); } catch (_) { } }, 0); }, onChange: function (e) { return setSaldoEditValor(e.target.value); }, onBlur: function () { if (window.__saldoCancel) { window.__saldoCancel = false; return; } salvarEdicaoSaldo(); }, onKeyDown: function (e) {
                 if (e.key === 'Enter')
                     salvarEdicaoSaldo();
                 if (e.key === 'Escape') {

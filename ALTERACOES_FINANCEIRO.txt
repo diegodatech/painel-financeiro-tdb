@@ -1,3 +1,5 @@
+v2.73 — Saldo em conta (por mês): removido de vez o círculo/bolha branca do campo ao editar (o estilo global do programa estava sobrepondo). Agora só o número fica selecionado dentro do card.
+
 v2.72 — Saldo em conta (por mês): ao editar, some a caixa redonda e o botão azul; o próprio número do card vira o campo (já selecionado). Enter ou clicar fora salva, Esc cancela, ✓ discreto também salva.
 
 v2.71 — Quadro "Saldo em conta (por mês)" (Visão geral > Sistema) com visual novo: cards arredondados por mês com ponto de status, prefixo R$ em destaque, vazio em cinza, mês atual destacado em azul. Mesmo tamanho, mesma edição (clicar no valor seleciona tudo para digitar por cima). Computador e celular.
