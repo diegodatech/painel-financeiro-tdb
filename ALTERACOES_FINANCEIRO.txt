@@ -1,3 +1,5 @@
+v2.69 — Aba Arquivos mais rápida: ao abrir, ver ou baixar um arquivo, o app agora busca primeiro a cópia guardada no computador da escola (Dados/Arquivos), que responde quase na hora, e só vai ao Google Drive se essa cópia não existir ou estiver desatualizada. Funciona também pelo link (túnel), pois a leitura passa pelo servidor da escola. Os arquivos que já estavam anexados são copiados sozinhos uma vez, ao abrir a aba pelo computador da escola. O servidor guarda um índice (Dados/Arquivos/_indice.json); não apague esse arquivo.
+
 v2.68 — As folhas de prévia agora têm o desenho de uma folha A4: recibos e Lista das crianças em pé (210×297), Frequência deitada (297×210). Só muda o formato da folha na tela; o PDF não muda.
 
 v2.67 — Recibos (computador): o editor à esquerda agora tem rolagem própria e a folha do recibo fica fixa na tela (encolhe para caber na altura da janela); o botão 'Gerar PDF só desta empresa' fica sempre visível no pé do editor. Vale para as abas Com valores e Sem valores. Nada foi removido.

@@ -119,9 +119,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-68";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-69";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-68"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-69"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1731,9 +1731,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-68"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-68"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-68"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-69"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-69"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-69"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1763,7 +1763,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-68-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-69-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -12515,9 +12515,21 @@ function tdbArqBaixar(blob, nome) {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
 }
-async function tdbArqCopiarNoComputador(nome, dataUrl, substituir) {
+async function tdbArqLerAnexo(item) {
+    /* v2.69: tenta a cópia guardada no computador da escola (rápido); se não houver, busca no Google Drive como antes */
     try {
-        var r = await fetch('/arquivos-salvar', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ nome: nome, dados: dataUrl, substituir: !!substituir }) });
+        var ctl = new AbortController(), tm = setTimeout(function () { try { ctl.abort(); } catch (e) { } }, 8000);
+        var rp = await fetch('/arquivos-ler?id=' + encodeURIComponent(item.id) + '&ver=' + encodeURIComponent(item.anexoVer || ''), { cache: 'no-store', signal: ctl.signal });
+        clearTimeout(tm);
+        if (rp.ok) { var jp = await rp.json(); if (jp && jp.dados) return jp; }
+    } catch (e) { }
+    var r2 = await window.storage.get('galeria_item_anexo_' + item.id, false);
+    if (!r2 || !r2.value) return null;
+    return JSON.parse(r2.value);
+}
+async function tdbArqCopiarNoComputador(nome, dataUrl, substituir, id, ver) {
+    try {
+        var r = await fetch('/arquivos-salvar', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ nome: nome, dados: dataUrl, substituir: !!substituir, id: id || '', ver: ver || '' }) });
         var j = await r.json();
         return !!(j && j.ok);
     } catch (e) { return false; }
@@ -12864,7 +12876,7 @@ function Arquivos(props) {
     useEffect(function () {
         if (itens === null || !itens.length || autoPcRef.current) return;
         autoPcRef.current = true;
-        var feito = false; try { feito = localStorage.getItem('tdb_arq_pc_v259') === '1'; } catch (e) { }
+        var feito = false; try { feito = localStorage.getItem('tdb_arq_pc_v269') === '1'; } catch (e) { }
         if (feito) return;
         var t = setTimeout(function () { if (copiarRef.current) copiarRef.current(true); }, 5000);
         return function () { clearTimeout(t); };
@@ -12924,8 +12936,8 @@ function Arquivos(props) {
         if (!itens) return;
         itens.forEach(function (item) {
             if (item.anexoNome && item.anexoTipo && item.anexoTipo.indexOf('image/') === 0 && !previews[item.id]) {
-                window.storage.get('galeria_item_anexo_' + item.id, false).then(function (r) {
-                    if (r && r.value) { var d = JSON.parse(r.value).dados; setPreviews(function (pv) { var n = Object.assign({}, pv); n[item.id] = d; return n; }); }
+                tdbArqLerAnexo(item).then(function (r) {
+                    if (r && r.dados) { var d = r.dados; setPreviews(function (pv) { var n = Object.assign({}, pv); n[item.id] = d; return n; }); }
                 }).catch(function () { });
             }
         });
@@ -12978,15 +12990,16 @@ function Arquivos(props) {
             try {
                 var dados = await lerComoDataUrl(f);
                 var id = itemIdUnico || ('arq' + Date.now() + Math.random().toString(36).slice(2));
+                var verAnx = String(Date.now());
                 await window.storage.set('galeria_item_anexo_' + id, JSON.stringify({ nome: f.name, tipo: f.type, dados: dados }), false);
-                if (itemIdUnico) { edUnico.push({ id: id, anexoNome: f.name, anexoTipo: f.type }); }
-                else { novos.push({ id: id, titulo: f.name.replace(/\.[^.]+$/, ''), criadoEm: new Date().toISOString(), anexoNome: f.name, anexoTipo: f.type }); }
-                totalOk++; if (await tdbArqCopiarNoComputador(f.name, dados, false)) noPc++;
+                if (itemIdUnico) { edUnico.push({ id: id, anexoNome: f.name, anexoTipo: f.type, anexoVer: verAnx }); }
+                else { novos.push({ id: id, titulo: f.name.replace(/\.[^.]+$/, ''), criadoEm: new Date().toISOString(), anexoNome: f.name, anexoTipo: f.type, anexoVer: verAnx }); }
+                totalOk++; if (await tdbArqCopiarNoComputador(f.name, dados, false, id, verAnx)) noPc++;
                 setPreviews(function (pv) { var n = Object.assign({}, pv); delete n[id]; return n; });
             } catch (e) { ignorados.push(f.name + ' (erro ao ler)'); }
         }
         await mutar(function (l) {
-            edUnico.forEach(function (e) { l = l.map(function (it) { return it.id === e.id ? Object.assign({}, it, { anexoNome: e.anexoNome, anexoTipo: e.anexoTipo }) : it; }); });
+            edUnico.forEach(function (e) { l = l.map(function (it) { return it.id === e.id ? Object.assign({}, it, { anexoNome: e.anexoNome, anexoTipo: e.anexoTipo, anexoVer: e.anexoVer }) : it; }); });
             return l.concat(novos.filter(function (n) { return !l.some(function (x) { return x.id === n.id; }); }));
         });
         var ok = itemIdUnico ? (ignorados.length ? 0 : 1) : novos.length;
@@ -12994,9 +13007,7 @@ function Arquivos(props) {
         setEnviando(false);
     }
     async function getDados(item) {
-        var r = await window.storage.get('galeria_item_anexo_' + item.id, false);
-        if (!r || !r.value) return null;
-        return JSON.parse(r.value);
+        return await tdbArqLerAnexo(item);
     }
     async function compartilharItens(lista) {
         var alvo = lista.filter(function (i) { return i.anexoNome; });
@@ -13023,10 +13034,10 @@ function Arquivos(props) {
                 var d = await getDados(lista[i]); if (!d || !d.dados) { falhou++; continue; }
                 var ext = (d.nome && /\.[^.]+$/.exec(d.nome)) ? /\.[^.]+$/.exec(d.nome)[0] : (d.tipo === 'application/pdf' ? '.pdf' : '.png');
                 var nome = d.nome || (tdbArqNomeSeguro(lista[i].titulo) + ext);
-                if (await tdbArqCopiarNoComputador(nome, d.dados, false)) ok++; else falhou++;
+                if (await tdbArqCopiarNoComputador(nome, d.dados, false, lista[i].id, lista[i].anexoVer)) ok++; else falhou++;
             }
         } finally { setCopiandoPc(false); }
-        if (ok > 0) { try { localStorage.setItem('tdb_arq_pc_v259', '1'); } catch (e) { } }
+        if (ok > 0) { try { localStorage.setItem('tdb_arq_pc_v269', '1'); } catch (e) { } }
         if (ok > 0) mostrarToast('✓ ' + ok + (ok === 1 ? ' arquivo copiado' : ' arquivos copiados') + ' no computador (Dados/Arquivos)' + (falhou ? '; ' + falhou + ' não deu' : '') + '.');
         else if (!silencioso) mostrarToast('⚠ Não consegui copiar no computador. Abra o app pelo computador da escola (http://127.0.0.1:8081) e tente de novo.');
     }
@@ -13063,9 +13074,10 @@ function Arquivos(props) {
                 var c = cartoes[i], png = await tdbDesenharCartao(c, i);
                 var existente = base.find(function (it) { return it.chaveCartao === c.chave; });
                 var id = existente ? existente.id : 'arq' + Date.now() + Math.random().toString(36).slice(2);
+                var verCt = String(Date.now());
                 await window.storage.set('galeria_item_anexo_' + id, JSON.stringify({ nome: tdbArqNomeSeguro(c.titulo) + '.png', tipo: 'image/png', dados: png }), false);
-                if (await tdbArqCopiarNoComputador('Cartao_' + ano + '_' + tdbArqNomeSeguro(c.titulo) + '.png', png, true)) noPc2++;
-                var campos = { titulo: c.titulo, anexoNome: tdbArqNomeSeguro(c.titulo) + '.png', anexoTipo: 'image/png', grupo: 'valores', chaveCartao: c.chave, ano: ano, ordem: i };
+                if (await tdbArqCopiarNoComputador('Cartao_' + ano + '_' + tdbArqNomeSeguro(c.titulo) + '.png', png, true, id, verCt)) noPc2++;
+                var campos = { titulo: c.titulo, anexoNome: tdbArqNomeSeguro(c.titulo) + '.png', anexoTipo: 'image/png', anexoVer: verCt, grupo: 'valores', chaveCartao: c.chave, ano: ano, ordem: i };
                 ops.push({ id: id, campos: campos, existe: !!existente });
                 if (existente) atualizados++; else novos++;
                 setPreviews(function (pv) { var n = Object.assign({}, pv); n[id] = png; return n; });
