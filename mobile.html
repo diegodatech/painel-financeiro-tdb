@@ -94,9 +94,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-69";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-70";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-69"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-70"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2087,9 +2087,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-69"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-69"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-69"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-70"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-70"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-70"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2119,7 +2119,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-69-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-70-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -29055,3 +29055,24 @@ html body .tdb-conta-prop:not(#tdb3x) input,html body .tdb-conta-prop:not(#tdb3x
 html body .tdb-proporcional:not(#tdb3x) input,html body .tdb-proporcional:not(#tdb3x) select{font-family:Inter,-apple-system,sans-serif}
 @media (max-width:760px){html body .tdb-proporcional:not(#tdb3x) input:not([type=checkbox]),html body .tdb-proporcional:not(#tdb3x) select{font-size:16px!important}}
 </style>
+<script>
+/* v2.70: campo numérico com zero (0, 0,00, R$ 0,00): ao clicar, o zero já fica selecionado para digitar por cima */
+(function () {
+  var ZERO = /^\s*(R\$\s*)?0+([.,]0+)?\s*$/;
+  document.addEventListener('focusin', function (e) {
+    try {
+      var el = e.target;
+      if (!el || el.tagName !== 'INPUT') return;
+      var t = String(el.type || 'text').toLowerCase();
+      if (t !== 'text' && t !== 'number' && t !== 'tel' && t !== '') return;
+      if (el.readOnly || el.disabled || el.getAttribute('data-sem-autoselecao')) return;
+      if (!ZERO.test(String(el.value || ''))) return;
+      var solta = function (ev) { ev.preventDefault(); };
+      var apos = function () { try { el.select(); } catch (_) {} el.removeEventListener('click', apos); };
+      el.addEventListener('mouseup', solta); el.addEventListener('click', apos);
+      setTimeout(function () { el.removeEventListener('mouseup', solta); el.removeEventListener('click', apos); }, 500);
+      setTimeout(function () { try { if (document.activeElement === el) el.select(); } catch (_) {} }, 0);
+    } catch (_) {}
+  }, true);
+})();
+</script>
