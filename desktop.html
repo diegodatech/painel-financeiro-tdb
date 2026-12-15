@@ -119,9 +119,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-54";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-55";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-54"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-55"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1718,9 +1718,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-54"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-54"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-54"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-55"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-55"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-55"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1750,7 +1750,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-54-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-55-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -15513,13 +15513,7 @@ function salvarTudoAgora() {
             fontSize: 10, fontWeight: 800, borderRadius: 999, padding: '3px 7px',
             background: (((_a = exercicios.find(function (x) { return x.ano === exercicioAtual; })) === null || _a === void 0 ? void 0 : _a.status) === 'ENCERRADO' ? COLORS.lineSoft : ((_b = exercicios.find(function (x) { return x.ano === exercicioAtual; })) === null || _b === void 0 ? void 0 : _b.status) === 'EM_PREPARACAO' ? COLORS.goldSoft : COLORS.greenBg),
             color: (((_c = exercicios.find(function (x) { return x.ano === exercicioAtual; })) === null || _c === void 0 ? void 0 : _c.status) === 'ENCERRADO' ? COLORS.inkSoft : ((_d = exercicios.find(function (x) { return x.ano === exercicioAtual; })) === null || _d === void 0 ? void 0 : _d.status) === 'EM_PREPARACAO' ? COLORS.gold : COLORS.green)
-        } }, (((_e = exercicios.find(function (x) { return x.ano === exercicioAtual; })) === null || _e === void 0 ? void 0 : _e.status) || 'ATIVO').replace('_', ' ')), React.createElement(ChevronDown, { size: 14, color: COLORS.inkSoft, style: { transform: exercicioMenuAberto ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' } })), React.createElement(DropdownFlutuante, { aberto: exercicioMenuAberto, anchorRef: refBotaoExercicio, onFechar: function () { return setExercicioMenuAberto(false); }, align: "left", width: 220 }, React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 2, padding: '2px 4px 8px' } }, React.createElement("span", { style: { fontSize: 9, fontWeight: 800, color: COLORS.inkSoft, textTransform: 'uppercase' } }, "Trocar exerc\u00EDcio"), React.createElement("select", { value: exercicioAtual, onChange: function (e) { trocarExercicio(Number(e.target.value)); setExercicioMenuAberto(false); }, style: {
-            border: "1px solid ".concat(COLORS.line), borderRadius: 8, background: 'transparent', color: COLORS.ink, fontWeight: 800, fontSize: 14.5, padding: '6px 8px', cursor: 'pointer',
-        } }, exercicios.map(function (ex) { return React.createElement("option", { key: ex.ano, value: ex.ano }, ex.ano); }))), React.createElement("button", { onClick: function () { setPrepararAnoAberto(true); setExercicioMenuAberto(false); }, title: "Preparar ".concat(exercicioAtual + 1), style: {
-            textAlign: 'left', border: 'none', background: 'transparent', color: COLORS.ink, borderRadius: 8, padding: '9px 8px', fontSize: 13.5, fontWeight: 700, cursor: 'pointer',
-        } }, "+ Novo exerc\u00EDcio (", exercicioAtual + 1, ")"), React.createElement("button", { onClick: function () { setGerenciarAnoAberto(true); setExercicioMenuAberto(false); }, title: "Ativar ou encerrar o exerc\u00EDcio com confer\u00EAncia", style: {
-            textAlign: 'left', border: 'none', background: 'transparent', color: COLORS.ink, borderRadius: 8, padding: '9px 8px', fontSize: 13.5, fontWeight: 700, cursor: 'pointer',
-        } }, "Ciclo anual\u2026")), React.createElement("button", { onClick: function () { return exercicioEncerrado ? bloquearEdicaoSeEncerrado_() : salvarTudoAgora(); }, disabled: salvandoAgora, title: exercicioEncerrado
+        } }, (rotuloStatusExercicio_(((_e = exercicios.find(function (x) { return x.ano === exercicioAtual; })) === null || _e === void 0 ? void 0 : _e.status) || 'ATIVO'))), React.createElement(ChevronDown, { size: 14, color: COLORS.inkSoft, style: { transform: exercicioMenuAberto ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' } })), React.createElement(DropdownFlutuante, { aberto: exercicioMenuAberto, anchorRef: refBotaoExercicio, onFechar: function () { return setExercicioMenuAberto(false); }, align: "left", width: 380 }, React.createElement(ExercicioMenuConteudo, { exercicios: exercicios, atual: exercicioAtual, onTrocar: function (ano) { setExercicioMenuAberto(false); if (ano !== exercicioAtual) trocarExercicio(ano); }, onCriar: function () { setPrepararAnoAberto(true); setExercicioMenuAberto(false); }, onCiclo: function () { setGerenciarAnoAberto(true); setExercicioMenuAberto(false); } })), React.createElement("button", { onClick: function () { return exercicioEncerrado ? bloquearEdicaoSeEncerrado_() : salvarTudoAgora(); }, disabled: salvandoAgora, title: exercicioEncerrado
             ? "Exerc\u00EDcio ".concat(exercicioAtual, " encerrado \u2014 somente leitura")
             : (salvandoAgora
                 ? (progressoSalvar && progressoSalvar.total > 0
@@ -15717,6 +15711,59 @@ function ModalExercicioEncerrado(_a) {
             border: 'none', background: COLORS.inkButton, color: '#fff',
             borderRadius: 10, padding: '10px 18px', fontWeight: 800, fontSize: 13.5
         } }, "Entendi")))), document.body);
+}
+
+/* v2.55: janela "Exercícios" redesenhada (anos à vista, estado de cada ano, virada de ano em passos) */
+function rotuloStatusExercicio_(st) { return st === 'EM_PREPARACAO' ? 'EM PREPARAÇÃO' : st === 'ENCERRADO' ? 'ENCERRADO' : 'ATIVO'; }
+function ExercicioMenuConteudo(p) {
+    var h = React.createElement;
+    var lista = (p.exercicios || []).slice().sort(function (a, b) { return Number(b.ano) - Number(a.ano); });
+    var atual = Number(p.atual);
+    var stDe = function (x) { return (x && x.status) || 'ATIVO'; };
+    var prep = lista.slice().reverse().find(function (x) { return stDe(x) === 'EM_PREPARACAO' && lista.some(function (y) { return Number(y.ano) === Number(x.ano) - 1; }); }) || null;
+    var ant = prep ? lista.find(function (y) { return Number(y.ano) === Number(prep.ano) - 1; }) : null;
+    var proxAno = atual + 1, proxExiste = lista.some(function (x) { return Number(x.ano) === proxAno; });
+    var cor = function (st) { return st === 'ENCERRADO' ? { bg: COLORS.lineSoft, fg: COLORS.inkSoft } : st === 'EM_PREPARACAO' ? { bg: COLORS.goldSoft, fg: COLORS.gold } : { bg: COLORS.greenBg, fg: COLORS.green }; };
+    var dica = function (st) { return st === 'ENCERRADO' ? 'Somente leitura' : st === 'EM_PREPARACAO' ? 'Ainda não é o ano ativo' : 'Ano em uso hoje'; };
+    var rotulo = { fontSize: 10, fontWeight: 800, color: COLORS.inkSoft, textTransform: 'uppercase', letterSpacing: '.05em' };
+    var btnBase = { textAlign: 'left', border: "1px solid ".concat(COLORS.line), background: 'transparent', color: COLORS.ink, borderRadius: 10, padding: '10px 12px', fontSize: 13.5, fontWeight: 800, cursor: 'pointer', width: '100%' };
+    var passo = function (n, feito, texto, sub) {
+        return h('div', { key: n, style: { display: 'flex', alignItems: 'flex-start', gap: 9, fontSize: 13 } },
+            h('span', { style: { width: 20, height: 20, borderRadius: '50%', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, background: feito ? COLORS.greenBg : COLORS.lineSoft, color: feito ? COLORS.green : COLORS.inkSoft } }, feito ? '✓' : String(n)),
+            h('span', { style: { flex: 1, lineHeight: 1.35 } }, h('span', { style: { fontWeight: 700, color: COLORS.ink } }, texto), sub ? h('span', { style: { display: 'block', fontSize: 11.5, color: COLORS.inkSoft } }, sub) : null));
+    };
+    var virada = null;
+    if (prep && ant) {
+        var antEnc = stDe(ant) === 'ENCERRADO';
+        var estouNoAlvo = antEnc ? atual === Number(prep.ano) : atual === Number(ant.ano);
+        var alvo = antEnc ? Number(prep.ano) : Number(ant.ano);
+        var rotBtn = antEnc ? (estouNoAlvo ? 'Ativar ' + prep.ano + '…' : 'Ir para ' + prep.ano + ' e ativar') : (estouNoAlvo ? 'Encerrar ' + ant.ano + '…' : 'Ir para ' + ant.ano + ' e encerrar');
+        virada = h('div', { style: { borderTop: "1px solid ".concat(COLORS.line), paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 8 } },
+            h('span', { style: rotulo }, 'Virada de ano: ' + ant.ano + ' para ' + prep.ano),
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: 7 } },
+                passo(1, true, 'Preparar ' + prep.ano, 'feito'),
+                passo(2, antEnc, 'Encerrar ' + ant.ano, antEnc ? 'feito' : 'antes, salve a conferência de dezembro'),
+                passo(3, false, 'Ativar ' + prep.ano, antEnc ? 'falta só este' : ant.ano + ' fica só leitura depois do passo 2')),
+            h('button', { type: 'button', onClick: function () { if (estouNoAlvo) p.onCiclo(); else p.onTrocar(alvo); }, style: Object.assign({}, btnBase, { background: COLORS.ink, color: COLORS.paperCard, border: 'none', textAlign: 'center' }) }, rotBtn),
+            !estouNoAlvo ? h('span', { style: { fontSize: 11.5, color: COLORS.inkSoft, lineHeight: 1.4 } }, 'Vai abrir ' + alvo + '. Depois, abra esta janela e use este botão de novo.') : null,
+            h('span', { style: { fontSize: 11.5, color: COLORS.inkSoft, lineHeight: 1.4 } }, 'Errou? Em "Mais opções" dá para reverter. Nenhum lançamento é apagado.'));
+    }
+    return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12, padding: '4px 4px 6px' } },
+        h('div', null, h('span', { style: rotulo }, 'Exercícios'), h('div', { style: { fontSize: 12.5, color: COLORS.inkSoft, lineHeight: 1.4, marginTop: 3 } }, 'Escolha o ano que quer ver. Só o ano ativo recebe os lançamentos do dia a dia.')),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 7 } }, lista.map(function (ex) {
+            var st = stDe(ex), c = cor(st), sel = Number(ex.ano) === atual;
+            return h('div', { key: ex.ano, role: 'button', tabIndex: 0, onClick: function () { p.onTrocar(Number(ex.ano)); }, onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.onTrocar(Number(ex.ano)); } }, style: { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, cursor: 'pointer', border: sel ? "2px solid ".concat(COLORS.gold) : "1px solid ".concat(COLORS.line), background: 'transparent' } },
+                h('span', { style: { fontSize: 21, fontWeight: 800, color: COLORS.ink, minWidth: 54 } }, String(ex.ano)),
+                h('span', { style: { flex: 1, minWidth: 0 } },
+                    h('span', { style: { display: 'inline-block', fontSize: 10.5, fontWeight: 800, borderRadius: 999, padding: '3px 9px', background: c.bg, color: c.fg } }, rotuloStatusExercicio_(st)),
+                    h('span', { style: { display: 'block', fontSize: 11.5, color: COLORS.inkSoft, marginTop: 3 } }, sel ? 'Você está vendo este ano' : dica(st))),
+                sel ? h('span', { style: { color: COLORS.gold, fontWeight: 800, fontSize: 18 } }, '✓') : null);
+        })),
+        proxExiste
+            ? h('span', { style: { fontSize: 11.5, color: COLORS.inkSoft } }, 'O exercício ' + proxAno + ' já foi criado.')
+            : h('button', { type: 'button', onClick: p.onCriar, style: Object.assign({}, btnBase, { borderStyle: 'dashed' }) }, '+ Criar exercício ' + proxAno, h('span', { style: { display: 'block', fontSize: 11.5, fontWeight: 600, color: COLORS.inkSoft, marginTop: 2 } }, 'Leva alunos e contas de ' + atual + ', sem valores')),
+        virada,
+        h('button', { type: 'button', onClick: p.onCiclo, title: 'Ativar, encerrar ou reverter o exercício com conferência', style: { textAlign: 'left', border: 'none', background: 'transparent', color: COLORS.inkSoft, fontSize: 12, fontWeight: 700, cursor: 'pointer', padding: '2px 2px', textDecoration: 'underline' } }, 'Mais opções de ' + atual + '…'));
 }
 function ModalCicloAnual(_a) {
     var exercicio = _a.exercicio, anterior = _a.anterior, proximo = _a.proximo, transacoes = _a.transacoes, saldoFinal = _a.saldoFinal, pendencias = _a.pendencias, processando = _a.processando, onFechar = _a.onFechar, onConfirmar = _a.onConfirmar;
