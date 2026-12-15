@@ -119,9 +119,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-63";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-64";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-63"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-64"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1718,9 +1718,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-63"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-63"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-63"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-64"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-64"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-64"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1750,7 +1750,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-63-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-64-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -5298,13 +5298,17 @@ var CATEGORIAS_COMPRAS = [
 var BANCO_PADRAO_RECIBOS = ['756 - BANCO DO SICOOB', 'AGÊNCIA: 3039', 'CONTA CORRENTE: 88.220-8', 'NOME:JESSICKA E DIEGO ESCOLA INFANTIL LTDA'];
 function recConvenioPadrao_(r) {
     var m = String((r && r.data) || '').match(/de\s+([A-Za-zÀ-ÿçÇ]+)\s+de\s+(\d{4})/);
-    var mes, ano;
-    if (m) { mes = m[1].toUpperCase(); ano = m[2]; } else { var h = new Date(); mes = MESES[h.getMonth()].toUpperCase(); ano = String(h.getFullYear()); }
-    return 'CONVÊNIO REFERENTE A ' + mes + ' DE ' + ano + '.';
+    var idx = -1, ano = 0;
+    if (m) { idx = MESES.indexOf(m[1].toUpperCase()); ano = +m[2]; }
+    if (!m || idx < 0) { var h = new Date(); idx = h.getMonth(); ano = h.getFullYear(); }
+    idx -= 1; if (idx < 0) { idx = 11; ano -= 1; }
+    return 'CONVÊNIO REFERENTE A ' + MESES[idx] + ' DE ' + ano + '.';
 }
+var REC_FRASE_PADRAO_ = /^CONVÊNIO REFERENTE A [A-ZÇÃÉÊÍÓÚÂÔ]+ DE \d{4}\.?$/i;
+function recFraseManual_(r) { return !!(r && r.modeloSemValores && typeof r.subtitulo === 'string' && (r.subtituloManual === true || !REC_FRASE_PADRAO_.test(r.subtitulo.trim()))); }
 function recFraseTexto_(r) {
+    if (r && r.modeloSemValores) return recFraseManual_(r) ? r.subtitulo : recConvenioPadrao_(r);
     if (r && typeof r.subtitulo === 'string') return r.subtitulo;
-    if (r && r.modeloSemValores) return recConvenioPadrao_(r);
     var v = recValorFrase_(r);
     return 'LISTA DE CRIANÇAS QUE RECEBEM AUXÍLIO\n' + (v ? ('CRECHE NO VALOR DE R$ ' + v) : 'CRECHE');
 }
@@ -5808,6 +5812,8 @@ function Recibos(_a) {
             },
             style: { padding: '8px 14px', borderRadius: 8, border: "2px solid ".concat(COLORS.inkButton), fontWeight: 700, fontSize: 13.5, textTransform: 'uppercase', background: COLORS.paperCard, color: COLORS.ink, outline: 'none', width: Math.max(130, Math.min(320, String(c.label).length * 11 + 40)) } });
     }
+    function grupoDeRecibo_(k) { return dados[k] && dados[k].modeloSemValores ? 'sem' : 'com'; }
+    var grupoAtual = grupoDeRecibo_(subTab);
     var categoriasRecibos = CATEGORIAS_RECIBOS.map(function (c) { return { key: c.key, label: rotuloRecibo(c.key) }; }).concat(Object.keys(dados).filter(function (k) { return !SEED_RECIBOS[k] && dados[k] && Array.isArray(dados[k].rows); }).map(function (k) { return { key: k, label: rotuloRecibo(k) }; }));
     function adicionarRecibo() {
         var _a;
@@ -5824,7 +5830,22 @@ function Recibos(_a) {
         setSubTab(chave);
         mostrarToast('✓ Novo recibo criado. Escreva o título da empresa e as crianças.');
     }
-    var chavesAdicionadas = Object.keys(dados).filter(function (k) { return !SEED_RECIBOS[k] && dados[k] && Array.isArray(dados[k].rows); });
+    var categoriasGrupo = categoriasRecibos.filter(function (c) { return grupoDeRecibo_(c.key) === grupoAtual; });
+    var nSem = categoriasRecibos.filter(function (c) { return grupoDeRecibo_(c.key) === 'sem'; }).length, nCom = categoriasRecibos.length - nSem;
+    function trocarGrupoRecibo_(g) {
+        if (g === grupoAtual) return;
+        var alvo = categoriasRecibos.filter(function (c) { return grupoDeRecibo_(c.key) === g; });
+        if (alvo.length) { setRenomeandoAba(null); setSubTab(alvo[0].key); }
+        else if (g === 'sem') criarReciboSemValores();
+    }
+    var grupoTabsEl = React.createElement("div", { "data-rec-grupos": "1", style: { display: 'flex', gap: 10, flexWrap: 'wrap' } }, [['com', 'Com valores', nCom], ['sem', 'Sem valores \u00B7 Prefeitura', nSem]].map(function (g) {
+        var ativo = grupoAtual === g[0];
+        return React.createElement("button", { key: g[0], type: 'button', "data-rec-grupo": g[0], onClick: function () { trocarGrupoRecibo_(g[0]); }, style: {
+            padding: '11px 20px', borderRadius: 10, border: '1.5px solid ' + (ativo ? COLORS.inkButton : COLORS.line), cursor: 'pointer', fontWeight: 800, fontSize: 14.5,
+            background: ativo ? COLORS.inkButton : COLORS.paperCard, color: ativo ? '#FFFFFF' : COLORS.ink,
+        } }, g[1] + ' (' + g[2] + ')');
+    }));
+    var chavesAdicionadas = Object.keys(dados).filter(function (k) { return !SEED_RECIBOS[k] && dados[k] && Array.isArray(dados[k].rows) && grupoDeRecibo_(k) === grupoAtual; });
     var subTabAdicionado = chavesAdicionadas.indexOf(subTab) >= 0;
     function toggleSelR(k) { setSelR(function (a) { a = a || []; return a.indexOf(k) >= 0 ? a.filter(function (x) { return x !== k; }) : a.concat([k]); }); }
     function excluirRecibosAdicionados(chaves) {
@@ -5862,14 +5883,14 @@ function Recibos(_a) {
         var _a;
         var chave = 'novo_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
         var novo = { label: 'Convênio sem valores', titulo: '', cnpj: '', modeloSemValores: true, semColunaValor: true, semDadosBancarios: true, valorPadrao: '', banco: [], data: dataDeHojeFormatada(), rows: [{ pai: '', crianca: '', nascimento: '', valor: '', valor2: '' }] };
-        novo.subtitulo = recConvenioPadrao_(novo);
         salvar(__assign(__assign({}, dados), (_a = {}, _a[chave] = novo, _a)));
         setSubTab(chave);
         mostrarToast('✓ Novo recibo "Convênio sem valores" criado. Escreva o título da empresa e as crianças.');
     }
     function atualizarCampo(campo, valor) {
         var _a, _b;
-        salvar(__assign(__assign({}, dados), (_a = {}, _a[subTab] = __assign(__assign({}, r), (_b = {}, _b[campo] = valor, _b)), _a)));
+        var extra = (campo === 'subtitulo' && r.modeloSemValores) ? { subtituloManual: valor !== undefined } : {};
+        salvar(__assign(__assign({}, dados), (_a = {}, _a[subTab] = __assign(__assign(__assign({}, r), (_b = {}, _b[campo] = valor, _b)), extra), _a)));
     }
     function atualizarValorPadrao(valor) {
         var _a;
@@ -5929,10 +5950,11 @@ function Recibos(_a) {
         var novosDados = __assign({}, dados);
         for (var _i = 0, _a = Object.keys(novosDados); _i < _a.length; _i++) {
             var chave = _a[_i];
+            if (grupoAtual === 'sem' && grupoDeRecibo_(chave) !== 'sem') continue;
             novosDados[chave] = __assign(__assign({}, novosDados[chave]), { data: novaData });
         }
         salvar(novosDados);
-        mostrarToast('✓ Data atualizada nas 7 empresas!');
+        mostrarToast(grupoAtual === 'sem' ? '✓ Data e mês do convênio atualizados nos recibos sem valores!' : '✓ Data atualizada em todos os recibos (a frase dos sem valores acompanha)!');
     }
     function atualizarBanco(idx, valor) {
         var _a;
@@ -6269,17 +6291,17 @@ function Recibos(_a) {
             ? [['pai', 'Nome Mãe ou Pai'], ['crianca', 'Nome da Criança'], ['nascimento', 'Nascimento'], ['valor', 'Valor R$'], ['valor2', 'Valor R$']]
             : [['pai', 'Nome Mãe ou Pai'], ['crianca', 'Nome da Criança'], ['nascimento', 'Nascimento'], ['valor', 'Valor R$']];
     var colsPrev = (r.temSegundaColuna && !tdbUsaSegundaColuna(r)) ? [['pai', 'Nome Mãe ou Pai'], ['crianca', 'Nome da Criança'], ['nascimento', 'Nascimento'], ['valor', 'Auxílio R$']] : (r.temSegundaColuna ? [['pai', 'Nome Mãe ou Pai'], ['crianca', 'Nome da Criança'], ['nascimento', 'Nascimento'], ['valor', 'Auxílio R$'], ['valor2', 'Compl. R$']] : cols);
-    return (React.createElement("div", { className: "recibos-view", style: { display: 'grid', gap: 20 } }, React.createElement(Toast, { mensagem: toastMsg }), selR !== null && React.createElement(TDBSelBarra, { ids: selR, todos: chavesAdicionadas, onTodos: setSelR, apagando: apagandoR, onCancelar: function () { setSelR(null); }, onApagar: function () { if (!selR.length) return; var qtd = selR.length; if (!window.confirm((qtd === 1 ? 'Apagar 1 recibo?' : 'Apagar ' + qtd + ' recibos?') + '\n\nEles v\u00E3o para a lixeira e ficam l\u00E1 at\u00E9 voc\u00EA restaurar ou excluir definitivamente. Os recibos originais n\u00E3o s\u00E3o afetados.')) return; excluirRecibosAdicionados(selR.slice()); setSelR(null); } }), React.createElement("div", { style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' } }, React.createElement("div", { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } }, categoriasRecibos.map(function (c) { if (renomeandoAba === c.key) return editorAbaRecibo(c); return (React.createElement("button", { key: c.key, "data-rec-aba": c.key, title: "Dois cliques para renomear a aba", className: "subtab-btn selection-card ".concat(subTab === c.key ? 'subtab-ativa selection-card-ativa' : ''), onClick: function () { if (selR !== null) { if (chavesAdicionadas.indexOf(c.key) >= 0) toggleSelR(c.key); return; } return clicarAbaRecibo(c.key); }, style: {
+    return (React.createElement("div", { className: "recibos-view", style: { display: 'grid', gap: 20 } }, React.createElement(Toast, { mensagem: toastMsg }), selR !== null && React.createElement(TDBSelBarra, { ids: selR, todos: chavesAdicionadas, onTodos: setSelR, apagando: apagandoR, onCancelar: function () { setSelR(null); }, onApagar: function () { if (!selR.length) return; var qtd = selR.length; if (!window.confirm((qtd === 1 ? 'Apagar 1 recibo?' : 'Apagar ' + qtd + ' recibos?') + '\n\nEles v\u00E3o para a lixeira e ficam l\u00E1 at\u00E9 voc\u00EA restaurar ou excluir definitivamente. Os recibos originais n\u00E3o s\u00E3o afetados.')) return; excluirRecibosAdicionados(selR.slice()); setSelR(null); } }), grupoTabsEl, React.createElement("div", { style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' } }, React.createElement("div", { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } }, categoriasGrupo.map(function (c) { if (renomeandoAba === c.key) return editorAbaRecibo(c); return (React.createElement("button", { key: c.key, "data-rec-aba": c.key, title: "Dois cliques para renomear a aba", className: "subtab-btn selection-card ".concat(subTab === c.key ? 'subtab-ativa selection-card-ativa' : ''), onClick: function () { if (selR !== null) { if (chavesAdicionadas.indexOf(c.key) >= 0) toggleSelR(c.key); return; } return clicarAbaRecibo(c.key); }, style: {
             padding: '9px 16px', borderRadius: 8, border: "1px solid ".concat(COLORS.line), cursor: 'pointer',
             fontWeight: 700, fontSize: 13.5,
             background: subTab === c.key ? COLORS.inkButton : COLORS.paperCard,
             color: subTab === c.key ? '#FFFFFF' : COLORS.ink,
         } }, selR !== null && chavesAdicionadas.indexOf(c.key) >= 0 && React.createElement("span", { style: { display: 'inline-flex', marginRight: 8, verticalAlign: 'middle' } }, React.createElement(TDBSelCaixa, { marcado: selR.indexOf(c.key) >= 0, onClick: function (e) { e.stopPropagation(); toggleSelR(c.key); } })), c.label)); })), React.createElement("div", { style: { display: 'flex', gap: 8 } }, React.createElement("button", { type: 'button', onClick: adicionarRecibo, title: "Cria um recibo igual aos outros, com o nome da empresa e das crianças em branco", style: {
             background: COLORS.gold, color: '#FFF', border: 'none', borderRadius: 8, padding: '10px 16px',
-            fontWeight: 700, fontSize: 13.5, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
+            fontWeight: 700, fontSize: 13.5, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, ...(grupoAtual === 'sem' ? { display: 'none' } : {}),
         } }, React.createElement(Plus, { size: 14 }), " Adicionar"), React.createElement("button", { type: 'button', onClick: criarReciboSemValores, "data-rec-sem-valores": "1", title: "Cria um recibo sem valores: só mãe/pai, criança e nascimento, com a linha do convênio sublinhada", style: {
             background: 'transparent', color: '#A23F84', border: '1.5px solid #C15CA0', borderRadius: 8, padding: '9px 14px',
-            fontWeight: 700, fontSize: 13.5, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
+            fontWeight: 700, fontSize: 13.5, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, ...(grupoAtual === 'sem' ? {} : { display: 'none' }),
         } }, React.createElement(Plus, { size: 14 }), " Conv\u00EAnio sem valores"), React.createElement("button", { type: 'button', onClick: excluirReciboSelecionado, title: "Move este recibo adicionado para a lixeira (pede confirmação). Os recibos originais não podem ser excluídos.", style: {
             opacity: (subTabAdicionado ? 1 : .45), background: 'transparent', color: COLORS.red, border: '1.5px solid ' + COLORS.red, borderRadius: 8, padding: '9px 14px',
             fontWeight: 700, fontSize: 13.5, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
@@ -6289,7 +6311,7 @@ function Recibos(_a) {
         } }, React.createElement(Trash2, { size: 14 }), " Excluir todos"), React.createElement(TDBSelBtn, { ativo: selR !== null, onClick: function () { setSelR(function (a) { return a === null ? [] : null; }); } }), React.createElement("button", { onClick: atualizarDataEmTodas, title: "Preenche a data de hoje nas 7 empresas de uma vez", style: {
             background: 'none', color: COLORS.gold, border: "1px solid ".concat(COLORS.gold), borderRadius: 8, padding: '10px 16px',
             fontWeight: 700, fontSize: 13.5, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
-        } }, "\uD83D\uDCC5 Atualizar data (todas)"), React.createElement("button", { onClick: function () {
+        } }, (grupoAtual === 'sem' ? "\uD83D\uDCC5 Atualizar data e m\u00EAs (desta aba)" : "\uD83D\uDCC5 Atualizar data (todas)")), React.createElement("button", { onClick: function () {
             var _a;
             setEmpresasSelecionadas((_a = {}, _a[subTab] = true, _a));
             setModalExportarAberto(true);
@@ -6328,7 +6350,7 @@ function Recibos(_a) {
             color: COLORS.ink, border: "1px solid ".concat(COLORS.line), borderRadius: 7, padding: '7px 10px',
             cursor: revisandoTitulo ? 'default' : 'pointer', fontWeight: 700, fontSize: 12.5, alignSelf: 'flex-start',
             opacity: revisandoTitulo ? 0.7 : 1,
-        } }, React.createElement(IconeGemini, { size: 13 }), " ", revisandoTitulo ? 'Revisando...' : 'Revisar texto com IA'))), React.createElement("div", { style: { display: 'grid', gap: 4 } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, "CNPJ DA EMPRESA (sai no recibo, abaixo do t\u00EDtulo)"), React.createElement("input", { "data-rec-cnpj": "1", value: r.cnpj || '', inputMode: 'numeric', placeholder: "00.000.000/0000-00", onChange: function (e) { return atualizarCampo('cnpj', recCnpjFmt(e.target.value)); }, style: { border: "1px solid ".concat((r.cnpj && !recCnpjOk(r.cnpj)) ? COLORS.red : COLORS.line), borderRadius: 7, padding: '8px 10px', fontSize: 13.5, boxSizing: 'border-box' } }), (r.cnpj && !recCnpjOk(r.cnpj)) ? React.createElement("div", { "data-rec-cnpj-aviso": "1", style: { fontSize: 11, color: COLORS.red } }, "CNPJ inv\u00E1lido \u2014 confira os n\u00FAmeros (n\u00E3o sai no recibo at\u00E9 corrigir)") : null), r.modeloSemValores ? null : React.createElement("div", { style: { display: 'grid', gap: 4 } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, "VALOR PADR\u00C3O DAS CRIAN\u00C7AS (deixe vazio se cada linha tem um valor diferente)"), React.createElement("input", { value: r.valorPadrao, onChange: function (e) { return atualizarValorPadrao(e.target.value); }, placeholder: "Ex: 458,07", style: { border: "1px solid ".concat(COLORS.line), borderRadius: 7, padding: '8px 10px', fontSize: 13.5, boxSizing: 'border-box' } }), React.createElement("div", { style: { fontSize: 11, color: COLORS.inkSoft } }, "Muda o valor de cada crian\u00E7a (coluna de valor). Ao alterar, atualiza as crian\u00E7as que ainda usam o valor padr\u00E3o anterior; valores personalizados s\u00E3o mantidos.")), React.createElement("div", { "data-rec-frase": "1", style: { display: 'grid', gap: 4 } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, (r.modeloSemValores ? "LINHA DO CONV\u00CANIO (sai sublinhada) \u2014 texto livre" : "FRASE DO RECIBO (abaixo do t\u00EDtulo) \u2014 texto e valor edit\u00E1veis")), React.createElement("textarea", { value: recFraseTexto_(r), rows: 2, onChange: function (e) { return atualizarCampo('subtitulo', e.target.value); }, placeholder: "LISTA DE CRIAN\u00C7AS QUE RECEBEM AUX\u00CDLIO\nCRECHE NO VALOR DE R$ 0,00", style: { border: "1px solid ".concat(COLORS.line), borderRadius: 7, padding: '8px 10px', fontSize: 13.5, boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical', lineHeight: 1.4 } }), React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } }, React.createElement("div", { style: { fontSize: 11, color: COLORS.inkSoft, flex: 1, minWidth: 160 } }, (r.modeloSemValores ? "Troque o m\u00EAs, o ano ou qualquer palavra. Aparece sublinhada no recibo." : "Use quebra de linha para a 2\u00AA linha. Mudar o valor aqui n\u00E3o muda o valor das crian\u00E7as.")), (typeof r.subtitulo === 'string') && React.createElement("button", { type: "button", "data-rec-frase-restaurar": "1", onClick: function () { return atualizarCampo('subtitulo', undefined); }, style: { fontSize: 11.5, fontWeight: 700, color: COLORS.inkButton || '#1767cf', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, textDecoration: 'underline' } }, "Restaurar frase padr\u00E3o"))), r.temSegundaColuna && (React.createElement("div", { style: { display: 'grid', gap: 4 } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, "VALOR PADR\u00C3O \u2014 2\u00AA COLUNA"), React.createElement("input", { value: r.valorPadrao2 || '', onChange: function (e) { return atualizarValorPadrao2(e.target.value); }, placeholder: "Ex: 23,67", style: { border: "1px solid ".concat(COLORS.line), borderRadius: 7, padding: '8px 10px', fontSize: 13.5, boxSizing: 'border-box' } }), React.createElement("div", { style: { fontSize: 11, color: COLORS.inkSoft } }, "Ao alterar, atualiza as crian\u00E7as que ainda usam o valor padr\u00E3o anterior. Valores personalizados s\u00E3o mantidos."))), React.createElement("div", { style: { display: 'grid', gap: 4 } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, "DATA DO DOCUMENTO"), React.createElement("div", { style: { display: 'flex', gap: 6 } }, React.createElement("input", { value: r.data, onChange: function (e) { return atualizarCampo('data', e.target.value); }, placeholder: "01 de setembro de 2026", style: { border: "1px solid ".concat(COLORS.line), borderRadius: 7, padding: '8px 10px', fontSize: 13.5, boxSizing: 'border-box', flex: 1 } }), React.createElement("button", { onClick: function () { return atualizarCampo('data', dataDeHojeFormatada()); }, title: "Preencher com a data de hoje", style: {
+        } }, React.createElement(IconeGemini, { size: 13 }), " ", revisandoTitulo ? 'Revisando...' : 'Revisar texto com IA'))), React.createElement("div", { style: { display: 'grid', gap: 4 } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, "CNPJ DA EMPRESA (sai no recibo, abaixo do t\u00EDtulo)"), React.createElement("input", { "data-rec-cnpj": "1", value: r.cnpj || '', inputMode: 'numeric', placeholder: "00.000.000/0000-00", onChange: function (e) { return atualizarCampo('cnpj', recCnpjFmt(e.target.value)); }, style: { border: "1px solid ".concat((r.cnpj && !recCnpjOk(r.cnpj)) ? COLORS.red : COLORS.line), borderRadius: 7, padding: '8px 10px', fontSize: 13.5, boxSizing: 'border-box' } }), (r.cnpj && !recCnpjOk(r.cnpj)) ? React.createElement("div", { "data-rec-cnpj-aviso": "1", style: { fontSize: 11, color: COLORS.red } }, "CNPJ inv\u00E1lido \u2014 confira os n\u00FAmeros (n\u00E3o sai no recibo at\u00E9 corrigir)") : null), r.modeloSemValores ? null : React.createElement("div", { style: { display: 'grid', gap: 4 } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, "VALOR PADR\u00C3O DAS CRIAN\u00C7AS (deixe vazio se cada linha tem um valor diferente)"), React.createElement("input", { value: r.valorPadrao, onChange: function (e) { return atualizarValorPadrao(e.target.value); }, placeholder: "Ex: 458,07", style: { border: "1px solid ".concat(COLORS.line), borderRadius: 7, padding: '8px 10px', fontSize: 13.5, boxSizing: 'border-box' } }), React.createElement("div", { style: { fontSize: 11, color: COLORS.inkSoft } }, "Muda o valor de cada crian\u00E7a (coluna de valor). Ao alterar, atualiza as crian\u00E7as que ainda usam o valor padr\u00E3o anterior; valores personalizados s\u00E3o mantidos.")), React.createElement("div", { "data-rec-frase": "1", style: { display: 'grid', gap: 4 } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, (r.modeloSemValores ? "LINHA DO CONV\u00CANIO (sai sublinhada) \u2014 texto livre" : "FRASE DO RECIBO (abaixo do t\u00EDtulo) \u2014 texto e valor edit\u00E1veis")), React.createElement("textarea", { value: recFraseTexto_(r), rows: 2, onChange: function (e) { return atualizarCampo('subtitulo', e.target.value); }, placeholder: "LISTA DE CRIAN\u00C7AS QUE RECEBEM AUX\u00CDLIO\nCRECHE NO VALOR DE R$ 0,00", style: { border: "1px solid ".concat(COLORS.line), borderRadius: 7, padding: '8px 10px', fontSize: 13.5, boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical', lineHeight: 1.4 } }), React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } }, React.createElement("div", { style: { fontSize: 11, color: COLORS.inkSoft, flex: 1, minWidth: 160 } }, (r.modeloSemValores ? "Segue a data do documento (m\u00EAs anterior) at\u00E9 voc\u00EA editar. Troque o m\u00EAs, o ano ou qualquer palavra; aparece sublinhada no recibo." : "Use quebra de linha para a 2\u00AA linha. Mudar o valor aqui n\u00E3o muda o valor das crian\u00E7as.")), (r.modeloSemValores ? recFraseManual_(r) : typeof r.subtitulo === 'string') && React.createElement("button", { type: "button", "data-rec-frase-restaurar": "1", onClick: function () { return atualizarCampo('subtitulo', undefined); }, style: { fontSize: 11.5, fontWeight: 700, color: COLORS.inkButton || '#1767cf', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, textDecoration: 'underline' } }, (r.modeloSemValores ? "Voltar ao autom\u00E1tico" : "Restaurar frase padr\u00E3o")))), r.temSegundaColuna && (React.createElement("div", { style: { display: 'grid', gap: 4 } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, "VALOR PADR\u00C3O \u2014 2\u00AA COLUNA"), React.createElement("input", { value: r.valorPadrao2 || '', onChange: function (e) { return atualizarValorPadrao2(e.target.value); }, placeholder: "Ex: 23,67", style: { border: "1px solid ".concat(COLORS.line), borderRadius: 7, padding: '8px 10px', fontSize: 13.5, boxSizing: 'border-box' } }), React.createElement("div", { style: { fontSize: 11, color: COLORS.inkSoft } }, "Ao alterar, atualiza as crian\u00E7as que ainda usam o valor padr\u00E3o anterior. Valores personalizados s\u00E3o mantidos."))), React.createElement("div", { style: { display: 'grid', gap: 4 } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, "DATA DO DOCUMENTO"), React.createElement("div", { style: { display: 'flex', gap: 6 } }, React.createElement("input", { value: r.data, onChange: function (e) { return atualizarCampo('data', e.target.value); }, placeholder: "01 de setembro de 2026", style: { border: "1px solid ".concat(COLORS.line), borderRadius: 7, padding: '8px 10px', fontSize: 13.5, boxSizing: 'border-box', flex: 1 } }), React.createElement("button", { onClick: function () { return atualizarCampo('data', dataDeHojeFormatada()); }, title: "Preencher com a data de hoje", style: {
             background: COLORS.goldSoft, color: COLORS.gold, border: 'none', borderRadius: 7, padding: '8px 12px',
             cursor: 'pointer', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap',
         } }, "\uD83D\uDCC5 Hoje"))), r.semDadosBancarios ? null : React.createElement("div", { style: { display: 'grid', gap: 4 } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, "DADOS BANC\u00C1RIOS (uma linha cada)"), r.banco.map(function (linha, i) { return (React.createElement("input", { key: i, value: linha, onChange: function (e) { return atualizarBanco(i, e.target.value); }, style: { border: "1px solid ".concat(COLORS.line), borderRadius: 7, padding: '7px 10px', fontSize: 13, boxSizing: 'border-box' } })); })), React.createElement("div", { style: { display: 'grid', gap: 4 } }, React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, (r.modeloSemValores ? "CRIAN\u00C7AS (" : "CRIAN\u00C7AS / VALORES ("), r.rows.length, ")"), React.createElement("button", { onClick: adicionarRow, style: {
