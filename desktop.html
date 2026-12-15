@@ -119,9 +119,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-56";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-57";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-56"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-57"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1718,9 +1718,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-56"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-56"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-56"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-57"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-57"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-57"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1750,7 +1750,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-56-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-57-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -12411,6 +12411,13 @@ function FestasTDB(_a) {
 
 /* ===== Arquivos v2.56: envio em lote, grupos, cartões de valores, exportação e visualizador ===== */
 var TDB_ARQ_ICONE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11.5v5M9.5 14l2.5-2.5 2.5 2.5"/></svg>';
+var TDB_CARTOES_SEMENTE = [
+    { chave: 'mensalidade_particular', titulo: 'Mensalidade Particular', arquivo: '1_Mensalidade_Particular.png' },
+    { chave: 'mensalidade_irmaos', titulo: 'Mensalidade Irmãos', arquivo: '2_Mensalidade_Irmaos.png' },
+    { chave: 'convenio_tramontina', titulo: 'Convênio Tramontina', arquivo: '3_Convenio_Tramontina.png' },
+    { chave: 'convenio_staclara', titulo: 'Convênio Sta Clara', arquivo: '4_Convenio_Sta_Clara.png' },
+    { chave: 'convenio_irwin', titulo: 'Convênio Irwin', arquivo: '5_Convenio_Irwin.png' }
+];
 var TDB_ARQ_RODAPE = 'Desconto válido para pagamento até o 5º dia útil de cada mês';
 var TDB_CARTAO_CORES = [
     ['#EEEDFE', '#26215C'], ['#FBEAF0', '#4B1528'], ['#E1F5EE', '#04342C'],
@@ -12762,14 +12769,61 @@ function Arquivos(props) {
     var _ex = useState(null), exportar = _ex[0], setExportar = _ex[1];
     var LIMITE_ANEXO = 25 * 1024 * 1024;
 
+    var mexeuRef = useRef(false);
+    async function lerLista() {
+        try { var r = await window.storage.get('arquivos_galeria_lista', false); if (r && r.value) return JSON.parse(r.value); } catch (e) { }
+        return null;
+    }
+    async function mutar(fn) {
+        mexeuRef.current = true;
+        var atual = await lerLista();
+        if (!atual) atual = (itensRef.current || []).slice();
+        var next = fn(atual.slice());
+        await salvar(next);
+        return next;
+    }
+    async function semearCartoes() {
+        try {
+            var flag = await window.storage.get('arquivos_cartoes_semente', false);
+            if (flag && flag.value) return;
+            var lista = (await lerLista()) || [];
+            var faltam = TDB_CARTOES_SEMENTE.filter(function (c) { return !lista.some(function (i) { return i.chaveCartao === c.chave || i.id === 'arqcartao_' + c.chave; }); });
+            var novos = [];
+            for (var k = 0; k < faltam.length; k++) {
+                var c = faltam[k];
+                var resp = await fetch('./cartoes_2027/' + c.arquivo, { cache: 'no-store' });
+                if (!resp.ok) return;
+                var blob = await resp.blob();
+                var dataUrl = await new Promise(function (res, rej) { var l = new FileReader(); l.onload = function () { res(l.result); }; l.onerror = rej; l.readAsDataURL(blob); });
+                var id = 'arqcartao_' + c.chave;
+                await window.storage.set('galeria_item_anexo_' + id, JSON.stringify({ nome: c.arquivo.replace(/^\d+_/, ''), tipo: 'image/png', dados: dataUrl }), false);
+                novos.push({ id: id, titulo: c.titulo, criadoEm: new Date().toISOString(), anexoNome: c.arquivo.replace(/^\d+_/, ''), anexoTipo: 'image/png', grupo: 'valores', chaveCartao: c.chave, ano: 2027, ordem: TDB_CARTOES_SEMENTE.indexOf(c) });
+            }
+            if (novos.length) await mutar(function (l) { return l.concat(novos.filter(function (n) { return !l.some(function (x) { return x.id === n.id; }); })); });
+            await window.storage.set('arquivos_cartoes_semente', '1', false);
+        } catch (e) { }
+    }
     useEffect(function () {
+        var vivo = true, tentativas = [0, 2500, 7000];
         (async function () {
-            try {
-                var r = await window.storage.get('arquivos_galeria_lista', false);
-                var lista = r && r.value ? JSON.parse(r.value) : [];
-                itensRef.current = lista; setItens(lista);
-            } catch (e) { setItens([]); }
+            var lista = null;
+            for (var t = 0; t < tentativas.length; t++) {
+                if (t > 0) await new Promise(function (r) { setTimeout(r, tentativas[t] - tentativas[t - 1]); });
+                if (!vivo || mexeuRef.current) return;
+                lista = await lerLista();
+                if (lista && lista.length) break;
+            }
+            if (!vivo) return;
+            if (!mexeuRef.current) { lista = lista || []; itensRef.current = lista; setItens(lista); }
+            if (lista && lista.length) semearCartoes(); else setTimeout(semearCartoes, 1500);
         })();
+        // mostra algo logo na primeira leitura (sem esperar as tentativas)
+        (async function () {
+            var l0 = await lerLista();
+            if (vivo && !mexeuRef.current && l0) { itensRef.current = l0; setItens(l0); }
+            else if (vivo && !mexeuRef.current) { setTimeout(function () { if (vivo && !mexeuRef.current && itensRef.current === null) { itensRef.current = []; setItens([]); } }, 300); }
+        })();
+        return function () { vivo = false; };
     }, []);
     useEffect(function () {
         if (!itens) return;
@@ -12789,11 +12843,12 @@ function Arquivos(props) {
     function toggleSelA(id) { setSelA(function (a) { a = a || []; return a.indexOf(id) >= 0 ? a.filter(function (x) { return x !== id; }) : a.concat([id]); }); }
     function novoItem() {
         var item = { id: 'arq' + Date.now() + Math.random().toString(36).slice(2), titulo: 'Novo arquivo', criadoEm: new Date().toISOString() };
-        salvar((itensRef.current || itens || []).concat([item]));
+        mutar(function (l) { return l.concat([item]); });
         setEditandoTitulo(item.id); setTituloEdit('Novo arquivo');
     }
     function salvarTitulo(id) {
-        salvar((itensRef.current || itens).map(function (i) { return i.id === id ? Object.assign({}, i, { titulo: tituloEdit.trim() || 'Sem título' }) : i; }));
+        var tt = tituloEdit.trim() || 'Sem título';
+        mutar(function (l) { return l.map(function (i) { return i.id === id ? Object.assign({}, i, { titulo: tt }) : i; }); });
         setEditandoTitulo(null);
     }
     async function removerItens(ids) {
@@ -12808,7 +12863,7 @@ function Arquivos(props) {
                 await window.__tdbLixeiraAdicionar({ rotulo: item.titulo || 'Arquivo', origem: 'Arquivos', restoreOps: [{ op: 'insert', key: 'arquivos_galeria_lista', path: [], index: idx, item: item, uniqueField: 'id' }], cleanupKeys: item.anexoNome ? ['galeria_item_anexo_' + item.id] : [] });
             }
         } catch (e) { window.alert('Não consegui mandar para a lixeira. Nada foi excluído.'); return false; }
-        await salvar((itensRef.current || itens).filter(function (i) { return !mapa.has(i.id); }));
+        await mutar(function (l) { return l.filter(function (i) { return !mapa.has(i.id); }); });
         mostrarToast(lista.length + (lista.length === 1 ? ' arquivo movido' : ' arquivos movidos') + ' para a lixeira.');
         return true;
     }
@@ -12819,7 +12874,7 @@ function Arquivos(props) {
         var arquivos = Array.prototype.slice.call(fileList || []);
         if (!arquivos.length) return;
         setEnviando(true);
-        var novos = [], ignorados = [], base = (itensRef.current || itens || []).slice(), noPc = 0, totalOk = 0;
+        var novos = [], edUnico = [], ignorados = [], noPc = 0, totalOk = 0;
         for (var i = 0; i < arquivos.length; i++) {
             var f = arquivos[i];
             var tipoOk = f.type === 'application/pdf' || f.type.indexOf('image/') === 0;
@@ -12829,13 +12884,16 @@ function Arquivos(props) {
                 var dados = await lerComoDataUrl(f);
                 var id = itemIdUnico || ('arq' + Date.now() + Math.random().toString(36).slice(2));
                 await window.storage.set('galeria_item_anexo_' + id, JSON.stringify({ nome: f.name, tipo: f.type, dados: dados }), false);
-                if (itemIdUnico) { base = base.map(function (it) { return it.id === id ? Object.assign({}, it, { anexoNome: f.name, anexoTipo: f.type }) : it; }); }
+                if (itemIdUnico) { edUnico.push({ id: id, anexoNome: f.name, anexoTipo: f.type }); }
                 else { novos.push({ id: id, titulo: f.name.replace(/\.[^.]+$/, ''), criadoEm: new Date().toISOString(), anexoNome: f.name, anexoTipo: f.type }); }
                 totalOk++; if (await tdbArqCopiarNoComputador(f.name, dados, false)) noPc++;
                 setPreviews(function (pv) { var n = Object.assign({}, pv); delete n[id]; return n; });
             } catch (e) { ignorados.push(f.name + ' (erro ao ler)'); }
         }
-        await salvar(base.concat(novos));
+        await mutar(function (l) {
+            edUnico.forEach(function (e) { l = l.map(function (it) { return it.id === e.id ? Object.assign({}, it, { anexoNome: e.anexoNome, anexoTipo: e.anexoTipo }) : it; }); });
+            return l.concat(novos.filter(function (n) { return !l.some(function (x) { return x.id === n.id; }); }));
+        });
         var ok = itemIdUnico ? (ignorados.length ? 0 : 1) : novos.length;
         mostrarToast((ok ? '✓ ' + ok + (ok === 1 ? ' arquivo anexado' : ' arquivos anexados') + '.' : '⚠ Nada foi anexado.') + (totalOk ? (noPc === totalOk ? ' Salvo no Google Drive e no computador (pasta Dados/Arquivos).' : ' Salvo no Google Drive; a cópia no computador não ficou disponível agora (abra o app pelo computador da escola).') : '') + (ignorados.length ? ' Ignorados: ' + ignorados.join('; ') + '.' : ''));
         setEnviando(false);
@@ -12887,7 +12945,7 @@ function Arquivos(props) {
             var vals = r && r.value ? JSON.parse(r.value) : null;
             var cartoes = tdbCartoesDeValores(vals).filter(function (c) { return c.linhas.some(function (l) { return l.com > 0 || l.sem > 0; }); });
             if (!cartoes.length) { mostrarToast('⚠ A aba Valores de ' + ano + ' ainda não tem preços preenchidos. Preencha e gere de novo.'); setGerando(false); return; }
-            var base = (itensRef.current || itens || []).slice(), novos = 0, atualizados = 0, noPc2 = 0;
+            var base = (await lerLista()) || (itensRef.current || []).slice(), novos = 0, atualizados = 0, noPc2 = 0, ops = [];
             for (var i = 0; i < cartoes.length; i++) {
                 var c = cartoes[i], png = await tdbDesenharCartao(c, i);
                 var existente = base.find(function (it) { return it.chaveCartao === c.chave; });
@@ -12895,11 +12953,17 @@ function Arquivos(props) {
                 await window.storage.set('galeria_item_anexo_' + id, JSON.stringify({ nome: tdbArqNomeSeguro(c.titulo) + '.png', tipo: 'image/png', dados: png }), false);
                 if (await tdbArqCopiarNoComputador('Cartao_' + ano + '_' + tdbArqNomeSeguro(c.titulo) + '.png', png, true)) noPc2++;
                 var campos = { titulo: c.titulo, anexoNome: tdbArqNomeSeguro(c.titulo) + '.png', anexoTipo: 'image/png', grupo: 'valores', chaveCartao: c.chave, ano: ano, ordem: i };
-                if (existente) { base = base.map(function (it) { return it.id === id ? Object.assign({}, it, campos) : it; }); atualizados++; }
-                else { base.push(Object.assign({ id: id, criadoEm: new Date().toISOString() }, campos)); novos++; }
+                ops.push({ id: id, campos: campos, existe: !!existente });
+                if (existente) atualizados++; else novos++;
                 setPreviews(function (pv) { var n = Object.assign({}, pv); n[id] = png; return n; });
             }
-            await salvar(base);
+            await mutar(function (l) {
+                ops.forEach(function (o) {
+                    if (l.some(function (x) { return x.id === o.id; })) l = l.map(function (it) { return it.id === o.id ? Object.assign({}, it, o.campos) : it; });
+                    else l.push(Object.assign({ id: o.id, criadoEm: new Date().toISOString() }, o.campos));
+                });
+                return l;
+            });
             setFiltro('valores');
             mostrarToast('✓ Cartões de valores ' + ano + ': ' + novos + ' novo(s), ' + atualizados + ' atualizado(s). Salvo no Google Drive' + (noPc2 === cartoes.length ? ' e no computador (Dados/Arquivos).' : '; a cópia no computador não ficou disponível agora.'));
         } catch (e) { mostrarToast('⚠ Não consegui gerar os cartões: ' + (e && e.message ? e.message : e)); }
