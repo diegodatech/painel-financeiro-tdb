@@ -119,9 +119,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-60";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-61";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-60"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-61"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1718,9 +1718,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-60"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-60"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-60"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-61"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-61"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-61"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1750,7 +1750,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-60-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-61-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -21862,6 +21862,26 @@ body.dark-mode .mcb-seg{background:rgba(255,255,255,.06)}
 .mcb-rp.fq .cc{cursor:pointer;font-size:12px}
 .mcb-rp.fq .cc:hover{background:#eaf2ff}
 .mcb-rp.fq .cc.F{color:#c62d36;font-weight:800}
+.mcb-rp.fq .cc{user-select:none;-webkit-user-select:none;touch-action:none}
+.mcb-rp.fq .cc.FE{color:#2f6fd6;font-weight:800}
+.mcb-rp.fq .cc.T{background:linear-gradient(#0000 38%,#111 38%,#111 62%,#0000 62%);color:transparent}
+.mcb-rp.fq .cc.T:hover{background:linear-gradient(#0000 38%,#111 38%,#111 62%,#0000 62%)}
+.mcb-rp.fq td.sa,.mcb-rp.fq th.sa{background:#e3e6ec}
+.mcb-rp.fq .cc.sel{outline:2px solid #1f6feb;outline-offset:-2px}
+.mcb-rp.fq th.d{cursor:pointer}
+.mcb-rp.fq td.nm{cursor:pointer}
+.mcb-rp.fq td.nm:hover{background:#eaf2ff}
+.mcb-brush{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.mcb-bb{border:1.5px solid #cfd6e2;background:#fff;border-radius:999px;padding:6px 12px;font:700 12.5px Inter,sans-serif;cursor:pointer;color:#33405a}
+.mcb-bb.on{border-color:#1f6feb;background:#eaf2ff;color:#1f4fb3}
+.mcb-bb i{display:inline-block;width:18px;height:5px;background:#111;border-radius:2px;vertical-align:middle;margin-right:5px}
+.mcb-pn{border:1.5px solid #cfd6e2;border-radius:14px;background:#f8fafd;padding:12px;margin:0 0 10px;display:grid;gap:9px}
+.mcb-pnr{display:flex;gap:10px;flex-wrap:wrap}
+.mcb-pnr label{display:grid;gap:3px;font:700 11.5px Inter,sans-serif;color:#566074}
+.mcb-pnr input{padding:7px 8px;border:1.5px solid #cfd6e2;border-radius:8px;font:600 13px Inter,sans-serif}
+.mcb-cl.T{background:#111;color:#fff;border-color:#111}
+.mcb-pdf .c.T{background:linear-gradient(#0000 38%,#111 38%,#111 62%,#0000 62%)!important;color:transparent}
+.mcb-pdf .c.sa{background:#e3e6ec}
 .mcb-rp.fq .meta{padding:2px 28px 0;font-size:13.5px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
 .mcb-rp.fq .meta b{font-weight:800}
 .mcb-rp.fq .meta .lg{margin-left:auto;font-size:11px;color:#555}
@@ -21974,7 +21994,7 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
  var IC={
   trash:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>'
  };
- var S={root:null,cur:null,mi:new Date().getMonth(),pv:'aba',abertas:{},menu:null,host:null,layer:null,ready:false,erro:false,dirty:false,saveT:null,ren:null,inflight:0,toastT:null,montado:false,rz:null};
+ var S={pin:'F',pn:null,sel:null,drag:null,root:null,cur:null,mi:new Date().getMonth(),pv:'aba',abertas:{},menu:null,host:null,layer:null,ready:false,erro:false,dirty:false,saveT:null,ren:null,inflight:0,toastT:null,montado:false,rz:null};
 
  /* ---------- utilidades ---------- */
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -22006,6 +22026,46 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
  function cheia(d,r){return d.tipo==='lista'?!!(String(r.nome||'').trim()||r.end||r.nasc||r.ini||r.valor):!!String(r.nome||'').trim();}
  function preenchido(d,i){var m=d.meses[i];return !!m&&(m.rows||[]).some(function(r){return String(r.nome||'').trim();});}
  function nF(r){return (r.c||[]).filter(function(x){return String(x).trim().toUpperCase()==='F';}).length;}
+ function semAula(m,j){return !!(m&&m.sem&&m.sem[j]);}
+ function classeCel(v){return v==='F'?'F':v==='FE'?'FE':v==='T'?'T':'';}
+ function cPres(m){return m.dias.map(function(x,j){return semAula(m,j)?'':'.';});}
+ var PIN={P:'.',F:'F',FE:'FE',T:'T',L:''};
+ function novoVal(cur,pin){var b=PIN[pin];if(pin==='P'||pin==='L')return b;return cur===b?'.':b;}
+ function poeCel(m,ri,j,v){var r=m.rows[ri];if(!r||semAula(m,j))return false;if(!Array.isArray(r.c))r.c=[];while(r.c.length<m.dias.length)r.c.push('');r.c[j]=v;return true;}
+ function celEl(ri,j){return S.host&&S.host.querySelector('.mcb-rp .cc[data-r="'+ri+'"][data-c="'+j+'"]');}
+ function pintaDom(ri,j,m){
+  var r=m.rows[ri],v=(r&&r.c&&r.c[j])||'',el=celEl(ri,j);
+  if(el){el.className='cc '+classeCel(v)+(semAula(m,j)?' sa':'')+(S.sel&&S.sel.r===ri&&S.sel.j===j?' sel':'');el.textContent=v==='T'?'':v;}
+  var fa=S.host&&S.host.querySelector('td[data-fa="'+ri+'"]');if(fa)fa.textContent=fTxt(r)==='0'?'':fTxt(r);
+ }
+ function selCel(ri,j){
+  var a=S.sel&&celEl(S.sel.r,S.sel.j);if(a)a.classList.remove('sel');
+  S.sel={r:ri,j:j};var b=celEl(ri,j);if(b)b.classList.add('sel');
+ }
+ function isoDia(s){var x=/^(\d{1,2})\/(\d{1,2})/.exec(s||'');return x?ANO()+'-'+pad(+x[2])+'-'+pad(+x[1]):'';}
+ function idxPer(m,pn){
+  var out=[],de=pn.de||'',ate=pn.ate||'';
+  m.dias.forEach(function(x,j){var iso=isoDia(x);if(!iso||semAula(m,j))return;if(de&&iso<de)return;if(ate&&iso>ate)return;out.push(j);});
+  return out;
+ }
+ function rotPer(m,pn){var n=idxPer(m,pn).length;return 'Aplicar ('+n+(n===1?' dia de aula)':' dias de aula)');}
+ function brushBar(d,m){
+  var t=[['P','· Presente'],['F','F Falta'],['FE','FE Férias'],['T','<i></i>Traço'],['L','Limpar']];
+  return '<div class="mcb-brush"><span class="mcb-nt" style="margin:0">Pincel:</span>'+t.map(function(x){return '<button class="mcb-bb '+(S.pin===x[0]?'on':'')+'" data-act="pin" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'<button class="mcb-bb" data-act="preencher" title="Põe presença em todos os dias em branco dos alunos com nome">Preencher dias vazios com presença</button></div><div class="mcb-nt" style="margin:0 0 8px">Clique ou arraste nos dias · clique no nome do aluno: marcar por período · clique no dia (topo): todos presentes / feriado · teclado: F, E, T, espaço, apagar, setas, Enter.</div>'+painelPn(d,m);
+ }
+ function painelPn(d,m){
+  var pn=S.pn;if(!pn)return '';
+  if(pn.k==='per'){
+   var r=m.rows[pn.r];if(!r)return '';
+   var ds=m.dias.map(isoDia).filter(Boolean),mn=ds[0]||'',mx=ds[ds.length-1]||'';
+   return '<div class="mcb-pn"><b>'+(esc(r.nome)||'(sem nome)')+' — marcar por período</b><div class="mcb-brush">'+[['F','F Falta'],['FE','FE Férias'],['T','<i></i>Traço (desistência / férias contínuas)'],['P','· Presente']].map(function(x){return '<button class="mcb-bb '+(pn.tipo===x[0]?'on':'')+'" data-act="pertipo" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div class="mcb-pnr"><label>De (vazio = início do mês)<input type="date" data-s="per" data-f="de" min="'+mn+'" max="'+mx+'" value="'+esc(pn.de||'')+'"></label><label>Até (vazio = fim do mês)<input type="date" data-s="per" data-f="ate" min="'+mn+'" max="'+mx+'" value="'+esc(pn.ate||'')+'"></label></div><div class="mcb-pnr"><button class="mcb-b dark" data-act="perok" id="mcb-perok">'+rotPer(m,pn)+'</button><button class="mcb-b" data-act="perx">Fechar</button></div><div class="mcb-nt" style="margin:0">Só conta os dias que existem na folha (sem fins de semana, feriados e dias sem aula).</div></div>';
+  }
+  if(pn.k==='dia'){
+   var dia=m.dias[pn.j];if(dia==null)return '';var sa=semAula(m,pn.j);
+   return '<div class="mcb-pn"><b>Dia '+esc(dia)+' ('+esc(diaSem(dia))+')</b><div class="mcb-pnr"><button class="mcb-b dark" data-act="diatodos">Todos presentes neste dia</button><button class="mcb-b" data-act="diasem">'+(sa?'Voltar a ser dia de aula':'Dia sem aula (feriado)')+'</button><button class="mcb-b" data-act="perx">Fechar</button></div></div>';
+  }
+  return '';
+ }
  function fTxt(r){return (r.f!==''&&r.f!=null)?String(r.f):String(nF(r));}
  function soma(m){return (m.rows||[]).reduce(function(s,r){return s+pBR(r.valor);},0);}
  function totalEf(m){return (m.total!==''&&m.total!=null)?pBR(m.total):soma(m);}
@@ -22083,10 +22143,10 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
  function prevFreq(d,m){
   var rows=m.rows.filter(function(r){return cheia(d,r);});
   var idx=rows.map(function(r){return m.rows.indexOf(r);});var n=Math.max(15,rows.length);
-  var h='<div class="mcb-rp fq"><div class="in">'+prevTop(d)+'<div class="ti"><b>'+esc(m.titulo)+'</b></div><div class="meta" style="margin-top:12px"><span><b>Turma:</b> '+esc(m.turma)+'</span><span><b>Professora Responsável:</b> '+esc(m.prof)+'</span><span class="lg">'+esc(m.leg)+'</span></div><div class="tb"><table><colgroup><col style="width:28px"><col style="width:232px">'+m.dias.map(function(){return '<col>';}).join('')+'<col style="width:48px"></colgroup><thead><tr><th></th><th>Nome do Aluno</th>'+m.dias.map(function(x){return '<th class="d"><span>'+esc(x)+'</span></th>';}).join('')+'<th>Faltas</th></tr></thead><tbody>';
+  var h='<div class="mcb-rp fq"><div class="in">'+prevTop(d)+'<div class="ti"><b>'+esc(m.titulo)+'</b></div><div class="meta" style="margin-top:12px"><span><b>Turma:</b> '+esc(m.turma)+'</span><span><b>Professora Responsável:</b> '+esc(m.prof)+'</span><span class="lg">'+esc(m.leg)+'</span></div><div class="tb"><table><colgroup><col style="width:28px"><col style="width:232px">'+m.dias.map(function(){return '<col>';}).join('')+'<col style="width:48px"></colgroup><thead><tr><th></th><th>Nome do Aluno</th>'+m.dias.map(function(x,j){return '<th class="d'+(semAula(m,j)?' sa':'')+'" data-act="dia" data-c="'+j+'" title="Clique para opções do dia"><span>'+esc(x)+'</span></th>';}).join('')+'<th>Faltas</th></tr></thead><tbody>';
   for(var i=0;i<n;i++){var r=rows[i];
-   if(!r){h+='<tr><td>'+(i+1)+'</td><td class="l"></td>'+m.dias.map(function(){return '<td></td>';}).join('')+'<td></td></tr>';continue;}
-   h+='<tr><td>'+(i+1)+'</td><td class="l">'+esc(r.nome)+'</td>'+m.dias.map(function(x,j){var v=r.c[j]||'';return '<td class="cc '+(v==='F'?'F':'')+'" data-act="cell" data-r="'+idx[i]+'" data-c="'+j+'">'+esc(v)+'</td>';}).join('')+'<td data-fa="'+idx[i]+'">'+(fTxt(r)==='0'?'':esc(fTxt(r)))+'</td></tr>';
+   if(!r){h+='<tr><td>'+(i+1)+'</td><td class="l"></td>'+m.dias.map(function(x,j){return '<td'+(semAula(m,j)?' class="sa"':'')+'></td>';}).join('')+'<td></td></tr>';continue;}
+   h+='<tr><td>'+(i+1)+'</td><td class="l nm" data-act="nome" data-r="'+idx[i]+'" title="Clique para marcar por período">'+esc(r.nome)+'</td>'+m.dias.map(function(x,j){var v=r.c[j]||'';return '<td class="cc '+classeCel(v)+(semAula(m,j)?' sa':'')+(S.sel&&S.sel.r===idx[i]&&S.sel.j===j?' sel':'')+'" data-act="cell" data-r="'+idx[i]+'" data-c="'+j+'">'+esc(v==='T'?'':v)+'</td>';}).join('')+'<td data-fa="'+idx[i]+'">'+(fTxt(r)==='0'?'':esc(fTxt(r)))+'</td></tr>';
   }
   return h+'</tbody></table></div></div></div>';
  }
@@ -22108,9 +22168,9 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
   var rows=m.rows.filter(function(r){return cheia(d,r);}),n=Math.max(15,rows.length);
   var rh=Math.min(19,Math.floor(296/n)-2);
   var cols='22px 176px repeat('+m.dias.length+',minmax(0,1fr)) 40px';
-  var h='<div class="mcb-pdf l"><i class="bl b1"></i><i class="bl b2"></i><i class="bl b3"></i><i class="bl b4"></i><div class="fr1"></div><div class="fr2"></div>'+pdfHead(d)+'<div class="pl"><span>'+esc(m.titulo)+'</span></div><div class="meta" style="top:184px"><span><b>Turma:</b> '+esc(m.turma)+'</span><span><b>Professora Responsável:</b> '+esc(m.prof)+'</span><span class="lg">'+esc(m.leg)+'</span></div><div class="tbw"><div class="rw hh" style="grid-template-columns:'+cols+';height:46px"><div class="c h"></div><div class="c h">Nome do Aluno</div>'+m.dias.map(function(x){return '<div class="c h"><span>'+esc(x)+'</span></div>';}).join('')+'<div class="c h">Faltas</div></div>';
+  var h='<div class="mcb-pdf l"><i class="bl b1"></i><i class="bl b2"></i><i class="bl b3"></i><i class="bl b4"></i><div class="fr1"></div><div class="fr2"></div>'+pdfHead(d)+'<div class="pl"><span>'+esc(m.titulo)+'</span></div><div class="meta" style="top:184px"><span><b>Turma:</b> '+esc(m.turma)+'</span><span><b>Professora Responsável:</b> '+esc(m.prof)+'</span><span class="lg">'+esc(m.leg)+'</span></div><div class="tbw"><div class="rw hh" style="grid-template-columns:'+cols+';height:46px"><div class="c h"></div><div class="c h">Nome do Aluno</div>'+m.dias.map(function(x,j){return '<div class="c h'+(semAula(m,j)?' sa':'')+'"><span>'+esc(x)+'</span></div>';}).join('')+'<div class="c h">Faltas</div></div>';
   for(var i=0;i<n;i++){var r=rows[i];
-   h+='<div class="rw '+(i%2===0?'z':'')+'" style="grid-template-columns:'+cols+';height:'+rh+'px"><div class="c">'+(i+1)+'</div><div class="c nm">'+(r?esc(r.nome):'')+'</div>'+m.dias.map(function(x,j){var v=r?(r.c[j]||''):'';return '<div class="c '+(v==='F'?'F':'')+'">'+esc(v)+'</div>';}).join('')+'<div class="c">'+(r&&fTxt(r)!=='0'?esc(fTxt(r)):'')+'</div></div>';
+   h+='<div class="rw '+(i%2===0?'z':'')+'" style="grid-template-columns:'+cols+';height:'+rh+'px"><div class="c">'+(i+1)+'</div><div class="c nm">'+(r?esc(r.nome):'')+'</div>'+m.dias.map(function(x,j){var v=r?(r.c[j]||''):'';return '<div class="c '+classeCel(v)+(semAula(m,j)?' sa':'')+'">'+esc(v==='T'?'':v)+'</div>';}).join('')+'<div class="c">'+(r&&fTxt(r)!=='0'?esc(fTxt(r)):'')+'</div></div>';
   }
   return h+'</div></div>';
  }
@@ -22212,7 +22272,7 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
   doc.setFont('helvetica','bold');doc.setFontSize(8.6);doc.setTextColor(TINTA[0],TINTA[1],TINTA[2]);
   cel(wNum,hdr,HEADT);x+=wNum;cel(wNome,hdr,HEADT);doc.text('Nome do Aluno',x+wNome/2,y+hdr/2+3,{align:'center'});x+=wNome;
   doc.setFontSize(7.6);
-  m.dias.forEach(function(dia){cel(wd,hdr,HEADT);doc.setTextColor(TINTA[0],TINTA[1],TINTA[2]);doc.text(String(dia),x+wd/2+2.7,y+hdr-5,{angle:90});x+=wd;});
+  m.dias.forEach(function(dia,j){cel(wd,hdr,semAula(m,j)?[225,228,234]:HEADT);doc.setTextColor(TINTA[0],TINTA[1],TINTA[2]);doc.text(String(dia),x+wd/2+2.7,y+hdr-5,{angle:90});x+=wd;});
   doc.setFontSize(8.6);cel(wF,hdr,HEADT);doc.text('Faltas',x+wF/2,y+hdr/2+3,{align:'center'});
   y+=hdr+2;
   var fs=Math.min(8.6,Math.max(5.5,rh*0.5));
@@ -22221,8 +22281,9 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
    cel(wNum,rh);doc.setFont('helvetica','normal');doc.setFontSize(fs);doc.setTextColor(TINTA[0],TINTA[1],TINTA[2]);doc.text(String(i+1),x+wNum/2,y+rh/2+fs*0.34,{align:'center'});x+=wNum;
    cel(wNome,rh);if(r){doc.setFont('helvetica','bold');doc.setFontSize(Math.min(8.4,fs));doc.text(corta(doc,String(r.nome||'').toUpperCase(),wNome-12,Math.min(8.4,fs)),x+6,y+rh/2+fs*0.34);}x+=wNome;
    m.dias.forEach(function(dia,j){
-    cel(wd,rh);var v=r?(r.c[j]||''):'';
-    if(v){var f=v==='F';doc.setFont('helvetica',f?'bold':'normal');doc.setFontSize(fs);if(f)doc.setTextColor(VERM[0],VERM[1],VERM[2]);else doc.setTextColor(TINTA[0],TINTA[1],TINTA[2]);doc.text(String(v),x+wd/2,y+rh/2+fs*0.34,{align:'center'});}
+    cel(wd,rh,semAula(m,j)?[225,228,234]:null);var v=r?(r.c[j]||''):'';
+    if(v==='T'){doc.setFillColor(17,17,17);doc.rect(x,y+rh/2-1.5,wd,3,'F');}
+    else if(v){var f=v==='F';doc.setFont('helvetica',f?'bold':'normal');doc.setFontSize(fs);if(f)doc.setTextColor(VERM[0],VERM[1],VERM[2]);else doc.setTextColor(TINTA[0],TINTA[1],TINTA[2]);doc.text(String(v),x+wd/2,y+rh/2+fs*0.34,{align:'center'});}
     x+=wd;
    });
    cel(wF,rh);if(r&&fTxt(r)!=='0'){doc.setFont('helvetica','normal');doc.setFontSize(fs);doc.setTextColor(TINTA[0],TINTA[1],TINTA[2]);doc.text(String(fTxt(r)),x+wF/2,y+rh/2+fs*0.34,{align:'center'});}
@@ -22279,10 +22340,10 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
    +'<div><label class="l">Legenda</label><input class="mcb-rf" data-s="mes" data-f="leg" value="'+esc(m.leg)+'"></div>'
    +'<div><label class="l">Dados da escola (uma linha cada)</label><div style="display:grid;gap:6px">'+d.escola.map(function(t,k){return '<input class="mcb-rf" data-s="esc" data-f="'+k+'" value="'+esc(t)+'">';}).join('')+'</div></div>'
    +'<div><label class="l">Dias da folha ('+m.dias.length+')</label><div class="mcb-dchips">'+m.dias.map(function(x,j){return '<span class="mcb-dchip">'+esc(x)+' <small style="color:#7a8394">'+diaSem(x)+'</small><button data-act="delcol" data-c="'+j+'" title="Tirar este dia">✕</button></span>';}).join('')+'</div><div class="mcb-dline"><input class="mcb-rf" type="date" id="mcb-aD"><button class="mcb-addc" data-act="addcol">＋ Dia</button></div></div>'
-   +'<div><div class="mcb-hd2"><label class="l" style="margin:0">Alunos / faltas (<span id="mcb-nrows">'+m.rows.length+'</span>)</label><span style="display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end;flex:none"><button class="mcb-addc" data-act="trazerAlunos" title="Traz os nomes da Lista das crianças (sem repetir), com os dias em branco" style="padding:8px 12px">⬇ Trazer alunos</button><button class="mcb-addc" data-act="addF">＋ Adicionar aluno</button></span></div><div class="mcb-nt" style="margin:4px 0 8px">Clique num aluno pra marcar os dias: “.” → F → FE → vazio. Também dá pra clicar direto na prévia.</div><div style="display:grid;gap:8px">';
+   +'<div><div class="mcb-hd2"><label class="l" style="margin:0">Alunos / faltas (<span id="mcb-nrows">'+m.rows.length+'</span>)</label><span style="display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end;flex:none"><button class="mcb-addc" data-act="trazerAlunos" title="Traz os nomes da Lista das crianças (sem repetir), com os dias em branco" style="padding:8px 12px">⬇ Trazer alunos</button><button class="mcb-addc" data-act="addF">＋ Adicionar aluno</button></span></div><div class="mcb-nt" style="margin:4px 0 8px">Todos começam presentes (·). Clique num dia pra alternar falta ↔ presente (usa o pincel da prévia). Dá pra marcar direto na prévia, arrastando.</div><div style="display:grid;gap:8px">';
   m.rows.forEach(function(r,i){var k=itemKey(d,i),op=opn(k);
    h+='<div class="mcb-it"><div class="mcb-ith" data-act="tog" data-k="'+k+'"><span class="t" id="mcb-t'+i+'">'+(esc(r.nome)||'(sem nome)')+'</span><span class="f" id="mcb-f'+i+'">'+(fTxt(r)!=='0'?fTxt(r)+' falta(s)':'')+'</span><button class="mcb-ico" data-act="delrow" data-i="'+i+'" title="Excluir">'+IC.trash+'</button><span class="mcb-chev">'+schev(k)+'</span></div>';
-   if(op)h+='<div class="mcb-itb"><label>Nome do aluno<input class="mcb-rf" data-s="row" data-r="'+i+'" data-f="nome" value="'+esc(r.nome)+'"></label><div class="mcb-dias">'+m.dias.map(function(x,j){var v=r.c[j]||'';return '<div class="mcb-dd"><b>'+esc(x.slice(0,2))+'</b><button class="mcb-cl '+(v==='F'?'F':v==='FE'?'FE':'')+'" data-act="cell" data-r="'+i+'" data-c="'+j+'">'+(v==='.'?'·':esc(v))+'</button></div>';}).join('')+'</div><label>Faltas (automático — digite para substituir)<input class="mcb-rf mono" data-s="falt" data-r="'+i+'" value="'+esc(r.f!==''?r.f:String(nF(r)))+'" style="width:110px"></label></div>';
+   if(op)h+='<div class="mcb-itb"><label>Nome do aluno<input class="mcb-rf" data-s="row" data-r="'+i+'" data-f="nome" value="'+esc(r.nome)+'"></label><div class="mcb-dias">'+m.dias.map(function(x,j){var v=r.c[j]||'';return '<div class="mcb-dd"><b>'+esc(x.slice(0,2))+'</b><button class="mcb-cl '+classeCel(v)+'" data-act="cell" data-r="'+i+'" data-c="'+j+'">'+(v==='.'?'·':v==='T'?'▬':esc(v))+'</button></div>';}).join('')+'</div><label>Faltas (automático — digite para substituir)<input class="mcb-rf mono" data-s="falt" data-r="'+i+'" value="'+esc(r.f!==''?r.f:String(nF(r)))+'" style="width:110px"></label></div>';
    h+='</div>';
   });
   h+='</div></div><button class="mcb-pdfb" data-act="pdf1">Gerar PDF só desta folha</button><div class="mcb-nt">A logo da escola sai no cabeçalho do PDF, no mesmo modelo dos recibos das empresas.</div></div>';
@@ -22311,7 +22372,7 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
   if(!d){M.innerHTML=h+'<div class="mcb-vazio mcb-card"><b>Nenhum documento.</b><br>Use “Adicionar” para criar uma lista das crianças ou uma frequência, ou restaure da Lixeira (menu ⚙ › Lixeira).</div></div>';return;}
   h+='<div class="mcb-meses">'+MESES.map(function(n,i){return '<button class="mcb-mes '+(i===S.mi?'on':'')+' '+(preenchido(d,i)?'ok':'')+'" data-act="mes" data-i="'+i+'">'+n.slice(0,3)+'</button>';}).join('')+'</div>';
   var m=mes(d,S.mi);
-  h+='<div class="mcb-grid '+(d.tipo==='freq'?'fq':'')+'">'+(d.tipo==='lista'?formLista(d,m):formFreq(d,m))+'<div style="min-width:0"><div class="mcb-pvh"><div class="mcb-seg"><button class="'+(S.pv==='aba'?'on':'')+'" data-act="pv" data-v="aba">Prévia</button><button class="'+(S.pv==='pdf'?'on':'')+'" data-act="pv" data-v="pdf">Como fica o PDF</button></div><span class="mcb-nt">'+(S.pv==='pdf'?'Mesmo modelo do PDF dos recibos das empresas (A4 '+(d.tipo==='lista'?'em pé':'deitado')+').':'Prévia como na aba Recibos.')+'</span></div><div class="mcb-pvbox"><div class="mcb-pvin">'+pvHtml(d,m)+'</div></div></div></div></div>';
+  h+='<div class="mcb-grid '+(d.tipo==='freq'?'fq':'')+'">'+(d.tipo==='lista'?formLista(d,m):formFreq(d,m))+'<div style="min-width:0"><div class="mcb-pvh"><div class="mcb-seg"><button class="'+(S.pv==='aba'?'on':'')+'" data-act="pv" data-v="aba">Prévia</button><button class="'+(S.pv==='pdf'?'on':'')+'" data-act="pv" data-v="pdf">Como fica o PDF</button></div><span class="mcb-nt">'+(S.pv==='pdf'?'Mesmo modelo do PDF dos recibos das empresas (A4 '+(d.tipo==='lista'?'em pé':'deitado')+').':'Prévia como na aba Recibos.')+'</span></div>'+(d.tipo==='freq'&&S.pv!=='pdf'?brushBar(d,m):'')+'<div class="mcb-pvbox"><div class="mcb-pvin">'+pvHtml(d,m)+'</div></div></div></div></div>';
   M.innerHTML=h;fitPv();focoRen();
   if(window.pageYOffset!==keepY)window.scrollTo(0,keepY);
  }
@@ -22355,7 +22416,9 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
   if(s==='esc')d.escola[+f]=el.value;
   else if(s==='mes')m[f]=el.value;
   else if(s==='vp'){var old=m.valorPadrao,nv=el.value;m.rows.forEach(function(x){if(x.valor===old||!x.valor)x.valor=nv;});m.valorPadrao=nv;syncInputs();}
-  else if(s==='row'&&r)r[f]=el.value;
+  else if(s==='per'){if(S.pn&&S.pn.k==='per'){S.pn[f]=el.value;var bo=document.getElementById('mcb-perok');if(bo)bo.textContent=rotPer(m,S.pn);}return;}
+  else if(s==='row'&&r){var vz=f==='nome'&&!String(r.nome||'').trim();r[f]=el.value;
+   if(vz&&String(el.value).trim()&&d.tipo==='freq'&&Array.isArray(r.c)&&r.c.every(function(x){return x==='';})){r.c=cPres(m);var ri0=el.getAttribute('data-r');S.host.querySelectorAll('.mcb-cl[data-r="'+ri0+'"]').forEach(function(bt){var jj=+bt.getAttribute('data-c');if(!semAula(m,jj)){bt.textContent='·';}});}}
   else if(s==='rowd'&&r)r[f]=isoBr(el.value);
   else if(s==='falt'&&r)r.f=el.value.trim();
   else if(s==='mt')m.mostrarTotal=el.checked;
@@ -22445,10 +22508,10 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
   if(!novos.length){toast('Todos os alunos da Lista das crianças de '+MESES[best.i]+' já estão nesta frequência.');return;}
   novos.sort(function(a,b){return a.localeCompare(b,'pt-BR');});
   var tinha=m.rows.some(function(r){return String(r.nome||'').trim();});
-  var linhas=novos.map(function(n){return {nome:n,c:Array(m.dias.length).fill(''),f:''};});
+  var linhas=novos.map(function(n){return {nome:n,c:cPres(m),f:''};});
   m.rows=tinha?m.rows.concat(linhas):linhas;
   S.abertas={};touch();render();
-  toast('✓ '+novos.length+(novos.length===1?' aluno trazido':' alunos trazidos')+' da Lista das crianças de '+MESES[best.i]+(best.i!==S.mi?' (mês mais próximo preenchido)':'')+'. Dias em branco.');
+  toast('✓ '+novos.length+(novos.length===1?' aluno trazido':' alunos trazidos')+' da Lista das crianças de '+MESES[best.i]+(best.i!==S.mi?' (mês mais próximo preenchido)':'')+'. Todos com presença nos dias.');
  }
  function copiarAnterior(){
   var d=curDoc();if(!d||S.erro)return;var src=-1;for(var i=S.mi-1;i>=0;i--){if(preenchido(d,i)){src=i;break;}}
@@ -22457,20 +22520,29 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
   if(m.rows.some(function(r){return String(r.nome||'').trim();})&&!window.confirm('Este mês já tem registros. Copiar de '+MESES[src]+' vai substituir os de '+MESES[S.mi]+'. Continuar?'))return;
   var s=d.meses[src];
   if(d.tipo==='lista')m.rows=s.rows.filter(function(r){return cheia(d,r);}).map(clone);
-  else{m.turma=s.turma;m.prof=s.prof;m.rows=s.rows.filter(function(r){return cheia(d,r);}).map(function(r){return {nome:r.nome,c:Array(m.dias.length).fill(''),f:''};});}
+  else{m.turma=s.turma;m.prof=s.prof;m.rows=s.rows.filter(function(r){return cheia(d,r);}).map(function(r){return {nome:r.nome,c:cPres(m),f:''};});}
   S.abertas={};touch();render();toast('✓ Copiado de '+MESES[src]);
  }
  function onClick(e){
   var b=e.target.closest&&e.target.closest('[data-act]');
   if(!b){if(S.menu&&!(e.target.closest&&e.target.closest('.mcb-menu'))){S.menu=null;render();}return;}
   var a=b.getAttribute('data-act'),d=curDoc();
-  if(encerrado()&&['ren','renok','add','cell','delrow','delDoc','delTodos','copiar','delcol','addcol','addL','addF','trazerAlunos'].indexOf(a)>=0){avisarEncerrado();return;}
+  if(encerrado()&&['ren','renok','add','cell','perok','diatodos','diasem','preencher','delrow','delDoc','delTodos','copiar','delcol','addcol','addL','addF','trazerAlunos'].indexOf(a)>=0){avisarEncerrado();return;}
   if(a==='ren'){e.stopPropagation();if(!S.erro){S.ren=b.getAttribute('data-id');render();}return;}
   if(a==='renok'){confirmarRen();return;}
   if(a==='renno'){S.ren=null;render();return;}
   if(a==='tog'){if(e.target.closest('[data-act="delrow"]'))return;var k=b.getAttribute('data-k');if(S.abertas[k])delete S.abertas[k];else S.abertas[k]=1;render();return;}
   if(a==='delrow'){excluirLinha(+b.getAttribute('data-i'));return;}
-  if(a==='cell'){if(!d||S.erro)return;var m=mes(d,S.mi),r=m.rows[+b.getAttribute('data-r')],j=+b.getAttribute('data-c');if(!r)return;while(r.c.length<m.dias.length)r.c.push('');var ord=['.','F','FE',''];r.c[j]=ord[(ord.indexOf(r.c[j])+1)%4];touch();render();return;}
+  if(a==='cell'){if(b.classList.contains('cc'))return;if(!d||S.erro)return;var m=mes(d,S.mi),ri=+b.getAttribute('data-r'),j=+b.getAttribute('data-c'),r=m.rows[ri];if(!r)return;while(r.c.length<m.dias.length)r.c.push('');if(poeCel(m,ri,j,novoVal(r.c[j]||'',S.pin==='F'||S.pin==='FE'||S.pin==='T'?S.pin:'F'))){touch();render();}return;}
+  if(a==='pin'){S.pin=b.getAttribute('data-v');render();return;}
+  if(a==='nome'){if(!d||S.erro)return;S.pn={k:'per',r:+b.getAttribute('data-r'),tipo:'F',de:'',ate:''};render();return;}
+  if(a==='dia'){if(!d||S.erro)return;S.pn={k:'dia',j:+b.getAttribute('data-c')};render();return;}
+  if(a==='perx'){S.pn=null;render();return;}
+  if(a==='pertipo'){if(S.pn)S.pn.tipo=b.getAttribute('data-v');render();return;}
+  if(a==='perok'){if(!d||S.erro||!S.pn)return;var mp=mes(d,S.mi),ix=idxPer(mp,S.pn);if(!ix.length){toast('Nenhum dia de aula nesse período.');return;}var vp=PIN[S.pn.tipo];ix.forEach(function(jj){poeCel(mp,S.pn.r,jj,vp);});var np=ix.length;S.pn=null;touch();render();toast('✓ '+np+(np===1?' dia marcado':' dias marcados'));return;}
+  if(a==='diatodos'){if(!d||S.erro||!S.pn)return;var md=mes(d,S.mi),jd=S.pn.j;md.rows.forEach(function(rr2,i2){if(cheia(d,rr2)&&rr2.c&&rr2.c[jd]!=='T')poeCel(md,i2,jd,'.');});S.pn=null;touch();render();toast('✓ Todos presentes no dia '+md.dias[jd]);return;}
+  if(a==='diasem'){if(!d||S.erro||!S.pn)return;var ms=mes(d,S.mi),js=S.pn.j;if(!ms.sem)ms.sem={};if(ms.sem[js]){delete ms.sem[js];ms.rows.forEach(function(rr3){if(cheia(d,rr3)){if(!Array.isArray(rr3.c))rr3.c=[];while(rr3.c.length<ms.dias.length)rr3.c.push('');if(rr3.c[js]==='')rr3.c[js]='.';}});toast('✓ Dia voltou a ser dia de aula');}else{ms.sem[js]=1;ms.rows.forEach(function(rr3){if(rr3.c)rr3.c[js]='';});toast('✓ Dia marcado sem aula (cinza)');}S.pn=null;touch();render();return;}
+  if(a==='preencher'){if(!d||S.erro)return;var mf=mes(d,S.mi),nf=0;mf.rows.forEach(function(rr4){if(!cheia(d,rr4))return;if(!Array.isArray(rr4.c))rr4.c=[];while(rr4.c.length<mf.dias.length)rr4.c.push('');mf.dias.forEach(function(x,jj){if(!semAula(mf,jj)&&rr4.c[jj]===''){rr4.c[jj]='.';nf++;}});});if(!nf){toast('Não há dias em branco.');return;}touch();render();toast('✓ '+nf+' dias em branco viraram presença');return;}
   if(a==='doc'){
    var cid=b.getAttribute('data-id'),agora=Date.now();
    if(S.ultChip&&S.ultChip.id===cid&&agora-S.ultChip.t<600){S.ultChip=null;if(!S.erro&&!encerrado()){S.cur=cid;S.ren=cid;render();}return;}
@@ -22493,7 +22565,7 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
    var ops2=[{op:'insert',key:KEY,path:base2.concat(['dias']),index:j2,item:dia2}];
    m2.rows.forEach(function(r,i2){if(r.c)ops2.push({op:'insert',key:KEY,path:base2.concat(['rows',String(i2),'c']),index:j2,item:r.c[j2]==null?'':r.c[j2]});});
    paraLixeira('Dia '+dia2+' · '+(d.nome||''),'Município CB · '+(d.nome||'')+' · '+MESES[S.mi]+' · Dia',ops2).then(function(){
-    m2.dias.splice(j2,1);m2.rows.forEach(function(r){if(r.c)r.c.splice(j2,1);});touch();salvar(true);render();toast('✓ Dia movido para a lixeira (menu ⚙ › Lixeira)');
+    m2.dias.splice(j2,1);m2.rows.forEach(function(r){if(r.c)r.c.splice(j2,1);});if(m2.sem){var ns={};Object.keys(m2.sem).forEach(function(k){k=+k;if(k<j2)ns[k]=1;else if(k>j2)ns[k-1]=1;});m2.sem=ns;}touch();salvar(true);render();toast('✓ Dia movido para a lixeira (menu ⚙ › Lixeira)');
    }).catch(falhaLixeira);}
   else if(a==='addcol'){
    if(!d||S.erro)return;var m3=mes(d,S.mi),inp=S.host.querySelector('#mcb-aD'),iso=inp&&inp.value;
@@ -22519,7 +22591,40 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
   if(!e.target||e.target.id!=='mcb-ren')return;
   setTimeout(function(){if(S.ren&&S.host&&S.host.querySelector('#mcb-ren')&&document.activeElement!==S.host.querySelector('#mcb-ren'))confirmarRen();},220);
  }
- function onKey(e){if(e.key==='Escape'&&S.layer&&S.layer.firstChild)fecharJanela();}
+ function aplicaDrag(td){
+  if(!S.drag)return;var d=curDoc();if(!d)return;var m=S.drag.m;
+  var ri=+td.getAttribute('data-r'),j=+td.getAttribute('data-c'),k=ri+'_'+j;if(S.drag.vistos[k])return;S.drag.vistos[k]=1;
+  if(poeCel(m,ri,j,S.drag.v)){S.drag.mudou=true;pintaDom(ri,j,m);}
+ }
+ function onDown(e){
+  if(e.button!==undefined&&e.button!==0)return;var td=e.target.closest&&e.target.closest('.mcb-rp .cc[data-act="cell"]');if(!td||S.erro)return;
+  if(encerrado()){avisarEncerrado();return;}
+  var d=curDoc();if(!d)return;var m=mes(d,S.mi),ri=+td.getAttribute('data-r'),j=+td.getAttribute('data-c'),r=m.rows[ri];if(!r)return;
+  e.preventDefault();selCel(ri,j);if(semAula(m,j))return;
+  if(!Array.isArray(r.c))r.c=[];while(r.c.length<m.dias.length)r.c.push('');
+  S.drag={v:novoVal(r.c[j]||'',S.pin),m:m,mudou:false,vistos:{}};aplicaDrag(td);
+ }
+ function onMove(e){
+  if(!S.drag)return;var el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest&&el.closest('.mcb-rp .cc[data-act="cell"]');
+  if(td&&S.host&&S.host.contains(td))aplicaDrag(td);
+ }
+ function onUp(){if(!S.drag)return;var mud=S.drag.mudou;S.drag=null;if(mud){touch();render();}}
+ function teclaCel(e){
+  if(!S.sel||S.erro||!S.host||e.ctrlKey||e.metaKey||e.altKey)return;
+  var t=e.target,tag=t&&t.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||tag==='BUTTON'||(t&&t.isContentEditable))return;
+  var d=curDoc();if(!d||d.tipo!=='freq')return;var m=mes(d,S.mi),ri=S.sel.r,j=S.sel.j;if(!m.rows[ri]||!celEl(ri,j))return;
+  var k=e.key,v=null;
+  if(k==='f'||k==='F')v='F';else if(k==='e'||k==='E')v='FE';else if(k==='t'||k==='T')v='T';else if(k===' ')v='.';else if(k==='Backspace'||k==='Delete')v='';
+  if(v!==null){e.preventDefault();if(encerrado()){avisarEncerrado();return;}if(poeCel(m,ri,j,v)){pintaDom(ri,j,m);touch();refreshDerived();}return;}
+  var dj=0,dr=0;
+  if(k==='ArrowLeft')dj=-1;else if(k==='ArrowRight')dj=1;else if(k==='ArrowUp')dr=-1;else if(k==='ArrowDown'||k==='Enter')dr=1;else return;
+  e.preventDefault();
+  var nj=j+dj,nr=ri+dr;
+  if(dr){while(nr>=0&&nr<m.rows.length&&!celEl(nr,j))nr+=dr;}
+  if(nr<0||nr>=m.rows.length||nj<0||nj>=m.dias.length||!celEl(nr,nj))return;
+  selCel(nr,nj);
+ }
+ function onKey(e){if(e.key==='Escape'&&S.layer&&S.layer.firstChild){fecharJanela();return;}if(e.key==='Escape'&&S.pn){S.pn=null;render();return;}teclaCel(e);}
  function onResize(){fitPv();}
  function sair(){if(S.dirty)salvar(true);}
  function onVis(){if(document.visibilityState==='hidden')sair();}
@@ -22528,7 +22633,7 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
  function mount(el){
   S.host=el;
   var layer=document.createElement('div');layer.setAttribute('data-export-ignore','true');document.body.appendChild(layer);S.layer=layer;
-  el.addEventListener('click',onClick);el.addEventListener('dblclick',onDbl);el.addEventListener('keydown',onRenKey);el.addEventListener('focusout',onRenBlur);el.addEventListener('input',onInput);el.addEventListener('change',onInput);el.addEventListener('focusout',onFocusOut);
+  el.addEventListener('click',onClick);el.addEventListener('pointerdown',onDown);document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',onUp);document.addEventListener('pointercancel',onUp);el.addEventListener('dblclick',onDbl);el.addEventListener('keydown',onRenKey);el.addEventListener('focusout',onRenBlur);el.addEventListener('input',onInput);el.addEventListener('change',onInput);el.addEventListener('focusout',onFocusOut);
   layer.addEventListener('click',onLayer);layer.addEventListener('change',onLayer);
   window.addEventListener('resize',onResize);document.addEventListener('keydown',onKey);document.addEventListener('visibilitychange',onVis);window.addEventListener('pagehide',sair);
   var vivo=true;
@@ -22538,7 +22643,7 @@ html[data-tdb-aurora] body .abas-menu .aba-item[data-aurora-icon="municipioCb"] 
   }else{S.ready=true;render();}
   return function(){
    vivo=false;sair();
-   el.removeEventListener('click',onClick);el.removeEventListener('dblclick',onDbl);el.removeEventListener('keydown',onRenKey);el.removeEventListener('focusout',onRenBlur);el.removeEventListener('input',onInput);el.removeEventListener('change',onInput);el.removeEventListener('focusout',onFocusOut);
+   el.removeEventListener('click',onClick);el.removeEventListener('pointerdown',onDown);document.removeEventListener('pointermove',onMove);document.removeEventListener('pointerup',onUp);document.removeEventListener('pointercancel',onUp);el.removeEventListener('dblclick',onDbl);el.removeEventListener('keydown',onRenKey);el.removeEventListener('focusout',onRenBlur);el.removeEventListener('input',onInput);el.removeEventListener('change',onInput);el.removeEventListener('focusout',onFocusOut);
    layer.removeEventListener('click',onLayer);layer.removeEventListener('change',onLayer);
    window.removeEventListener('resize',onResize);document.removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVis);window.removeEventListener('pagehide',sair);
    layer.remove();S.layer=null;S.host=null;
