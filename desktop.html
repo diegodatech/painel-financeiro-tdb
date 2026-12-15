@@ -119,9 +119,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-57";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-58";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-57"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-58"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1718,9 +1718,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-57"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-57"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-57"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-58"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-58"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-58"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1750,7 +1750,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-57-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-58-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -4235,14 +4235,49 @@ function IconeGemini(_a) {
 function BolhaFlutuanteIA(_a) {
     var onAbrir = _a.onAbrir;
     var _b = useState({ x: 20, y: 100 }), pos = _b[0], setPos = _b[1];
+    // Encaixe: a estrela nasce no fim da linha Exercício/Salvar, em cima de "Município CB". Arrastar solta ela; soltar perto do encaixe devolve.
+    var _s = useState(false), solta = _s[0], setSolta = _s[1];
+    var _d = useState(null), dock = _d[0], setDock = _d[1];
+    var soltaRef = useRef(false);
     var arrastandoRef = useRef(false);
     var moveuRef = useRef(false);
     var inicioRef = useRef({ mouseX: 0, mouseY: 0, x: 0, y: 0 });
+    function medirDock() {
+        if (window.innerWidth < 900) return null;
+        var btns = document.querySelectorAll('button'), mun = null, sal = null;
+        for (var i = 0; i < btns.length; i++) {
+            var t = (btns[i].textContent || '').trim();
+            if (!mun && t.indexOf('Munic\u00EDpio CB') === 0 && t.length < 40) mun = btns[i];
+            if (!sal && t === 'Salvar') sal = btns[i];
+            if (mun && sal) break;
+        }
+        if (!mun) return null;
+        var rm = mun.getBoundingClientRect();
+        if (!rm.width) return null;
+        var rs = sal ? sal.getBoundingClientRect() : null;
+        var cx = rm.left + rm.width / 2 + window.pageXOffset;
+        var cy = (rs && rs.height) ? (rs.top + rs.height / 2 + window.pageYOffset) : (rm.top - 60 + window.pageYOffset);
+        return { left: Math.round(cx - 28), top: Math.round(cy - 28) };
+    }
+    useEffect(function () {
+        function atualizar() {
+            if (soltaRef.current) return;
+            var d = medirDock();
+            setDock(function (o) { return (o && d && o.left === d.left && o.top === d.top) ? o : d; });
+        }
+        atualizar();
+        var t = setInterval(atualizar, 700);
+        window.addEventListener('resize', atualizar);
+        return function () { clearInterval(t); window.removeEventListener('resize', atualizar); };
+    }, []);
+    var encaixada = !solta && !!dock;
     function aoPressionar(e) {
         var ponto = e.touches ? e.touches[0] : e;
         arrastandoRef.current = true;
         moveuRef.current = false;
-        inicioRef.current = { mouseX: ponto.clientX, mouseY: ponto.clientY, x: pos.x, y: pos.y };
+        var r = e.currentTarget.getBoundingClientRect();
+        var base = soltaRef.current ? pos : { x: Math.max(4, window.innerWidth - r.right), y: Math.max(4, r.top) };
+        inicioRef.current = { mouseX: ponto.clientX, mouseY: ponto.clientY, x: base.x, y: base.y };
         window.addEventListener('mousemove', aoMover);
         window.addEventListener('mouseup', aoSoltar);
         window.addEventListener('touchmove', aoMover, { passive: false });
@@ -4256,9 +4291,11 @@ function BolhaFlutuanteIA(_a) {
         var ponto = e.touches ? e.touches[0] : e;
         var dx = ponto.clientX - inicioRef.current.mouseX;
         var dy = ponto.clientY - inicioRef.current.mouseY;
-        if (Math.abs(dx) > 4 || Math.abs(dy) > 4)
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+            if (!moveuRef.current && !soltaRef.current) { soltaRef.current = true; setSolta(true); }
             moveuRef.current = true;
-        setPos({ x: Math.max(4, inicioRef.current.x - dx), y: Math.max(4, inicioRef.current.y + dy) });
+        }
+        if (moveuRef.current) setPos({ x: Math.max(4, inicioRef.current.x - dx), y: Math.max(4, inicioRef.current.y + dy) });
     }
     function aoSoltar() {
         arrastandoRef.current = false;
@@ -4266,16 +4303,27 @@ function BolhaFlutuanteIA(_a) {
         window.removeEventListener('mouseup', aoSoltar);
         window.removeEventListener('touchmove', aoMover);
         window.removeEventListener('touchend', aoSoltar);
-        if (!moveuRef.current)
-            onAbrir();
+        if (!moveuRef.current) { onAbrir(); return; }
+        // soltou perto do encaixe: volta para ele
+        setPos(function (p) {
+            var d = medirDock();
+            if (d) {
+                var cx = window.innerWidth - p.x - 28 + window.pageXOffset, cy = p.y + 28 + window.pageYOffset;
+                if (Math.abs(cx - (d.left + 28)) < 140 && Math.abs(cy - (d.top + 28)) < 140) { soltaRef.current = false; setSolta(false); }
+            }
+            return p;
+        });
     }
-    return ReactDOM.createPortal(React.createElement("div", { onMouseDown: aoPressionar, onTouchStart: aoPressionar, title: "Assistente de IA \u2014 clique para abrir, arraste para mover", className: "busca-liquid-glass", style: {
-            position: 'fixed', right: pos.x, top: pos.y, zIndex: 1500,
+    var estilo = encaixada
+        ? { position: 'absolute', left: dock.left, top: dock.top }
+        : { position: 'fixed', right: pos.x, top: pos.y };
+    return ReactDOM.createPortal(React.createElement("div", { onMouseDown: aoPressionar, onTouchStart: aoPressionar, title: "Assistente de IA \u2014 clique para abrir, arraste para mover (solte perto do menu para encaixar de novo)", className: "busca-liquid-glass", "data-tdb-ia-bolha": encaixada ? 'encaixada' : 'solta', style: Object.assign({}, estilo, {
+            zIndex: 1500,
             width: 56, height: 56, borderRadius: '50%',
             boxShadow: '0 6px 20px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.7)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             cursor: 'grab', userSelect: 'none', touchAction: 'none',
-        } }, React.createElement(IconeGemini, { size: 28 })), document.body);
+        }) }, React.createElement(IconeGemini, { size: 28 })), document.body);
 }
 function TDBVersaoApp() {
     var cfg = window.TDB_CONFIG || {};
@@ -12409,7 +12457,7 @@ function FestasTDB(_a) {
         blocoGrupo('PREFEITURA', 'Prefeitura')));
 }
 
-/* ===== Arquivos v2.56: envio em lote, grupos, cartões de valores, exportação e visualizador ===== */
+/* ===== Arquivos v2.58: envio em lote, grupos, cartões de valores, exportação e visualizador ===== */
 var TDB_ARQ_ICONE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11.5v5M9.5 14l2.5-2.5 2.5 2.5"/></svg>';
 var TDB_CARTOES_SEMENTE = [
     { chave: 'mensalidade_particular', titulo: 'Mensalidade Particular', arquivo: '1_Mensalidade_Particular.png' },
@@ -12765,6 +12813,10 @@ function Arquivos(props) {
     var _pv = useState({}), previews = _pv[0], setPreviews = _pv[1];
     var _vz = useState(null), visId = _vz[0], setVisId = _vz[1];
     var _fl = useState('todos'), filtro = _fl[0], setFiltro = _fl[1];
+    var _lg = useState({}), larguras = _lg[0], setLarguras = _lg[1];
+    var _tg = useState(300), tamGlobal = _tg[0], setTamGlobal = _tg[1];
+    var _da = useState(null), dropAlvo = _da[0], setDropAlvo = _da[1];
+    var dragRef = useRef(null), redimRef = useRef(null);
     var _dr = useState(false), arrastando = _dr[0], setArrastando = _dr[1];
     var _ex = useState(null), exportar = _ex[0], setExportar = _ex[1];
     var LIMITE_ANEXO = 25 * 1024 * 1024;
@@ -12972,10 +13024,14 @@ function Arquivos(props) {
 
     if (itens === null) return h('div', { style: { color: '#8A7A85', fontSize: 14, padding: 20 } }, 'Carregando...');
 
-    var cartoesLista = itens.filter(function (i) { return i.grupo === 'valores'; }).sort(function (a, b) { return (a.ordem || 0) - (b.ordem || 0); });
+    var cartoesLista = itens.filter(function (i) { return i.grupo === 'valores'; });
     var outrosLista = itens.filter(function (i) { return i.grupo !== 'valores'; });
-    var mostraCartoes = filtro === 'todos' || filtro === 'valores', mostraOutros = filtro === 'todos' || filtro === 'outros';
-    var visiveis = (mostraCartoes ? cartoesLista : []).concat(mostraOutros ? outrosLista : []);
+    // Uma fila só: a ordem é a que você montou arrastando; sem ordem salva, os cartões de valores vêm primeiro.
+    var ordenados = itens.slice().sort(function (x, y) {
+        function chave(i) { return i.ord != null ? i.ord : (i.grupo === 'valores' ? (i.ordem || 0) : 100000); }
+        return chave(x) - chave(y);
+    });
+    var visiveis = ordenados;
     var imagensVis = visiveis.filter(function (i) { return i.anexoNome && i.anexoTipo && i.anexoTipo.indexOf('image/') === 0; });
 
     function abrirExportar() {
@@ -13007,36 +13063,73 @@ function Arquivos(props) {
         return h('label', { style: estilo, title: 'Escolha vários arquivos de uma vez (PDF ou imagem, até 25MB cada)' }, icone, enviando ? 'Enviando...' : rotulo,
             h('input', { type: 'file', multiple: true, accept: 'application/pdf,image/*', onChange: function (e) { anexarVarios(e.target.files); e.target.value = ''; }, style: { display: 'none' } }));
     };
-    function acaoIcone(titulo, onClick, icone, perigo, desab) {
-        return h('button', { type: 'button', title: titulo, 'aria-label': titulo, disabled: !!desab, onClick: onClick, style: { background: 'none', border: 'none', cursor: desab ? 'default' : 'pointer', padding: 5, borderRadius: 7, opacity: desab ? 0.35 : 1, display: 'flex', color: perigo ? COLORS.red : COLORS.inkSoft } }, icone);
+    function larguraDe(item) { var v = larguras[item.id]; if (v == null) v = item.larg; return Math.max(220, Math.min(900, v || 300)); }
+    function iniciarRedim(e, item) {
+        e.preventDefault(); e.stopPropagation();
+        redimRef.current = { id: item.id, x: e.clientX, w: e.currentTarget.parentNode.getBoundingClientRect().width, ultimo: null };
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { }
     }
-    function cartaoItem(item, cor) {
-        var pv = previews[item.id], temAnexo = !!item.anexoNome;
-        return h('div', { key: item.id, style: { background: COLORS.paperCard, border: '1px solid ' + COLORS.line, borderRadius: 12, padding: selA !== null ? '10px 10px 10px 40px' : 10, display: 'grid', gap: 8, alignContent: 'start', position: 'relative' } },
-            selA !== null && h('span', { style: { position: 'absolute', left: 11, top: 12, display: 'flex' } }, h(TDBSelCaixa, { marcado: selA.indexOf(item.id) >= 0, onClick: function () { toggleSelA(item.id); } })),
-            h('div', { onClick: function () { abrirPdfOuImagem(item); }, title: temAnexo ? 'Clique para abrir' : '', style: { background: COLORS.paper, border: '1px dashed ' + COLORS.lineSoft, borderRadius: 9, minHeight: 96, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', cursor: temAnexo ? 'pointer' : 'default', flexDirection: 'column', gap: 5, padding: pv ? 0 : 10 } },
-                temAnexo ? (pv ? h('img', { src: pv, alt: item.anexoNome, style: { width: '100%', maxHeight: 190, objectFit: 'contain', display: 'block' } }) : h(React.Fragment, null, (item.anexoTipo && item.anexoTipo.indexOf('image/') === 0) ? h(ImageIcon, { size: 22, color: COLORS.ink }) : h(FileText, { size: 22, color: COLORS.ink }), h('span', { style: { fontSize: 11.5, color: COLORS.inkSoft, textAlign: 'center', wordBreak: 'break-word' } }, item.anexoNome)))
-                    : h('span', { style: { fontSize: 12, color: COLORS.inkSoft, fontStyle: 'italic' } }, 'Nenhum arquivo anexado')),
+    function moverRedim(e) {
+        var r = redimRef.current; if (!r) return;
+        var w = Math.round(Math.max(220, Math.min(900, r.w + (e.clientX - r.x))));
+        r.ultimo = w; setLarguras(function (m) { var n = Object.assign({}, m); n[r.id] = w; return n; });
+    }
+    function soltarRedim() {
+        var r = redimRef.current; redimRef.current = null;
+        if (r && r.ultimo != null) { var id = r.id, w = r.ultimo; mutar(function (l) { return l.map(function (i) { return i.id === id ? Object.assign({}, i, { larg: w }) : i; }); }); }
+    }
+    function larguraPadrao(item) {
+        setLarguras(function (m) { var n = Object.assign({}, m); n[item.id] = 300; return n; });
+        mutar(function (l) { return l.map(function (i) { return i.id === item.id ? Object.assign({}, i, { larg: 300 }) : i; }); });
+    }
+    function aplicarTamanhoGlobal(w) {
+        mutar(function (l) { return l.map(function (i) { return Object.assign({}, i, { larg: w }); }); });
+    }
+    function reordenar(origemId, alvoId) {
+        if (!origemId || origemId === alvoId) return;
+        var ids = ordenados.map(function (i) { return i.id; });
+        var de = ids.indexOf(origemId), para = ids.indexOf(alvoId);
+        if (de < 0 || para < 0) return;
+        ids.splice(de, 1); ids.splice(para, 0, origemId);
+        var ordMap = {}; ids.forEach(function (id, k) { ordMap[id] = (k + 1) * 10; });
+        mutar(function (l) { return l.map(function (i) { return ordMap[i.id] != null ? Object.assign({}, i, { ord: ordMap[i.id] }) : i; }); });
+    }
+    function botaoRedondo(rot, titulo, onClick, icone, op) {
+        op = op || {};
+        return h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, flex: '0 0 auto' } },
+            h('button', { type: 'button', title: titulo, 'aria-label': titulo, disabled: !!op.desab, onClick: onClick, style: { width: 46, height: 46, borderRadius: '50%', padding: 0, border: '1px solid ' + (op.perigo ? '#E8B4AE' : COLORS.line), background: op.perigo ? '#FDF1EF' : COLORS.paperCard, color: op.perigo ? COLORS.red : COLORS.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: op.desab ? 'default' : 'pointer', opacity: op.desab ? 0.35 : 1, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' } }, icone),
+            h('span', { style: { fontSize: 11.5, fontWeight: 600, color: op.perigo ? COLORS.red : COLORS.inkSoft } }, rot));
+    }
+    function cartaoItem(item) {
+        var pv = previews[item.id], temAnexo = !!item.anexoNome, larg = larguraDe(item), alvo = dropAlvo === item.id;
+        return h('div', {
+            key: item.id,
+            onDragOver: function (e) { if (dragRef.current) { e.preventDefault(); if (dropAlvo !== item.id) setDropAlvo(item.id); } },
+            onDragLeave: function (e) { if (dropAlvo === item.id && !e.currentTarget.contains(e.relatedTarget)) setDropAlvo(null); },
+            onDrop: function (e) { if (!dragRef.current) return; e.preventDefault(); e.stopPropagation(); var o = dragRef.current; dragRef.current = null; setDropAlvo(null); reordenar(o, item.id); },
+            style: { width: larg, maxWidth: '100%', boxSizing: 'border-box', background: COLORS.paperCard, border: '1px solid ' + COLORS.line, borderRadius: 20, padding: 14, display: 'grid', gap: 12, alignContent: 'start', position: 'relative', outline: alvo ? ('3px solid ' + COLORS.gold) : 'none', outlineOffset: 2 }
+        },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: 28 } },
+                h('span', { draggable: true, title: 'Segure e arraste para mudar este card de lugar', onDragStart: function (e) { dragRef.current = item.id; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', item.id); } catch (x) { } }, onDragEnd: function () { dragRef.current = null; setDropAlvo(null); }, style: { background: COLORS.paper, border: '1px solid ' + COLORS.line, borderRadius: 8, padding: '4px 11px', fontSize: 12.5, fontWeight: 700, cursor: 'grab', color: COLORS.inkSoft, userSelect: 'none' } }, '\u283F mover'),
+                selA !== null ? h('span', { style: { display: 'flex' } }, h(TDBSelCaixa, { marcado: selA.indexOf(item.id) >= 0, onClick: function () { toggleSelA(item.id); } })) : null),
+            h('div', { onClick: function () { abrirPdfOuImagem(item); }, title: temAnexo ? 'Clique para abrir' : '', style: { background: COLORS.paper, border: '1px dashed ' + COLORS.lineSoft, borderRadius: 14, minHeight: Math.round(larg * 0.5), display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', cursor: temAnexo ? 'pointer' : 'default', flexDirection: 'column', gap: 6, padding: pv ? 0 : 12 } },
+                temAnexo ? (pv ? h('img', { src: pv, alt: item.anexoNome, draggable: false, style: { width: '100%', height: 'auto', maxHeight: Math.round(larg * 1.3), objectFit: 'contain', display: 'block' } }) : h(React.Fragment, null, (item.anexoTipo && item.anexoTipo.indexOf('image/') === 0) ? h(ImageIcon, { size: 26, color: COLORS.ink }) : h(FileText, { size: 26, color: COLORS.ink }), h('span', { style: { fontSize: 12, color: COLORS.inkSoft, textAlign: 'center', wordBreak: 'break-word' } }, item.anexoNome)))
+                    : h('span', { style: { fontSize: 13, color: COLORS.inkSoft, fontStyle: 'italic' } }, 'Nenhum arquivo anexado')),
             editandoTitulo === item.id
-                ? h('input', { autoFocus: true, value: tituloEdit, onChange: function (e) { setTituloEdit(e.target.value); }, onBlur: function () { salvarTitulo(item.id); }, onKeyDown: function (e) { if (e.key === 'Enter') salvarTitulo(item.id); }, style: { border: '1px solid ' + COLORS.line, borderRadius: 6, padding: '5px 8px', fontSize: 13, fontWeight: 700, minWidth: 0, width: '100%', boxSizing: 'border-box' } })
-                : h('div', { style: { fontSize: 13, fontWeight: 700, color: COLORS.ink, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, title: item.titulo }, item.titulo),
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
-                acaoIcone('Abrir', function () { abrirPdfOuImagem(item); }, h(Eye, { size: 16 }), false, !temAnexo),
-                h('label', { title: 'Anexar ou trocar o arquivo deste item', style: { display: 'flex', padding: 5, cursor: 'pointer', color: COLORS.inkSoft } }, h(Paperclip, { size: 16 }), h('input', { type: 'file', accept: 'application/pdf,image/*', onChange: function (e) { anexarVarios(e.target.files, item.id); e.target.value = ''; }, style: { display: 'none' } })),
-                acaoIcone('Baixar', function () { baixarUm(item); }, h(Download, { size: 16 }), false, !temAnexo),
-                acaoIcone('Compartilhar', function () { compartilharItens([item]); }, h(TDBIconeCompartilhar, { size: 16 }), false, !temAnexo),
-                acaoIcone('Renomear', function () { setEditandoTitulo(item.id); setTituloEdit(item.titulo); }, h(Pencil, { size: 16 })),
-                acaoIcone('Apagar', function () { removerItens([item.id]); }, h(Trash2, { size: 16 }), true)));
-    }
-    function secao(titulo, sub, lista, extra) {
-        return h('div', { style: { display: 'grid', gap: 10 } },
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
-                h('div', null, h('div', { style: { fontSize: 15, fontWeight: 800, color: COLORS.ink } }, titulo), sub ? h('div', { style: { fontSize: 12, color: COLORS.inkSoft } }, sub) : null), extra),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 12 } }, lista.map(function (i) { return cartaoItem(i); })));
-    }
-    function chip(rotulo, valor, n) {
-        var on = filtro === valor;
-        return h('button', { key: valor, type: 'button', onClick: function () { setFiltro(valor); }, style: { fontSize: 12.5, padding: '5px 13px', borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit', border: on ? ('1.5px solid ' + COLORS.gold) : ('1px solid ' + COLORS.line), background: on ? COLORS.goldSoft : COLORS.paperCard, color: on ? COLORS.gold : COLORS.inkSoft, fontWeight: on ? 700 : 500 } }, rotulo + ' ' + n);
+                ? h('input', { autoFocus: true, value: tituloEdit, onChange: function (e) { setTituloEdit(e.target.value); }, onBlur: function () { salvarTitulo(item.id); }, onKeyDown: function (e) { if (e.key === 'Enter') salvarTitulo(item.id); }, style: { border: '1px solid ' + COLORS.line, borderRadius: 8, padding: '7px 10px', fontSize: 15, fontWeight: 700, minWidth: 0, width: '100%', boxSizing: 'border-box' } })
+                : h('div', { style: { fontSize: 16, fontWeight: 800, color: COLORS.ink, lineHeight: 1.25, wordBreak: 'break-word' }, title: item.titulo }, item.titulo),
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: -6 } },
+                h('span', { style: { fontSize: 12, color: COLORS.inkSoft, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 } }, temAnexo ? item.anexoNome : 'Sem arquivo'),
+                h('label', { title: 'Anexar ou trocar o arquivo deste card', style: { fontSize: 12, fontWeight: 700, color: COLORS.gold, cursor: 'pointer', whiteSpace: 'nowrap' } }, temAnexo ? 'Trocar arquivo' : 'Anexar arquivo', h('input', { type: 'file', accept: 'application/pdf,image/*', onChange: function (e) { anexarVarios(e.target.files, item.id); e.target.value = ''; }, style: { display: 'none' } }))),
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6, flexWrap: 'wrap', paddingBottom: 6 } },
+                botaoRedondo('Abrir', 'Abrir', function () { abrirPdfOuImagem(item); }, h(Eye, { size: 20 }), { desab: !temAnexo }),
+                botaoRedondo('Baixar', 'Baixar', function () { baixarUm(item); }, h(Download, { size: 20 }), { desab: !temAnexo }),
+                botaoRedondo('Enviar', 'Compartilhar (WhatsApp, e-mail...)', function () { compartilharItens([item]); }, h(TDBIconeCompartilhar, { size: 20 }), { desab: !temAnexo }),
+                botaoRedondo('Editar', 'Renomear', function () { setEditandoTitulo(item.id); setTituloEdit(item.titulo); }, h(Pencil, { size: 20 })),
+                h('span', { style: { width: 1, alignSelf: 'stretch', background: COLORS.line, margin: '0 2px' } }),
+                botaoRedondo('Apagar', 'Apagar', function () { removerItens([item.id]); }, h(Trash2, { size: 20 }), { perigo: true })),
+            h('span', { title: 'Arraste para ampliar ou reduzir este card (duplo clique volta ao tamanho padrão)', onMouseDown: function (e) { e.preventDefault(); }, onPointerDown: function (e) { iniciarRedim(e, item); }, onPointerMove: moverRedim, onPointerUp: soltarRedim, onPointerCancel: soltarRedim, onDoubleClick: function () { larguraPadrao(item); }, style: { position: 'absolute', right: 4, bottom: 4, width: 24, height: 24, cursor: 'nwse-resize', touchAction: 'none', userSelect: 'none', display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end', color: COLORS.inkSoft } },
+                h('svg', { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }, h('path', { d: 'M13 5 L5 13 M13 9 L9 13' }))));
     }
     var anoRot = exercicio || '';
     var botaoGerar = h('button', { type: 'button', disabled: gerando, onClick: gerarCartoes, title: 'Cria (ou atualiza) os cartões de preços a partir da aba Valores', style: btnBase }, gerando ? 'Gerando...' : 'Gerar a partir da aba Valores');
@@ -13070,15 +13163,18 @@ function Arquivos(props) {
                 h(TDBSelBtn, { ativo: selA !== null, onClick: function () { setSelA(selA === null ? [] : null); } }),
                 h('button', { type: 'button', onClick: baixarZipOriginais, style: btnBase }, h(Download, { size: 14 }), 'Baixar tudo (.zip)'),
                 h('button', { type: 'button', onClick: abrirExportar, style: btnBase }, h(FileText, { size: 14 }), 'Baixar em PDF'),
-                h('button', { type: 'button', onClick: function () { compartilharItens((selA && selA.length) ? itens.filter(function (i) { return selA.indexOf(i.id) >= 0; }) : visiveis); }, title: 'Abre o compartilhar do aparelho (WhatsApp, e-mail, etc.) sem baixar antes', style: btnBase }, h(TDBIconeCompartilhar, { size: 14 }), 'Compartilhar'))),
+                h('button', { type: 'button', onClick: function () { compartilharItens((selA && selA.length) ? itens.filter(function (i) { return selA.indexOf(i.id) >= 0; }) : visiveis); }, title: 'Abre o compartilhar do aparelho (WhatsApp, e-mail, etc.) sem baixar antes', style: btnBase }, h(TDBIconeCompartilhar, { size: 14 }), 'Compartilhar'),
+                botaoGerar)),
         h('div', { style: { border: '1.5px dashed ' + (arrastando ? COLORS.gold : COLORS.lineSoft), background: arrastando ? COLORS.goldSoft : COLORS.paperCard, borderRadius: 14, padding: '14px 12px', textAlign: 'center', fontSize: 13, color: COLORS.inkSoft } },
             h(Upload, { size: 16 }), ' Arraste vários arquivos aqui ou ', inputMulti('escolha no computador', { color: COLORS.gold, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }, null), ' — imagens e PDFs, vários de uma vez'),
         selA !== null && itens.length > 0 && h(TDBSelBarra, { ids: selA, todos: visiveis.map(function (i) { return i.id; }), onTodos: setSelA, apagando: apagandoA, onCancelar: function () { setSelA(null); }, onApagar: async function () { if (!selA.length) return; setApagandoA(true); try { var ok = await removerItens(selA.slice()); if (ok) setSelA(null); } finally { setApagandoA(false); } } }),
-        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } }, chip('Todos', 'todos', itens.length), chip('Cartões de valores', 'valores', cartoesLista.length), chip('Outros', 'outros', outrosLista.length)),
-        (mostraCartoes && (cartoesLista.length > 0 || filtro === 'valores')) ? (cartoesLista.length ? secao('Cartões de valores' + (anoRot ? ' ' + anoRot : ''), cartoesLista.length + (cartoesLista.length === 1 ? ' arquivo' : ' arquivos') + ', lado a lado', cartoesLista, botaoGerar)
-            : h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: COLORS.paperCard, border: '1px solid ' + COLORS.line, borderRadius: 12, padding: 14 } }, h('div', { style: { fontSize: 13, color: COLORS.inkSoft } }, 'Nenhum cartão ainda. Gere a partir dos preços da aba Valores.'), botaoGerar)) : null,
-        (!cartoesLista.length && filtro === 'todos') ? h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: COLORS.paperCard, border: '1px solid ' + COLORS.line, borderRadius: 12, padding: '12px 14px' } }, h('div', { style: { fontSize: 13, color: COLORS.inkSoft } }, 'Cartões de valores para enviar aos pais (Particular, Irmãos e convênios).'), botaoGerar) : null,
-        mostraOutros ? (outrosLista.length ? secao('Outros arquivos', null, outrosLista, null) : (filtro === 'outros' ? h('div', { style: { textAlign: 'center', color: COLORS.inkSoft, padding: '30px 0', fontSize: 14 } }, 'Nenhum arquivo ainda. Arraste arquivos aqui ou use "Anexar vários".') : null)) : null,
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', fontSize: 12.5, color: COLORS.inkSoft } },
+            h('span', { style: { fontWeight: 800, color: COLORS.ink, fontSize: 14 } }, ordenados.length + (ordenados.length === 1 ? ' arquivo' : ' arquivos')),
+            h('label', { style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600 } }, 'Tamanho dos cards',
+                h('input', { type: 'range', min: 220, max: 560, step: 10, value: tamGlobal, 'aria-label': 'Tamanho dos cards', onChange: function (e) { var w = Number(e.target.value); setTamGlobal(w); var m = {}; ordenados.forEach(function (i) { m[i.id] = w; }); setLarguras(m); }, onPointerUp: function (e) { aplicarTamanhoGlobal(Number(e.target.value)); }, onKeyUp: function (e) { aplicarTamanhoGlobal(Number(e.target.value)); }, style: { width: 150 } })),
+            h('span', null, 'Arraste o canto de um card para ampliar só ele \u00B7 use "\u283F mover" para mudar de lugar')),
+        ordenados.length ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' } }, ordenados.map(cartaoItem))
+            : h('div', { style: { textAlign: 'center', color: COLORS.inkSoft, padding: '30px 0', fontSize: 14 } }, 'Nenhum arquivo ainda. Arraste arquivos aqui, use "Anexar vários" ou "Gerar a partir da aba Valores".'),
         visualizador,
         exportar ? h(ExportarArquivosModal, { itens: exportar, getDados: getDados, aviso: mostrarToast, onFechar: function () { setExportar(null); } }) : null);
 }
