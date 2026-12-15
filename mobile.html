@@ -94,9 +94,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-66";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-68";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-66"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-68"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -489,6 +489,9 @@ html.dark-mode {
     }
 
     /* RECIBOS — formulário escuro, prévia do documento continua em papel branco */
+    /* v2.68: folha do recibo com proporção A4 */
+    .recibo-preview { box-sizing: border-box; aspect-ratio: 210 / 297; display: flex; flex-direction: column; }
+    .recibo-preview > div { flex: 1; }
     .dark-mode .recibos-form {
       background: #2C2C2E !important;
       border-color: rgba(255,255,255,.12) !important;
@@ -2084,9 +2087,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-66"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-66"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-66"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-68"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-68"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-68"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2116,7 +2119,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-66-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-68-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -24001,6 +24004,10 @@ body.dark-mode .mcb-sec{background:rgba(255,255,255,.05)}
 /* prévia na aba (igual à aba Recibos) */
 .mcb-rp{background:#fff;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.08);border:3px solid #1C9E8F;padding:3px;font-family:Inter,Arial,sans-serif;color:#222;flex:none;width:640px}
 .mcb-rp.fq{width:880px}
+.mcb-rp{box-sizing:border-box;aspect-ratio:210/297;display:flex;flex-direction:column}
+.mcb-rp.fq{aspect-ratio:297/210}
+.mcb-rp>.in{flex:1;display:flex;flex-direction:column;min-width:0}
+.mcb-rp>.in>.tb{flex:none}
 .mcb-rp>.in{border:2px solid #C15CA0}
 .mcb-rp .top{padding:24px 28px 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .mcb-rp .nm0{font-weight:800;font-size:14.5px;color:#222}
