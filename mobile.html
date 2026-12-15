@@ -94,9 +94,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-59";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-60";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-59"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-60"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2084,9 +2084,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-59"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-59"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-59"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-60"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-60"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-60"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2116,7 +2116,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-59-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-60-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -13338,7 +13338,8 @@ function Arquivos(props) {
     var _lg = useState({}), larguras = _lg[0], setLarguras = _lg[1];
     var _tg = useState(300), tamGlobal = _tg[0], setTamGlobal = _tg[1];
     var _da = useState(null), dropAlvo = _da[0], setDropAlvo = _da[1];
-    var dragRef = useRef(null), redimRef = useRef(null);
+    var dragRef = useRef(null), redimRef = useRef(null), copiarRef = useRef(null), autoPcRef = useRef(false);
+    var _cp = useState(false), copiandoPc = _cp[0], setCopiandoPc = _cp[1];
     var _dr = useState(false), arrastando = _dr[0], setArrastando = _dr[1];
     var _ex = useState(null), exportar = _ex[0], setExportar = _ex[1];
     var LIMITE_ANEXO = 25 * 1024 * 1024;
@@ -13348,6 +13349,14 @@ function Arquivos(props) {
         try { var r = await window.storage.get('arquivos_galeria_lista', false); if (r && r.value) return JSON.parse(r.value); } catch (e) { }
         return null;
     }
+    useEffect(function () {
+        if (itens === null || !itens.length || autoPcRef.current) return;
+        autoPcRef.current = true;
+        var feito = false; try { feito = localStorage.getItem('tdb_arq_pc_v259') === '1'; } catch (e) { }
+        if (feito) return;
+        var t = setTimeout(function () { if (copiarRef.current) copiarRef.current(true); }, 5000);
+        return function () { clearTimeout(t); };
+    }, [itens === null]);
     async function mutar(fn) {
         mexeuRef.current = true;
         var atual = await lerLista();
@@ -13492,6 +13501,24 @@ function Arquivos(props) {
             else if (rs === 'erro') mostrarToast('⚠ Não consegui abrir o compartilhamento. Tente "Baixar".');
         } catch (e) { mostrarToast('⚠ Não consegui compartilhar: ' + e.message); }
     }
+    async function copiarTodosNoPc(silencioso) {
+        var lista = (itensRef.current || itens || []).filter(function (i) { return i.anexoNome; });
+        if (!lista.length) { if (!silencioso) mostrarToast('Não há arquivos anexados para copiar.'); return; }
+        setCopiandoPc(true);
+        var ok = 0, falhou = 0;
+        try {
+            for (var i = 0; i < lista.length; i++) {
+                var d = await getDados(lista[i]); if (!d || !d.dados) { falhou++; continue; }
+                var ext = (d.nome && /\.[^.]+$/.exec(d.nome)) ? /\.[^.]+$/.exec(d.nome)[0] : (d.tipo === 'application/pdf' ? '.pdf' : '.png');
+                var nome = d.nome || (tdbArqNomeSeguro(lista[i].titulo) + ext);
+                if (await tdbArqCopiarNoComputador(nome, d.dados, false)) ok++; else falhou++;
+            }
+        } finally { setCopiandoPc(false); }
+        if (ok > 0) { try { localStorage.setItem('tdb_arq_pc_v259', '1'); } catch (e) { } }
+        if (ok > 0) mostrarToast('✓ ' + ok + (ok === 1 ? ' arquivo copiado' : ' arquivos copiados') + ' no computador (Dados/Arquivos)' + (falhou ? '; ' + falhou + ' não deu' : '') + '.');
+        else if (!silencioso) mostrarToast('⚠ Não consegui copiar no computador. Abra o app pelo computador da escola (http://127.0.0.1:8081) e tente de novo.');
+    }
+    copiarRef.current = copiarTodosNoPc;
     async function baixarUm(item) {
         try {
             var d = await getDados(item);
@@ -13687,7 +13714,8 @@ function Arquivos(props) {
                 h('button', { type: 'button', onClick: baixarZipOriginais, style: btnBase }, h(Download, { size: 14 }), 'Baixar tudo (.zip)'),
                 h('button', { type: 'button', onClick: abrirExportar, style: btnBase }, h(FileText, { size: 14 }), 'Baixar em PDF'),
                 h('button', { type: 'button', onClick: function () { compartilharItens((selA && selA.length) ? itens.filter(function (i) { return selA.indexOf(i.id) >= 0; }) : visiveis); }, title: 'Abre o compartilhar do aparelho (WhatsApp, e-mail, etc.) sem baixar antes', style: btnBase }, h(TDBIconeCompartilhar, { size: 14 }), 'Compartilhar'),
-                botaoGerar)),
+                botaoGerar,
+                h('button', { type: 'button', disabled: copiandoPc, onClick: function () { copiarTodosNoPc(false); }, title: 'Salva no computador da escola (pasta Dados/Arquivos) uma cópia de todos os arquivos anexados', style: btnBase }, h(Download, { size: 14 }), copiandoPc ? 'Copiando...' : 'Copiar tudo no computador'))),
         h('div', { style: { border: '1.5px dashed ' + (arrastando ? COLORS.gold : COLORS.lineSoft), background: arrastando ? COLORS.goldSoft : COLORS.paperCard, borderRadius: 14, padding: '14px 12px', textAlign: 'center', fontSize: 13, color: COLORS.inkSoft } },
             h(Upload, { size: 16 }), ' Arraste vários arquivos aqui ou ', inputMulti('escolha no computador', { color: COLORS.gold, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }, null), ' — imagens e PDFs, vários de uma vez'),
         selA !== null && itens.length > 0 && h(TDBSelBarra, { ids: selA, todos: visiveis.map(function (i) { return i.id; }), onTodos: setSelA, apagando: apagandoA, onCancelar: function () { setSelA(null); }, onApagar: async function () { if (!selA.length) return; setApagandoA(true); try { var ok = await removerItens(selA.slice()); if (ok) setSelA(null); } finally { setApagandoA(false); } } }),
