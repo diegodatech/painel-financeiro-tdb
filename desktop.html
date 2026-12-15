@@ -119,9 +119,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-58";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-59";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-58"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-59"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1718,9 +1718,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-58"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-58"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-58"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-59"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-59"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-59"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1750,7 +1750,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-58-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-59-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -13095,13 +13095,14 @@ function Arquivos(props) {
         mutar(function (l) { return l.map(function (i) { return ordMap[i.id] != null ? Object.assign({}, i, { ord: ordMap[i.id] }) : i; }); });
     }
     function botaoRedondo(rot, titulo, onClick, icone, op) {
-        op = op || {};
+        op = op || {}; var sz = op.sz || 46;
         return h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, flex: '0 0 auto' } },
-            h('button', { type: 'button', title: titulo, 'aria-label': titulo, disabled: !!op.desab, onClick: onClick, style: { width: 46, height: 46, borderRadius: '50%', padding: 0, border: '1px solid ' + (op.perigo ? '#E8B4AE' : COLORS.line), background: op.perigo ? '#FDF1EF' : COLORS.paperCard, color: op.perigo ? COLORS.red : COLORS.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: op.desab ? 'default' : 'pointer', opacity: op.desab ? 0.35 : 1, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' } }, icone),
+            h('button', { type: 'button', title: titulo, 'aria-label': titulo, disabled: !!op.desab, onClick: onClick, style: { width: sz, height: sz, borderRadius: '50%', padding: 0, border: '1px solid ' + (op.perigo ? '#E8B4AE' : COLORS.line), background: op.perigo ? '#FDF1EF' : COLORS.paperCard, color: op.perigo ? COLORS.red : COLORS.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: op.desab ? 'default' : 'pointer', opacity: op.desab ? 0.35 : 1, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' } }, icone),
             h('span', { style: { fontSize: 11.5, fontWeight: 600, color: op.perigo ? COLORS.red : COLORS.inkSoft } }, rot));
     }
     function cartaoItem(item) {
         var pv = previews[item.id], temAnexo = !!item.anexoNome, larg = larguraDe(item), alvo = dropAlvo === item.id;
+        var sz = Math.max(32, Math.min(48, Math.floor((larg - 60) / 5))), ic = sz >= 44 ? 20 : (sz >= 38 ? 18 : 16);
         return h('div', {
             key: item.id,
             onDragOver: function (e) { if (dragRef.current) { e.preventDefault(); if (dropAlvo !== item.id) setDropAlvo(item.id); } },
@@ -13121,13 +13122,13 @@ function Arquivos(props) {
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: -6 } },
                 h('span', { style: { fontSize: 12, color: COLORS.inkSoft, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 } }, temAnexo ? item.anexoNome : 'Sem arquivo'),
                 h('label', { title: 'Anexar ou trocar o arquivo deste card', style: { fontSize: 12, fontWeight: 700, color: COLORS.gold, cursor: 'pointer', whiteSpace: 'nowrap' } }, temAnexo ? 'Trocar arquivo' : 'Anexar arquivo', h('input', { type: 'file', accept: 'application/pdf,image/*', onChange: function (e) { anexarVarios(e.target.files, item.id); e.target.value = ''; }, style: { display: 'none' } }))),
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6, flexWrap: 'wrap', paddingBottom: 6 } },
-                botaoRedondo('Abrir', 'Abrir', function () { abrirPdfOuImagem(item); }, h(Eye, { size: 20 }), { desab: !temAnexo }),
-                botaoRedondo('Baixar', 'Baixar', function () { baixarUm(item); }, h(Download, { size: 20 }), { desab: !temAnexo }),
-                botaoRedondo('Enviar', 'Compartilhar (WhatsApp, e-mail...)', function () { compartilharItens([item]); }, h(TDBIconeCompartilhar, { size: 20 }), { desab: !temAnexo }),
-                botaoRedondo('Editar', 'Renomear', function () { setEditandoTitulo(item.id); setTituloEdit(item.titulo); }, h(Pencil, { size: 20 })),
-                h('span', { style: { width: 1, alignSelf: 'stretch', background: COLORS.line, margin: '0 2px' } }),
-                botaoRedondo('Apagar', 'Apagar', function () { removerItens([item.id]); }, h(Trash2, { size: 20 }), { perigo: true })),
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 4, flexWrap: 'nowrap', paddingBottom: 6 } },
+                botaoRedondo('Abrir', 'Abrir', function () { abrirPdfOuImagem(item); }, h(Eye, { size: ic }), { desab: !temAnexo, sz: sz }),
+                botaoRedondo('Baixar', 'Baixar', function () { baixarUm(item); }, h(Download, { size: ic }), { desab: !temAnexo, sz: sz }),
+                botaoRedondo('Enviar', 'Compartilhar (WhatsApp, e-mail...)', function () { compartilharItens([item]); }, h(TDBIconeCompartilhar, { size: ic }), { desab: !temAnexo, sz: sz }),
+                botaoRedondo('Editar', 'Renomear', function () { setEditandoTitulo(item.id); setTituloEdit(item.titulo); }, h(Pencil, { size: ic }), { sz: sz }),
+                h('span', { style: { width: 1, alignSelf: 'stretch', background: COLORS.line, margin: '0 1px', flex: '0 0 1px' } }),
+                botaoRedondo('Apagar', 'Apagar', function () { removerItens([item.id]); }, h(Trash2, { size: ic }), { perigo: true, sz: sz })),
             h('span', { title: 'Arraste para ampliar ou reduzir este card (duplo clique volta ao tamanho padrão)', onMouseDown: function (e) { e.preventDefault(); }, onPointerDown: function (e) { iniciarRedim(e, item); }, onPointerMove: moverRedim, onPointerUp: soltarRedim, onPointerCancel: soltarRedim, onDoubleClick: function () { larguraPadrao(item); }, style: { position: 'absolute', right: 4, bottom: 4, width: 24, height: 24, cursor: 'nwse-resize', touchAction: 'none', userSelect: 'none', display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end', color: COLORS.inkSoft } },
                 h('svg', { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }, h('path', { d: 'M13 5 L5 13 M13 9 L9 13' }))));
     }
