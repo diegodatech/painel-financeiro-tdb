@@ -94,9 +94,9 @@ html body{overscroll-behavior-y:auto!important}
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-55";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-56";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-55"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-56"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2084,9 +2084,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-55"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-55"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-55"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-56"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-56"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-56"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2116,7 +2116,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-55-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-56-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -12897,278 +12897,642 @@ function FestasTDB(_a) {
         editorMobileFestas(), modalNovoParticipanteMobileFestas, modalRenomearFestaMobile, modalNovaFestaMobile), 3);
 }
 
-function Arquivos() {
-    var _this = this;
+/* ===== Arquivos v2.56: envio em lote, grupos, cartões de valores, exportação e visualizador ===== */
+var TDB_ARQ_ICONE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11.5v5M9.5 14l2.5-2.5 2.5 2.5"/></svg>';
+var TDB_ARQ_RODAPE = 'Desconto válido para pagamento até o 5º dia útil de cada mês';
+var TDB_CARTAO_CORES = [
+    ['#EEEDFE', '#26215C'], ['#FBEAF0', '#4B1528'], ['#E1F5EE', '#04342C'],
+    ['#FAECE7', '#4A1B0C'], ['#E6F1FB', '#042C53'], ['#EAF3DE', '#173404'], ['#FAEEDA', '#412402'], ['#EFEFEF', '#2C2C2C']
+];
+function tdbArqNomeSeguro(s) {
+    return String(s || 'arquivo').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\-. ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 80) || 'arquivo';
+}
+function tdbArqBaixar(blob, nome) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+}
+async function tdbArqCopiarNoComputador(nome, dataUrl, substituir) {
+    try {
+        var r = await fetch('/arquivos-salvar', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ nome: nome, dados: dataUrl, substituir: !!substituir }) });
+        var j = await r.json();
+        return !!(j && j.ok);
+    } catch (e) { return false; }
+}
+function tdbArqMime(nome) {
+    var e = (/\.([^.]+)$/.exec(String(nome)) || [])[1]; e = (e || '').toLowerCase();
+    return e === 'pdf' ? 'application/pdf' : e === 'png' ? 'image/png' : (e === 'jpg' || e === 'jpeg') ? 'image/jpeg' : e === 'zip' ? 'application/zip' : 'application/octet-stream';
+}
+async function tdbArqCompartilhar(arquivos, titulo) {
+    var files = arquivos.map(function (f) { return new File([f.bytes], f.nome, { type: f.tipo || tdbArqMime(f.nome) }); });
+    if (!navigator.share || !navigator.canShare || !navigator.canShare({ files: files })) return 'nao';
+    try { await navigator.share({ files: files, title: titulo || 'Tempo de Brincar' }); return 'ok'; }
+    catch (e) { return (e && e.name === 'AbortError') ? 'cancelado' : 'erro'; }
+}
+function TDBIconeCompartilhar(p) {
+    return React.createElement('svg', { width: p.size || 16, height: p.size || 16, viewBox: '0 0 24 24', fill: 'none', stroke: p.color || 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        React.createElement('path', { d: 'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7' }), React.createElement('polyline', { points: '16 6 12 2 8 6' }), React.createElement('line', { x1: 12, y1: 2, x2: 12, y2: 15 }));
+}
+function tdbArqDataUrlBytes(dataUrl) {
+    var b64 = String(dataUrl).split(',')[1] || '';
+    var bin = atob(b64), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+}
+var tdbCrcTabela_ = null;
+function tdbCrc32(bytes) {
+    if (!tdbCrcTabela_) {
+        tdbCrcTabela_ = [];
+        for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); tdbCrcTabela_[n] = c >>> 0; }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) crc = tdbCrcTabela_[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function tdbZipar(arquivos) {
+    var partes = [], central = [], offset = 0, enc = new TextEncoder();
+    var agora = new Date();
+    var hora = (agora.getHours() << 11) | (agora.getMinutes() << 5) | (agora.getSeconds() >> 1);
+    var dia = ((agora.getFullYear() - 1980) << 9) | ((agora.getMonth() + 1) << 5) | agora.getDate();
+    arquivos.forEach(function (f) {
+        var nome = enc.encode(f.nome), dados = f.bytes, crc = tdbCrc32(dados);
+        var lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+        lh.setUint16(10, hora, true); lh.setUint16(12, dia, true); lh.setUint32(14, crc, true);
+        lh.setUint32(18, dados.length, true); lh.setUint32(22, dados.length, true); lh.setUint16(26, nome.length, true); lh.setUint16(28, 0, true);
+        partes.push(new Uint8Array(lh.buffer), nome, dados);
+        var ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+        ch.setUint16(12, hora, true); ch.setUint16(14, dia, true); ch.setUint32(16, crc, true);
+        ch.setUint32(20, dados.length, true); ch.setUint32(24, dados.length, true); ch.setUint16(28, nome.length, true);
+        ch.setUint32(42, offset, true);
+        central.push(new Uint8Array(ch.buffer), nome);
+        offset += 30 + nome.length + dados.length;
+    });
+    var tamCentral = central.reduce(function (s, p) { return s + p.length; }, 0);
+    var fim = new DataView(new ArrayBuffer(22));
+    fim.setUint32(0, 0x06054b50, true); fim.setUint16(8, arquivos.length, true); fim.setUint16(10, arquivos.length, true);
+    fim.setUint32(12, tamCentral, true); fim.setUint32(16, offset, true);
+    return new Blob(partes.concat(central, [new Uint8Array(fim.buffer)]), { type: 'application/zip' });
+}
+function tdbArqCarregarImg(src) {
+    return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { rej(new Error('imagem')); }; im.src = src; });
+}
+function tdbArqReais(v) {
+    var n = Number(v) || 0;
+    return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function tdbCartoesDeValores(vals) {
+    var cartoes = [];
+    if (!vals || typeof vals !== 'object') return cartoes;
+    function tituloLinha(t) {
+        var m = /^Irm[ãa]os\s*[—\-–]\s*(.*)$/i.exec(String(t || '').trim());
+        return m ? (m[1] + ' — dois irmãos') : String(t || '');
+    }
+    Object.keys(vals).forEach(function (k) {
+        var g = vals[k];
+        if (!g || !Array.isArray(g.grupos)) return;
+        var nome = g.nome || k;
+        var ehParticular = /^particular$/i.test(String(nome).trim());
+        var normais = g.grupos.filter(function (x) { return !/irm[ãa]o/i.test(x.titulo || ''); });
+        var irmaos = g.grupos.filter(function (x) { return /irm[ãa]o/i.test(x.titulo || ''); });
+        function linhas(lista) { return lista.map(function (x) { return { titulo: tituloLinha(x.titulo), com: Number(x.comDesconto) || 0, sem: Number(x.semDesconto) || 0 }; }); }
+        if (ehParticular) {
+            if (normais.length) cartoes.push({ chave: 'mensalidade_' + k, categoria: 'Mensalidade', nome: 'Particular', titulo: 'Mensalidade Particular', linhas: linhas(normais) });
+            if (irmaos.length) cartoes.push({ chave: 'mensalidade_irmaos', categoria: 'Mensalidade', nome: 'Irmãos', titulo: 'Mensalidade Irmãos', linhas: linhas(irmaos) });
+        } else if (g.grupos.length) {
+            cartoes.push({ chave: 'convenio_' + k, categoria: 'Convênio', nome: nome, titulo: 'Convênio ' + nome, linhas: linhas(g.grupos) });
+        }
+    });
+    return cartoes;
+}
+async function tdbDesenharCartao(cartao, indiceCor) {
+    var cores = TDB_CARTAO_CORES[indiceCor % TDB_CARTAO_CORES.length], bg = cores[0], fg = cores[1];
+    var S = 2, W = 640, pad = 28, nL = cartao.linhas.length;
+    var altLinha = 170, gap = 16, topH = 78;
+    var H = pad + topH + 22 + nL * (altLinha + gap) + 16 + 20 + pad - 4;
+    var cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+    var c = cv.getContext('2d'); c.scale(S, S);
+    var fam = 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
+    try { if (document.fonts && document.fonts.load) { await document.fonts.load('600 27px Inter'); await document.fonts.load('500 38px Inter'); } } catch (e) { }
+    function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+    c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, W, H);
+    rr(2, 2, W - 4, H - 4, 36); c.fillStyle = bg; c.fill();
+    var logo = null; try { logo = await tdbArqCarregarImg(LOGO_B64); } catch (e) { }
+    var lh = 64, lw = logo ? Math.round(lh * logo.width / logo.height) : 0, boxW = lw + 26, boxH = lh + 14;
+    if (logo) {
+        rr(pad, pad, boxW, boxH, 22); c.fillStyle = 'rgba(255,255,255,0.92)'; c.fill();
+        c.drawImage(logo, pad + 13, pad + 7, lw, lh);
+    }
+    var tx = pad + (logo ? boxW + 18 : 0);
+    c.fillStyle = fg; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    c.globalAlpha = 0.8; c.font = '400 15px ' + fam; c.fillText(String(cartao.categoria).toUpperCase(), tx, pad + 26); c.globalAlpha = 1;
+    c.font = '500 38px ' + fam; c.fillText(cartao.nome, tx, pad + 64);
+    var y = pad + topH + 22;
+    cartao.linhas.forEach(function (ln) {
+        rr(pad, y, W - 2 * pad, altLinha, 26); c.fillStyle = 'rgba(255,255,255,0.72)'; c.fill();
+        c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,0.95)'; c.stroke();
+        c.fillStyle = fg; c.textAlign = 'left'; c.font = '600 23px ' + fam; c.fillText(ln.titulo, pad + 20, y + 18 + 23);
+        var bw = (W - 2 * pad - 40 - 14) / 2, by = y + 18 + 23 + 14, bh = 92;
+        [[pad + 20, 'Com desconto', ln.com, true], [pad + 20 + bw + 14, 'Sem desconto', ln.sem, false]].forEach(function (b) {
+            rr(b[0], by, bw, bh, 18);
+            c.fillStyle = b[3] ? 'rgba(255,255,255,0.96)' : 'rgba(255,255,255,0.45)'; c.fill();
+            c.lineWidth = 2; c.strokeStyle = b[3] ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.25)';
+            c.setLineDash(b[3] ? [] : [7, 6]); c.stroke(); c.setLineDash([]);
+            c.fillStyle = fg; c.textAlign = 'center';
+            c.font = '600 17px ' + fam; c.fillText(b[1], b[0] + bw / 2, by + 14 + 15);
+            c.font = '600 27px ' + fam; c.fillText(tdbArqReais(b[2]), b[0] + bw / 2, by + 14 + 17 + 5 + 26);
+        });
+        y += altLinha + gap;
+    });
+    c.fillStyle = fg; c.globalAlpha = 0.9; c.textAlign = 'center'; c.font = '400 16px ' + fam;
+    c.fillText(TDB_ARQ_RODAPE, W / 2, y + 14);
+    return cv.toDataURL('image/png');
+}
+function tdbArqLayoutPagina(cfg) {
+    var base = cfg.folha === 'A5' ? [148, 210] : cfg.folha === 'Carta' ? [215.9, 279.4] : [210, 297];
+    var w = base[0], h = base[1];
+    if (cfg.orientacao === 'paisagem') { var t = w; w = h; h = t; }
+    var n = cfg.porFolha, cols, rows;
+    if (cfg.orientacao === 'paisagem') { cols = n >= 3 ? 3 : n; rows = n === 6 ? 2 : 1; }
+    else { cols = n >= 6 ? 2 : (n >= 4 ? 2 : 1); rows = Math.ceil(n / cols); }
+    return { w: w, h: h, cols: cols, rows: rows };
+}
+async function tdbArqGerarPdf(imagens, cfg) {
+    await window.__ensureJsPDF();
+    var jsPDF = window.jspdf.jsPDF;
+    var margem = cfg.margem === 'sem' ? 0 : cfg.margem === 'grande' ? 20 : 10;
+    var doc = null, L = null;
+    if (cfg.folha === 'cartao') {
+        for (var i = 0; i < imagens.length; i++) {
+            var im = imagens[i], ratio = im.h / im.w, pw = 150, ph = pw * ratio + (cfg.obs ? 12 : 0);
+            if (!doc) doc = new jsPDF({ unit: 'mm', format: [pw, ph], orientation: pw > ph ? 'l' : 'p' });
+            else doc.addPage([pw, ph], pw > ph ? 'l' : 'p');
+            doc.addImage(im.dataUrl, 'PNG', 0, 0, pw, pw * ratio, undefined, 'FAST');
+            if (cfg.obs) { doc.setFontSize(9); doc.setTextColor(80); doc.text(String(cfg.obs), pw / 2, ph - 4, { align: 'center', maxWidth: pw - 8 }); }
+        }
+        return doc;
+    }
+    L = tdbArqLayoutPagina(cfg);
+    var por = L.cols * L.rows, gap = 4, extra = cfg.obs ? 10 : 0;
+    var cw = (L.w - 2 * margem - gap * (L.cols - 1)) / L.cols;
+    var ch = (L.h - 2 * margem - extra - gap * (L.rows - 1)) / L.rows;
+    doc = new jsPDF({ unit: 'mm', format: [L.w, L.h], orientation: L.w > L.h ? 'l' : 'p' });
+    for (var j = 0; j < imagens.length; j++) {
+        if (j > 0 && j % por === 0) doc.addPage([L.w, L.h], L.w > L.h ? 'l' : 'p');
+        var pos = j % por, col = pos % L.cols, lin = Math.floor(pos / L.cols), img = imagens[j];
+        var esc = Math.min(cw / img.w, ch / img.h), dw = img.w * esc, dh = img.h * esc;
+        var x = margem + col * (cw + gap) + (cw - dw) / 2, yy = margem + lin * (ch + gap) + (ch - dh) / 2;
+        doc.addImage(img.dataUrl, 'PNG', x, yy, dw, dh, undefined, 'FAST');
+        if (cfg.obs && (pos === por - 1 || j === imagens.length - 1)) {
+            doc.setFontSize(9); doc.setTextColor(80);
+            doc.text(String(cfg.obs), L.w / 2, L.h - Math.max(margem, 4) - 1, { align: 'center', maxWidth: L.w - 2 * margem - 4 });
+        }
+    }
+    return doc;
+}
+
+function ExportarArquivosModal(p) {
+    var h = React.createElement;
+    var _t = useState('pdf'), tipo = _t[0], setTipo = _t[1];
+    var _m = useState('junto'), modo = _m[0], setModo = _m[1];
+    var _f = useState('A4'), folha = _f[0], setFolha = _f[1];
+    var _o = useState('paisagem'), orient = _o[0], setOrient = _o[1];
+    var _n = useState(3), porFolha = _n[0], setPorFolha = _n[1];
+    var _g = useState('media'), margem = _g[0], setMargem = _g[1];
+    var _ob = useState(''), obs = _ob[0], setObs = _ob[1];
+    var _x = useState(false), ocupado = _x[0], setOcupado = _x[1];
+    var itens = p.itens;
+    var imgs = itens.filter(function (i) { return i.anexoTipo && i.anexoTipo.indexOf('image/') === 0; });
+    var outros = itens.length - imgs.length;
+    var cfg = { folha: folha === 'Do cartão' ? 'cartao' : folha, orientacao: orient, porFolha: porFolha, margem: margem, obs: obs.trim() };
+    useEffect(function () {
+        function k(e) { if (e.key === 'Escape' && !ocupado) p.onFechar(); }
+        window.addEventListener('keydown', k);
+        return function () { window.removeEventListener('keydown', k); };
+    }, [ocupado]);
+    function opt(rotulo, ativo, onClick, desab) {
+        return h('button', { type: 'button', key: rotulo, disabled: !!desab, onClick: onClick, style: {
+            fontSize: 13, padding: '7px 12px', borderRadius: 10, cursor: desab ? 'default' : 'pointer', opacity: desab ? 0.45 : 1,
+            border: ativo ? ('2px solid ' + COLORS.gold) : ('1px solid ' + COLORS.line), background: ativo ? COLORS.goldSoft : COLORS.paperCard,
+            color: ativo ? COLORS.gold : COLORS.ink, fontWeight: ativo ? 700 : 500, fontFamily: 'inherit'
+        } }, rotulo);
+    }
+    function grupo(titulo, filhos, desab) {
+        return h('div', { style: { opacity: desab ? 0.5 : 1 } }, h('div', { style: { fontSize: 12, fontWeight: 700, color: COLORS.inkSoft, marginBottom: 6 } }, titulo), h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } }, filhos));
+    }
+    var pdfJunto = tipo === 'pdf' && modo === 'junto';
+    var layout = (cfg.folha === 'cartao') ? null : tdbArqLayoutPagina(cfg);
+    var por = layout ? layout.cols * layout.rows : 1;
+    var nImgs = imgs.length;
+    var paginas = pdfJunto ? (layout ? Math.max(1, Math.ceil(nImgs / por)) : nImgs) : 0;
+    function previa() {
+        if (!pdfJunto) return null;
+        var mostra = Math.min(paginas, 2), folhas = [];
+        for (var pg = 0; pg < mostra; pg++) {
+            var cel = [];
+            var cols = layout ? layout.cols : 1, rows = layout ? layout.rows : 1;
+            for (var i = 0; i < cols * rows; i++) {
+                var idx = pg * por + i;
+                cel.push(h('div', { key: i, style: { background: idx < nImgs ? COLORS.goldSoft : 'transparent', border: idx < nImgs ? ('1px solid ' + COLORS.gold) : '1px dashed ' + COLORS.lineSoft, borderRadius: 3 } }));
+            }
+            var ww = layout ? layout.w : 150, hh = layout ? layout.h : 150;
+            var esc = 120 / Math.max(ww, hh);
+            folhas.push(h('div', { key: pg, style: { width: ww * esc, height: hh * esc, background: '#FFFFFF', border: '1px solid ' + COLORS.line, display: 'grid', gridTemplateColumns: 'repeat(' + cols + ', 1fr)', gridTemplateRows: 'repeat(' + rows + ', 1fr)', gap: 3, padding: margem === 'sem' ? 0 : margem === 'grande' ? 10 : 5 } }, cel));
+        }
+        return h('div', null, h('div', { style: { fontSize: 12, fontWeight: 700, color: COLORS.inkSoft, marginBottom: 6 } }, 'Prévia: ' + (layout ? (folha + ' em ' + orient + ', ' + por + ' por folha') : 'uma página por cartão') + ' — ' + paginas + (paginas === 1 ? ' folha' : ' folhas')),
+            h('div', { style: { background: COLORS.paper, borderRadius: 12, padding: 12, display: 'flex', gap: 14, justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' } }, folhas));
+    }
+    async function baixar(acao) {
+        setOcupado(true);
+        try {
+            var lista = [], saidas = [], nota = '';
+            for (var i = 0; i < itens.length; i++) {
+                var d = await p.getDados(itens[i]);
+                if (d && d.dados) lista.push({ item: itens[i], dados: d.dados, nome: d.nome });
+            }
+            if (!lista.length) { p.aviso('⚠ Nenhum arquivo com anexo para baixar.'); setOcupado(false); return; }
+            var imagensComDim = async function (arr) {
+                var out = [];
+                for (var k = 0; k < arr.length; k++) {
+                    if (!arr[k].item.anexoTipo || arr[k].item.anexoTipo.indexOf('image/') !== 0) continue;
+                    var im = await tdbArqCarregarImg(arr[k].dados);
+                    var cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+                    var cx = cv.getContext('2d'); cx.fillStyle = '#FFFFFF'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0);
+                    out.push({ item: arr[k].item, w: im.width, h: im.height, dataUrl: cv.toDataURL('image/jpeg', 0.92), cv: cv });
+                }
+                return out;
+            };
+            if (tipo === 'pdf' && modo === 'junto') {
+                var ims = await imagensComDim(lista);
+                if (!ims.length) { p.aviso('⚠ Para juntar em um PDF é preciso ter imagens (PNG/JPG). PDFs já prontos não entram na junção.'); setOcupado(false); return; }
+                ims.forEach(function (x) { x.dataUrl = x.cv.toDataURL('image/png'); });
+                var doc = await tdbArqGerarPdf(ims, cfg);
+                saidas = [{ nome: 'Cartoes_de_valores.pdf', bytes: new Uint8Array(doc.output('arraybuffer')), tipo: 'application/pdf' }];
+                nota = outros ? ' (' + outros + ' PDF(s) anexado(s) ficaram de fora da junção)' : '';
+            } else {
+                var arquivos = [];
+                for (var j = 0; j < lista.length; j++) {
+                    var it = lista[j], base = tdbArqNomeSeguro(it.item.titulo), ehImg = it.item.anexoTipo && it.item.anexoTipo.indexOf('image/') === 0;
+                    if (!ehImg) { arquivos.push({ nome: base + '.pdf', bytes: tdbArqDataUrlBytes(it.dados) }); continue; }
+                    var one = await imagensComDim([it]); var im1 = one[0];
+                    if (tipo === 'pdf') {
+                        im1.dataUrl = im1.cv.toDataURL('image/png');
+                        var d1 = await tdbArqGerarPdf([im1], cfg);
+                        arquivos.push({ nome: base + '.pdf', bytes: new Uint8Array(d1.output('arraybuffer')) });
+                    } else if (tipo === 'png') {
+                        arquivos.push({ nome: base + '.png', bytes: tdbArqDataUrlBytes(im1.cv.toDataURL('image/png')) });
+                    } else {
+                        arquivos.push({ nome: base + '.jpg', bytes: tdbArqDataUrlBytes(im1.cv.toDataURL('image/jpeg', 0.92)) });
+                    }
+                }
+                saidas = arquivos.map(function (a) { return { nome: a.nome, bytes: a.bytes, tipo: tdbArqMime(a.nome) }; });
+            }
+            if (acao === 'share') {
+                var rs = await tdbArqCompartilhar(saidas, 'Valores — Tempo de Brincar');
+                if (rs === 'nao') { p.aviso('⚠ Este aparelho/navegador não tem o menu de compartilhar. Use "Baixar" e envie pelo WhatsApp.'); setOcupado(false); return; }
+                if (rs === 'erro') { p.aviso('⚠ Não consegui abrir o compartilhamento. Use "Baixar".'); setOcupado(false); return; }
+                if (rs === 'cancelado') { setOcupado(false); return; }
+                p.aviso('✓ Enviado para o compartilhamento.' + nota);
+            } else if (saidas.length === 1) {
+                tdbArqBaixar(new Blob([saidas[0].bytes], { type: saidas[0].tipo }), saidas[0].nome);
+                p.aviso('✓ Arquivo baixado.' + nota);
+            } else {
+                tdbArqBaixar(tdbZipar(saidas.map(function (a) { return { nome: a.nome, bytes: a.bytes }; })), 'Arquivos_TDB.zip');
+                p.aviso('✓ ' + saidas.length + ' arquivos baixados (.zip).' + nota);
+            }
+            p.onFechar();
+        } catch (e) {
+            p.aviso('⚠ Não consegui gerar o arquivo: ' + (e && e.message ? e.message : e));
+        }
+        setOcupado(false);
+    }
+    var soImagemTipo = tipo !== 'pdf';
+    var corpo = h('div', { style: { background: COLORS.paperCard, borderRadius: 16, padding: 20, width: 'min(680px, 94vw)', maxHeight: '92vh', overflowY: 'auto', display: 'grid', gap: 14, boxShadow: '0 20px 60px rgba(0,0,0,0.4)' }, onClick: function (e) { e.stopPropagation(); } },
+        h('div', null, h('div', { style: { fontSize: 18, fontWeight: 800, color: COLORS.ink } }, 'Baixar arquivos'), h('div', { style: { fontSize: 12.5, color: COLORS.inkSoft, marginTop: 2 } }, itens.length + (itens.length === 1 ? ' arquivo selecionado' : ' arquivos selecionados') + (outros ? ' · ' + outros + ' PDF(s) já pronto(s)' : ''))),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 } },
+            grupo('Tipo de arquivo', [opt('PDF', tipo === 'pdf', function () { setTipo('pdf'); }), opt('Imagem PNG', tipo === 'png', function () { setTipo('png'); }), opt('Imagem JPG', tipo === 'jpg', function () { setTipo('jpg'); })]),
+            grupo('Como salvar', [opt('Um PDF com todos', pdfJunto, function () { setModo('junto'); }, soImagemTipo), opt('Um arquivo por item (.zip)', !pdfJunto, function () { setModo('zip'); }, soImagemTipo)], soImagemTipo)),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14, opacity: tipo === 'pdf' ? 1 : 0.45, pointerEvents: tipo === 'pdf' ? 'auto' : 'none' } },
+            grupo('Tamanho da folha', ['A4', 'A5', 'Carta', 'Do cartão'].map(function (r) { return opt(r, folha === r, function () { setFolha(r); }); })),
+            grupo('Orientação', [opt('Retrato', orient === 'retrato', function () { setOrient('retrato'); }), opt('Paisagem', orient === 'paisagem', function () { setOrient('paisagem'); })], folha === 'Do cartão')),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14, opacity: tipo === 'pdf' ? 1 : 0.45, pointerEvents: tipo === 'pdf' ? 'auto' : 'none' } },
+            grupo('Cartões por folha', [1, 2, 3, 6].map(function (n) { return opt(n === 3 ? '3 lado a lado' : String(n), porFolha === n, function () { setPorFolha(n); }); }), folha === 'Do cartão'),
+            grupo('Margem', [opt('Sem', margem === 'sem', function () { setMargem('sem'); }), opt('Média', margem === 'media', function () { setMargem('media'); }), opt('Grande', margem === 'grande', function () { setMargem('grande'); })], folha === 'Do cartão')),
+        tipo === 'pdf' ? h('div', null, h('div', { style: { fontSize: 12, fontWeight: 700, color: COLORS.inkSoft, marginBottom: 6 } }, 'Observação no rodapé do PDF (opcional)'),
+            h('input', { value: obs, onChange: function (e) { setObs(e.target.value); }, placeholder: 'Ex.: Valores válidos a partir de janeiro de 2027', style: { width: '100%', boxSizing: 'border-box', border: '1px solid ' + COLORS.line, borderRadius: 8, padding: '9px 12px', fontSize: 14, fontFamily: 'inherit', background: COLORS.paper, color: COLORS.ink } })) : null,
+        previa(),
+        h('div', { style: { display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap', position: 'sticky', bottom: -20, background: COLORS.paperCard, padding: '10px 0 2px', zIndex: 1 } },
+            h('button', { type: 'button', disabled: ocupado, onClick: p.onFechar, style: { background: COLORS.paperCard, border: '1px solid ' + COLORS.line, borderRadius: 9, padding: '10px 16px', fontWeight: 700, fontSize: 13.5, color: COLORS.inkSoft, cursor: 'pointer' } }, 'Cancelar'),
+            h('button', { type: 'button', disabled: ocupado, onClick: function () { baixar('share'); }, style: { background: COLORS.paperCard, border: '1px solid ' + COLORS.gold, borderRadius: 9, padding: '10px 16px', fontWeight: 700, fontSize: 13.5, color: COLORS.gold, cursor: ocupado ? 'default' : 'pointer', display: 'flex', alignItems: 'center', gap: 6 } }, h(TDBIconeCompartilhar, { size: 15 }), 'Compartilhar'),
+            h('button', { type: 'button', disabled: ocupado, onClick: function () { baixar('baixar'); }, style: { background: COLORS.inkButton, color: '#FFF', border: 'none', borderRadius: 9, padding: '10px 18px', fontWeight: 700, fontSize: 13.5, cursor: ocupado ? 'default' : 'pointer', display: 'flex', alignItems: 'center', gap: 6 } }, h(Download, { size: 15, color: '#FFF' }), ocupado ? 'Gerando...' : 'Baixar')));
+    return ReactDOM.createPortal(h('div', { onClick: function () { if (!ocupado) p.onFechar(); }, 'data-export-ignore': true, style: { position: 'fixed', inset: 0, zIndex: 2147483000, background: 'rgba(20,20,20,0.82)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 } }, corpo), document.body);
+}
+
+function Arquivos(props) {
+    var h = React.createElement;
+    var exercicio = props && props.exercicio;
     var _a = useState(null), itens = _a[0], setItens = _a[1];
+    var _sel = useState(null), selA = _sel[0], setSelA = _sel[1];
+    var _ap = useState(false), apagandoA = _ap[0], setApagandoA = _ap[1];
     var itensRef = useRef(null);
     var _b = useState(null), toastMsg = _b[0], setToastMsg = _b[1];
-    var _c = useState(null), enviandoAnexo = _c[0], setEnviandoAnexo = _c[1];
-    var _d = useState(null), exportandoId = _d[0], setExportandoId = _d[1];
-    var _e = useState(null), abrindoId = _e[0], setAbrindoId = _e[1];
-    var _f = useState(null), editandoTitulo = _f[0], setEditandoTitulo = _f[1];
-    var _g = useState(''), tituloEdit = _g[0], setTituloEdit = _g[1];
-    var _h = useState({}), previews = _h[0], setPreviews = _h[1];
-    var _j = useState(null), visualizando = _j[0], setVisualizando = _j[1];
+    var _env = useState(false), enviando = _env[0], setEnviando = _env[1];
+    var _ger = useState(false), gerando = _ger[0], setGerando = _ger[1];
+    var _ed = useState(null), editandoTitulo = _ed[0], setEditandoTitulo = _ed[1];
+    var _te = useState(''), tituloEdit = _te[0], setTituloEdit = _te[1];
+    var _pv = useState({}), previews = _pv[0], setPreviews = _pv[1];
+    var _vz = useState(null), visId = _vz[0], setVisId = _vz[1];
+    var _fl = useState('todos'), filtro = _fl[0], setFiltro = _fl[1];
+    var _dr = useState(false), arrastando = _dr[0], setArrastando = _dr[1];
+    var _ex = useState(null), exportar = _ex[0], setExportar = _ex[1];
+    var LIMITE_ANEXO = 25 * 1024 * 1024;
+
     useEffect(function () {
-        (function () { return __awaiter(_this, void 0, void 0, function () {
-            var r, e_36;
-            return __generator(this, function (_a) {
-                switch (_a.label) {
-                    case 0:
-                        _a.trys.push([0, 2, , 3]);
-                        return [4 /*yield*/, window.storage.get('arquivos_galeria_lista', false)];
-                    case 1:
-                        r = _a.sent();
-                        setItens(r && r.value ? JSON.parse(r.value) : []);
-                        return [3 /*break*/, 3];
-                    case 2:
-                        e_36 = _a.sent();
-                        setItens([]);
-                        return [3 /*break*/, 3];
-                    case 3: return [2 /*return*/];
-                }
-            });
-        }); })();
+        (async function () {
+            try {
+                var r = await window.storage.get('arquivos_galeria_lista', false);
+                var lista = r && r.value ? JSON.parse(r.value) : [];
+                itensRef.current = lista; setItens(lista);
+            } catch (e) { setItens([]); }
+        })();
     }, []);
     useEffect(function () {
-        if (!itens)
-            return;
+        if (!itens) return;
         itens.forEach(function (item) {
-            if (item.anexoNome && item.anexoTipo && item.anexoTipo.startsWith('image/') && !previews[item.id]) {
+            if (item.anexoNome && item.anexoTipo && item.anexoTipo.indexOf('image/') === 0 && !previews[item.id]) {
                 window.storage.get('galeria_item_anexo_' + item.id, false).then(function (r) {
-                    if (r && r.value) {
-                        var dados_3 = JSON.parse(r.value).dados;
-                        setPreviews(function (p) {
-                            var _a;
-                            return (__assign(__assign({}, p), (_a = {}, _a[item.id] = dados_3, _a)));
-                        });
-                    }
+                    if (r && r.value) { var d = JSON.parse(r.value).dados; setPreviews(function (pv) { var n = Object.assign({}, pv); n[item.id] = d; return n; }); }
                 }).catch(function () { });
             }
         });
     }, [itens]);
-    function mostrarToast(msg) {
-        setToastMsg(msg);
-        setTimeout(function () { return setToastMsg(null); }, 4000);
+    function mostrarToast(msg) { setToastMsg(msg); setTimeout(function () { setToastMsg(null); }, 4500); }
+    async function salvar(next) {
+        setItens(next); itensRef.current = next;
+        try { await window.storage.set('arquivos_galeria_lista', JSON.stringify(next), false); } catch (e) { }
     }
-    function salvar(next) {
-        return __awaiter(this, void 0, void 0, function () {
-            var e_37;
-            return __generator(this, function (_a) {
-                switch (_a.label) {
-                    case 0:
-                        setItens(next);
-                        itensRef.current = next;
-                        _a.label = 1;
-                    case 1:
-                        _a.trys.push([1, 3, , 4]);
-                        return [4 /*yield*/, window.storage.set('arquivos_galeria_lista', JSON.stringify(next), false)];
-                    case 2:
-                        _a.sent();
-                        return [3 /*break*/, 4];
-                    case 3:
-                        e_37 = _a.sent();
-                        return [3 /*break*/, 4];
-                    case 4: return [2 /*return*/];
-                }
-            });
-        });
-    }
+    function toggleSelA(id) { setSelA(function (a) { a = a || []; return a.indexOf(id) >= 0 ? a.filter(function (x) { return x !== id; }) : a.concat([id]); }); }
     function novoItem() {
         var item = { id: 'arq' + Date.now() + Math.random().toString(36).slice(2), titulo: 'Novo arquivo', criadoEm: new Date().toISOString() };
-        salvar(__spreadArray(__spreadArray([], ((itensRef.current || itens) || []), true), [item], false));
-        setEditandoTitulo(item.id);
-        setTituloEdit('Novo arquivo');
-    }
-    function iniciarEdicaoTitulo(item) {
-        setEditandoTitulo(item.id);
-        setTituloEdit(item.titulo);
+        salvar((itensRef.current || itens || []).concat([item]));
+        setEditandoTitulo(item.id); setTituloEdit('Novo arquivo');
     }
     function salvarTitulo(id) {
-        salvar((itensRef.current || itens).map(function (i) { return i.id === id ? __assign(__assign({}, i), { titulo: tituloEdit.trim() || 'Sem título' }) : i; }));
+        salvar((itensRef.current || itens).map(function (i) { return i.id === id ? Object.assign({}, i, { titulo: tituloEdit.trim() || 'Sem título' }) : i; }));
         setEditandoTitulo(null);
     }
-    function removerItem(id) {
-        var item = itens.find(function (i) { return i.id === id; }); if (!item) return;
-        if (!window.confirm("Mover \"".concat(item.titulo, "\" para a lixeira?\n\nO arquivo anexado ficará preservado até você excluir definitivamente."))) return;
-        var idx = itens.findIndex(function(i){ return i.id === id; });
-        window.__tdbLixeiraAdicionar({ rotulo: item.titulo || 'Arquivo', origem: 'Arquivos', restoreOps: [{ op:'insert', key:'arquivos_galeria_lista', path:[], index:idx, item:item, uniqueField:'id' }], cleanupKeys: item.anexoNome ? ['galeria_item_anexo_' + id] : [] }).then(function () {
-        salvar((itensRef.current || itens).filter(function (i) { return i.id !== id; })); mostrarToast('Arquivo movido para a lixeira.');
-        }, function () { window.alert('N\u00E3o consegui mandar para a lixeira. Nada foi exclu\u00EDdo.'); });
+    async function removerItens(ids) {
+        var mapa = new Set(Array.isArray(ids) ? ids : []);
+        var base = itensRef.current || itens;
+        var lista = base.filter(function (i) { return mapa.has(i.id); });
+        if (!lista.length) return false;
+        if (!window.confirm('Mover ' + lista.length + (lista.length === 1 ? ' arquivo' : ' arquivos') + ' para a lixeira?\n\nOs arquivos anexados ficam preservados até você excluir definitivamente.')) return false;
+        try {
+            for (var k = 0; k < lista.length; k++) {
+                var item = lista[k], idx = base.findIndex(function (i) { return i.id === item.id; });
+                await window.__tdbLixeiraAdicionar({ rotulo: item.titulo || 'Arquivo', origem: 'Arquivos', restoreOps: [{ op: 'insert', key: 'arquivos_galeria_lista', path: [], index: idx, item: item, uniqueField: 'id' }], cleanupKeys: item.anexoNome ? ['galeria_item_anexo_' + item.id] : [] });
+            }
+        } catch (e) { window.alert('Não consegui mandar para a lixeira. Nada foi excluído.'); return false; }
+        await salvar((itensRef.current || itens).filter(function (i) { return !mapa.has(i.id); }));
+        mostrarToast(lista.length + (lista.length === 1 ? ' arquivo movido' : ' arquivos movidos') + ' para a lixeira.');
+        return true;
     }
-    var LIMITE_ANEXO = 25 * 1024 * 1024;
-    var TIPOS_ACEITOS = ['application/pdf', 'image/'];
-    function anexarArquivo(id, arquivo) {
-        var _this = this;
-        if (!arquivo)
-            return;
-        var tipoOk = TIPOS_ACEITOS.some(function (t) { return arquivo.type.startsWith(t); });
-        if (!tipoOk) {
-            mostrarToast("\u26A0 \"".concat(arquivo.name, "\" n\u00E3o \u00E9 PDF nem imagem. Por enquanto essa aba s\u00F3 aceita esses dois tipos."));
-            return;
+    function lerComoDataUrl(arquivo) {
+        return new Promise(function (res, rej) { var l = new FileReader(); l.onload = function () { res(l.result); }; l.onerror = function () { rej(l.error || new Error('leitura')); }; l.readAsDataURL(arquivo); });
+    }
+    async function anexarVarios(fileList, itemIdUnico) {
+        var arquivos = Array.prototype.slice.call(fileList || []);
+        if (!arquivos.length) return;
+        setEnviando(true);
+        var novos = [], ignorados = [], base = (itensRef.current || itens || []).slice(), noPc = 0, totalOk = 0;
+        for (var i = 0; i < arquivos.length; i++) {
+            var f = arquivos[i];
+            var tipoOk = f.type === 'application/pdf' || f.type.indexOf('image/') === 0;
+            if (!tipoOk) { ignorados.push(f.name + ' (só PDF ou imagem)'); continue; }
+            if (f.size > LIMITE_ANEXO) { ignorados.push(f.name + ' (maior que 25MB)'); continue; }
+            try {
+                var dados = await lerComoDataUrl(f);
+                var id = itemIdUnico || ('arq' + Date.now() + Math.random().toString(36).slice(2));
+                await window.storage.set('galeria_item_anexo_' + id, JSON.stringify({ nome: f.name, tipo: f.type, dados: dados }), false);
+                if (itemIdUnico) { base = base.map(function (it) { return it.id === id ? Object.assign({}, it, { anexoNome: f.name, anexoTipo: f.type }) : it; }); }
+                else { novos.push({ id: id, titulo: f.name.replace(/\.[^.]+$/, ''), criadoEm: new Date().toISOString(), anexoNome: f.name, anexoTipo: f.type }); }
+                totalOk++; if (await tdbArqCopiarNoComputador(f.name, dados, false)) noPc++;
+                setPreviews(function (pv) { var n = Object.assign({}, pv); delete n[id]; return n; });
+            } catch (e) { ignorados.push(f.name + ' (erro ao ler)'); }
         }
-        if (arquivo.size > LIMITE_ANEXO) {
-            mostrarToast("\u26A0 \"".concat(arquivo.name, "\" \u00E9 muito grande (").concat((arquivo.size / 1024 / 1024).toFixed(1), "MB). O limite \u00E9 25MB por arquivo."));
-            return;
-        }
-        setEnviandoAnexo(id);
-        var leitor = new FileReader();
-        leitor.onload = function () { return __awaiter(_this, void 0, void 0, function () {
-            var e_38;
-            return __generator(this, function (_a) {
-                switch (_a.label) {
-                    case 0:
-                        _a.trys.push([0, 2, , 3]);
-                        return [4 /*yield*/, window.storage.set('galeria_item_anexo_' + id, JSON.stringify({ nome: arquivo.name, tipo: arquivo.type, dados: leitor.result }), false)];
-                    case 1:
-                        _a.sent();
-                        salvar((itensRef.current || itens).map(function (i) { return i.id === id ? __assign(__assign({}, i), { anexoNome: arquivo.name, anexoTipo: arquivo.type }) : i; }));
-                        mostrarToast("\u2713 \"".concat(arquivo.name, "\" anexado!"));
-                        return [3 /*break*/, 3];
-                    case 2:
-                        e_38 = _a.sent();
-                        mostrarToast('⚠ Não consegui anexar o arquivo — tenta de novo.');
-                        return [3 /*break*/, 3];
-                    case 3:
-                        setEnviandoAnexo(null);
-                        return [2 /*return*/];
-                }
-            });
-        }); };
-        leitor.onerror = function () { var detalhe = leitor.error ? (' (' + leitor.error.name + (leitor.error.message ? ': ' + leitor.error.message : '') + ')') : ''; mostrarToast('⚠ Não consegui ler o arquivo' + detalhe + '. Se o arquivo estiver no iCloud Drive/OneDrive, abra ele uma vez fora do navegador pra garantir que baixou por completo, e tenta de novo.'); setEnviandoAnexo(null); };
-        leitor.readAsDataURL(arquivo);
+        await salvar(base.concat(novos));
+        var ok = itemIdUnico ? (ignorados.length ? 0 : 1) : novos.length;
+        mostrarToast((ok ? '✓ ' + ok + (ok === 1 ? ' arquivo anexado' : ' arquivos anexados') + '.' : '⚠ Nada foi anexado.') + (totalOk ? (noPc === totalOk ? ' Salvo no Google Drive e no computador (pasta Dados/Arquivos).' : ' Salvo no Google Drive; a cópia no computador não ficou disponível agora (abra o app pelo computador da escola).') : '') + (ignorados.length ? ' Ignorados: ' + ignorados.join('; ') + '.' : ''));
+        setEnviando(false);
     }
-    function exportarArquivo(item) {
-        return __awaiter(this, void 0, void 0, function () {
-            var r, _a, dados, nome, link, e_39;
-            return __generator(this, function (_b) {
-                switch (_b.label) {
-                    case 0:
-                        setExportandoId(item.id);
-                        _b.label = 1;
-                    case 1:
-                        _b.trys.push([1, 3, , 4]);
-                        return [4 /*yield*/, window.storage.get('galeria_item_anexo_' + item.id, false)];
-                    case 2:
-                        r = _b.sent();
-                        if (!r || !r.value) {
-                            mostrarToast('⚠ Arquivo não encontrado.');
-                            setExportandoId(null);
-                            return [2 /*return*/];
-                        }
-                        _a = JSON.parse(r.value), dados = _a.dados, nome = _a.nome;
-                        link = document.createElement('a');
-                        link.href = dados;
-                        link.download = nome || (item.titulo + '.pdf');
-                        document.body.appendChild(link);
-                        link.click();
-                        link.remove();
-                        mostrarToast('✓ Exportado!');
-                        return [3 /*break*/, 4];
-                    case 3:
-                        e_39 = _b.sent();
-                        mostrarToast('⚠ Não consegui exportar: ' + e_39.message);
-                        return [3 /*break*/, 4];
-                    case 4:
-                        setExportandoId(null);
-                        return [2 /*return*/];
-                }
-            });
-        });
+    async function getDados(item) {
+        var r = await window.storage.get('galeria_item_anexo_' + item.id, false);
+        if (!r || !r.value) return null;
+        return JSON.parse(r.value);
     }
-    function abrirArquivo(item) {
-        return __awaiter(this, void 0, void 0, function () {
-            var dados_4, r, ehImagem, partes, mimeMatch, bytes, array, i, blob, url_2, e_40;
-            return __generator(this, function (_a) {
-                switch (_a.label) {
-                    case 0:
-                        if (!item.anexoNome)
-                            return [2 /*return*/];
-                        setAbrindoId(item.id);
-                        _a.label = 1;
-                    case 1:
-                        _a.trys.push([1, 4, , 5]);
-                        dados_4 = previews[item.id];
-                        if (!!dados_4) return [3 /*break*/, 3];
-                        return [4 /*yield*/, window.storage.get('galeria_item_anexo_' + item.id, false)];
-                    case 2:
-                        r = _a.sent();
-                        if (!r || !r.value) {
-                            mostrarToast('⚠ Arquivo não encontrado.');
-                            setAbrindoId(null);
-                            return [2 /*return*/];
-                        }
-                        dados_4 = JSON.parse(r.value).dados;
-                        _a.label = 3;
-                    case 3:
-                        ehImagem = item.anexoTipo && item.anexoTipo.startsWith('image/');
-                        if (ehImagem) {
-                            if (!previews[item.id])
-                                setPreviews(function (p) {
-                                    var _a;
-                                    return (__assign(__assign({}, p), (_a = {}, _a[item.id] = dados_4, _a)));
-                                });
-                            setVisualizando({ titulo: item.titulo, dataUrl: dados_4 });
-                        }
-                        else {
-                            partes = dados_4.split(',');
-                            mimeMatch = partes[0].match(/data:(.*?);base64/);
-                            bytes = atob(partes[1]);
-                            array = new Uint8Array(bytes.length);
-                            for (i = 0; i < bytes.length; i++)
-                                array[i] = bytes.charCodeAt(i);
-                            blob = new Blob([array], { type: (mimeMatch && mimeMatch[1]) || 'application/pdf' });
-                            url_2 = URL.createObjectURL(blob);
-                            window.open(url_2, '_blank');
-                            setTimeout(function () { return URL.revokeObjectURL(url_2); }, 30000);
-                        }
-                        return [3 /*break*/, 5];
-                    case 4:
-                        e_40 = _a.sent();
-                        mostrarToast('⚠ Não consegui abrir o arquivo: ' + e_40.message);
-                        return [3 /*break*/, 5];
-                    case 5:
-                        setAbrindoId(null);
-                        return [2 /*return*/];
-                }
-            });
-        });
+    async function compartilharItens(lista) {
+        var alvo = lista.filter(function (i) { return i.anexoNome; });
+        if (!alvo.length) { mostrarToast('⚠ Não há arquivos com anexo para compartilhar.'); return; }
+        try {
+            var arqs = [];
+            for (var i = 0; i < alvo.length; i++) {
+                var d = await getDados(alvo[i]); if (!d) continue;
+                var ext = (/\.[^.]+$/.exec(d.nome || '') || [d.tipo === 'application/pdf' ? '.pdf' : '.png'])[0];
+                arqs.push({ nome: tdbArqNomeSeguro(alvo[i].titulo) + ext, bytes: tdbArqDataUrlBytes(d.dados), tipo: d.tipo });
+            }
+            var rs = await tdbArqCompartilhar(arqs, alvo.length === 1 ? alvo[0].titulo : 'Tempo de Brincar');
+            if (rs === 'nao') mostrarToast('⚠ Este aparelho/navegador não tem o menu de compartilhar. Use "Baixar" e envie pelo WhatsApp.');
+            else if (rs === 'erro') mostrarToast('⚠ Não consegui abrir o compartilhamento. Tente "Baixar".');
+        } catch (e) { mostrarToast('⚠ Não consegui compartilhar: ' + e.message); }
     }
-    if (itens === null) {
-        return React.createElement("div", { style: { color: '#8A7A85', fontSize: 14, padding: 20 } }, "Carregando...");
+    async function baixarUm(item) {
+        try {
+            var d = await getDados(item);
+            if (!d) { mostrarToast('⚠ Arquivo não encontrado.'); return; }
+            var a = document.createElement('a'); a.href = d.dados; a.download = d.nome || (item.titulo + '.pdf');
+            document.body.appendChild(a); a.click(); a.remove();
+        } catch (e) { mostrarToast('⚠ Não consegui baixar: ' + e.message); }
     }
-    var estiloBotao = {
-        background: COLORS.paper, border: "1px solid ".concat(COLORS.lineSoft), borderRadius: 8,
-        cursor: 'pointer', padding: '5px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1,
-        flexShrink: 0, width: 56, height: 44, boxSizing: 'border-box',
+    async function abrirPdfOuImagem(item) {
+        if (!item.anexoNome) return;
+        if (item.anexoTipo && item.anexoTipo.indexOf('image/') === 0) { setVisId(item.id); return; }
+        try {
+            var d = await getDados(item);
+            if (!d) { mostrarToast('⚠ Arquivo não encontrado.'); return; }
+            var blob = new Blob([tdbArqDataUrlBytes(d.dados)], { type: item.anexoTipo || 'application/pdf' });
+            var url = URL.createObjectURL(blob); window.open(url, '_blank'); setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+        } catch (e) { mostrarToast('⚠ Não consegui abrir: ' + e.message); }
+    }
+    async function gerarCartoes() {
+        setGerando(true);
+        try {
+            var ano = exercicio || new Date().getFullYear();
+            var chave = window.__chaveAnualParaAno ? window.__chaveAnualParaAno('valores_mensalidade', ano) : (ano === 2026 ? 'valores_mensalidade' : 'valores_mensalidade__' + ano);
+            var r = await window.storage.get('@@raw:' + chave, false);
+            var vals = r && r.value ? JSON.parse(r.value) : null;
+            var cartoes = tdbCartoesDeValores(vals).filter(function (c) { return c.linhas.some(function (l) { return l.com > 0 || l.sem > 0; }); });
+            if (!cartoes.length) { mostrarToast('⚠ A aba Valores de ' + ano + ' ainda não tem preços preenchidos. Preencha e gere de novo.'); setGerando(false); return; }
+            var base = (itensRef.current || itens || []).slice(), novos = 0, atualizados = 0, noPc2 = 0;
+            for (var i = 0; i < cartoes.length; i++) {
+                var c = cartoes[i], png = await tdbDesenharCartao(c, i);
+                var existente = base.find(function (it) { return it.chaveCartao === c.chave; });
+                var id = existente ? existente.id : 'arq' + Date.now() + Math.random().toString(36).slice(2);
+                await window.storage.set('galeria_item_anexo_' + id, JSON.stringify({ nome: tdbArqNomeSeguro(c.titulo) + '.png', tipo: 'image/png', dados: png }), false);
+                if (await tdbArqCopiarNoComputador('Cartao_' + ano + '_' + tdbArqNomeSeguro(c.titulo) + '.png', png, true)) noPc2++;
+                var campos = { titulo: c.titulo, anexoNome: tdbArqNomeSeguro(c.titulo) + '.png', anexoTipo: 'image/png', grupo: 'valores', chaveCartao: c.chave, ano: ano, ordem: i };
+                if (existente) { base = base.map(function (it) { return it.id === id ? Object.assign({}, it, campos) : it; }); atualizados++; }
+                else { base.push(Object.assign({ id: id, criadoEm: new Date().toISOString() }, campos)); novos++; }
+                setPreviews(function (pv) { var n = Object.assign({}, pv); n[id] = png; return n; });
+            }
+            await salvar(base);
+            setFiltro('valores');
+            mostrarToast('✓ Cartões de valores ' + ano + ': ' + novos + ' novo(s), ' + atualizados + ' atualizado(s). Salvo no Google Drive' + (noPc2 === cartoes.length ? ' e no computador (Dados/Arquivos).' : '; a cópia no computador não ficou disponível agora.'));
+        } catch (e) { mostrarToast('⚠ Não consegui gerar os cartões: ' + (e && e.message ? e.message : e)); }
+        setGerando(false);
+    }
+
+    if (itens === null) return h('div', { style: { color: '#8A7A85', fontSize: 14, padding: 20 } }, 'Carregando...');
+
+    var cartoesLista = itens.filter(function (i) { return i.grupo === 'valores'; }).sort(function (a, b) { return (a.ordem || 0) - (b.ordem || 0); });
+    var outrosLista = itens.filter(function (i) { return i.grupo !== 'valores'; });
+    var mostraCartoes = filtro === 'todos' || filtro === 'valores', mostraOutros = filtro === 'todos' || filtro === 'outros';
+    var visiveis = (mostraCartoes ? cartoesLista : []).concat(mostraOutros ? outrosLista : []);
+    var imagensVis = visiveis.filter(function (i) { return i.anexoNome && i.anexoTipo && i.anexoTipo.indexOf('image/') === 0; });
+
+    function abrirExportar() {
+        var alvo = (selA && selA.length) ? itens.filter(function (i) { return selA.indexOf(i.id) >= 0; }) : visiveis;
+        alvo = alvo.filter(function (i) { return i.anexoNome; });
+        if (!alvo.length) { mostrarToast('⚠ Não há arquivos com anexo para baixar.'); return; }
+        setExportar(alvo);
+    }
+    async function baixarZipOriginais() {
+        var alvo = ((selA && selA.length) ? itens.filter(function (i) { return selA.indexOf(i.id) >= 0; }) : visiveis).filter(function (i) { return i.anexoNome; });
+        if (!alvo.length) { mostrarToast('⚠ Não há arquivos com anexo para baixar.'); return; }
+        try {
+            var arqs = [], usados = {};
+            for (var i = 0; i < alvo.length; i++) {
+                var d = await getDados(alvo[i]); if (!d) continue;
+                var ext = (d.nome && /\.[^.]+$/.exec(d.nome)) ? /\.[^.]+$/.exec(d.nome)[0] : (d.tipo === 'application/pdf' ? '.pdf' : '.png');
+                var nome = tdbArqNomeSeguro(alvo[i].titulo) + ext, n = 2;
+                while (usados[nome]) { nome = tdbArqNomeSeguro(alvo[i].titulo) + '_' + (n++) + ext; }
+                usados[nome] = 1; arqs.push({ nome: nome, bytes: tdbArqDataUrlBytes(d.dados) });
+            }
+            tdbArqBaixar(tdbZipar(arqs), 'Arquivos_TDB.zip');
+            mostrarToast('✓ ' + arqs.length + ' arquivos no .zip.');
+        } catch (e) { mostrarToast('⚠ Não consegui montar o .zip: ' + e.message); }
+    }
+
+    var btnBase = { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, padding: '9px 13px', borderRadius: 9, cursor: 'pointer', border: '1px solid ' + COLORS.line, background: COLORS.paperCard, color: COLORS.ink, fontFamily: 'inherit', height: 39, boxSizing: 'border-box' };
+    var btnPri = Object.assign({}, btnBase, { background: COLORS.inkButton, color: '#FFF', border: 'none' });
+    var inputMulti = function (rotulo, estilo, icone) {
+        return h('label', { style: estilo, title: 'Escolha vários arquivos de uma vez (PDF ou imagem, até 25MB cada)' }, icone, enviando ? 'Enviando...' : rotulo,
+            h('input', { type: 'file', multiple: true, accept: 'application/pdf,image/*', onChange: function (e) { anexarVarios(e.target.files); e.target.value = ''; }, style: { display: 'none' } }));
     };
-    return (React.createElement("div", { style: { display: 'grid', gap: 16 } }, React.createElement(Toast, { mensagem: toastMsg }), React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 } }, React.createElement("div", null, React.createElement("div", { className: "serif", style: { fontSize: 18, fontWeight: 700, color: COLORS.ink } }, "\uD83D\uDDBC\uFE0F Arquivos")), React.createElement("button", { onClick: novoItem, style: {
-            background: COLORS.inkButton, color: '#FFF', border: 'none', borderRadius: 7, padding: '9px 16px',
-            fontWeight: 600, fontSize: 13.5, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0,
-        } }, React.createElement(Plus, { size: 14 }), " Novo arquivo")), itens.length === 0 ? (React.createElement("div", { style: { textAlign: 'center', color: COLORS.inkSoft, padding: '40px 0', fontSize: 14 } }, "Nenhum arquivo ainda. Clique em \"Novo arquivo\" pra come\u00E7ar.")) : (React.createElement("div", { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 12 } }, itens.map(function (item) { return (React.createElement("div", { key: item.id, style: {
-            background: COLORS.paperCard, border: "1px solid ".concat(COLORS.line), borderRadius: 12,
-            padding: 12, display: 'grid', gap: 10, alignContent: 'start',
-        } }, React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 } }, editandoTitulo === item.id ? (React.createElement("input", { autoFocus: true, value: tituloEdit, onChange: function (e) { return setTituloEdit(e.target.value); }, onBlur: function () { return salvarTitulo(item.id); }, onKeyDown: function (e) {
-            if (e.key === 'Enter')
-                salvarTitulo(item.id);
-        }, style: { border: "1px solid ".concat(COLORS.line), borderRadius: 6, padding: '5px 8px', fontSize: 14, fontWeight: 700, flex: '1 1 auto', minWidth: 0 } })) : (React.createElement("div", { onClick: function () { return iniciarEdicaoTitulo(item); }, title: "Clique pra renomear", style: {
-            fontSize: 14, fontWeight: 700, color: COLORS.ink, cursor: 'text', flex: '1 1 auto', minWidth: 0,
-            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-        } }, item.titulo))), React.createElement("div", { onClick: function () { return abrirArquivo(item); }, title: item.anexoNome ? 'Clique pra abrir' : '', style: {
-            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6,
-            background: COLORS.paper, border: "1px dashed ".concat(COLORS.lineSoft), borderRadius: 8,
-            padding: previews[item.id] ? 0 : '18px 8px', minHeight: 70, overflow: 'hidden',
-            cursor: item.anexoNome ? 'pointer' : 'default',
-        } }, item.anexoNome ? (previews[item.id] ? (React.createElement("img", { src: previews[item.id], alt: item.anexoNome, style: { width: '100%', maxHeight: 160, objectFit: 'contain', display: 'block' } })) : (React.createElement(React.Fragment, null, abrindoId === item.id
-        ? React.createElement("span", { style: { fontSize: 11.5, color: COLORS.inkSoft } }, "Abrindo...")
-        : (item.anexoTipo && item.anexoTipo.startsWith('image/')
-            ? React.createElement(ImageIcon, { size: 22, color: COLORS.ink })
-            : React.createElement(FileText, { size: 22, color: COLORS.ink })), React.createElement("span", { style: { fontSize: 12, color: COLORS.inkSoft, textAlign: 'center', wordBreak: 'break-word', maxWidth: '100%' } }, item.anexoNome)))) : (React.createElement("span", { style: { fontSize: 12.5, color: COLORS.inkSoft, fontStyle: 'italic' } }, "Nenhum arquivo anexado ainda"))), React.createElement("div", { style: { display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' } }, React.createElement("label", { title: "Anexar/substituir arquivo (PDF ou imagem \u2014 m\u00E1x 25MB)", style: estiloBotao }, enviandoAnexo === item.id ? React.createElement("span", { style: { fontSize: 10.5 } }, "...") : React.createElement(Paperclip, { size: 16, color: COLORS.ink }), React.createElement("span", { style: { fontSize: 9, fontWeight: 600, color: COLORS.inkSoft, lineHeight: 1 } }, "Anexar"), React.createElement("input", { type: "file", accept: "application/pdf,image/*", onChange: function (e) { anexarArquivo(item.id, e.target.files[0]); e.target.value = ''; }, style: { display: 'none' } })), React.createElement("button", { onClick: function () { return exportarArquivo(item); }, disabled: !item.anexoNome || exportandoId === item.id, title: "Exportar (baixar o arquivo)", style: __assign(__assign({}, estiloBotao), { opacity: !item.anexoNome ? 0.4 : 1, cursor: !item.anexoNome ? 'default' : 'pointer' }) }, React.createElement(Download, { size: 16, color: COLORS.ink }), React.createElement("span", { style: { fontSize: 9, fontWeight: 600, color: COLORS.inkSoft, lineHeight: 1 } }, exportandoId === item.id ? '...' : 'Exportar')), React.createElement("button", { onClick: function () { return iniciarEdicaoTitulo(item); }, title: "Renomear", style: estiloBotao }, React.createElement(Pencil, { size: 15, color: COLORS.ink }), React.createElement("span", { style: { fontSize: 9, fontWeight: 600, color: COLORS.inkSoft, lineHeight: 1 } }, "Renomear")), React.createElement("button", { onClick: function () { return removerItem(item.id); }, title: "Apagar", style: estiloBotao }, React.createElement(Trash2, { size: 16, color: COLORS.red }), React.createElement("span", { style: { fontSize: 9, fontWeight: 600, color: COLORS.red, lineHeight: 1 } }, "Apagar"))))); }))), visualizando && (React.createElement("div", { onClick: function () { return setVisualizando(null); }, style: {
-            position: 'fixed', inset: 0, background: 'rgba(20,20,20,0.88)', zIndex: 99998,
-            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-            padding: 24, cursor: 'zoom-out',
-        } }, React.createElement("div", { style: { color: '#FFF', fontSize: 14.5, fontWeight: 600, marginBottom: 12, textAlign: 'center' } }, visualizando.titulo, " ", React.createElement("span", { style: { opacity: 0.7, fontWeight: 400 } }, "\u2014 clique em qualquer lugar pra fechar")), React.createElement("img", { src: visualizando.dataUrl, alt: visualizando.titulo, style: { maxWidth: '92vw', maxHeight: '82vh', borderRadius: 8, boxShadow: '0 10px 40px rgba(0,0,0,0.5)' } })))));
+    function acaoIcone(titulo, onClick, icone, perigo, desab) {
+        return h('button', { type: 'button', title: titulo, 'aria-label': titulo, disabled: !!desab, onClick: onClick, style: { background: 'none', border: 'none', cursor: desab ? 'default' : 'pointer', padding: 5, borderRadius: 7, opacity: desab ? 0.35 : 1, display: 'flex', color: perigo ? COLORS.red : COLORS.inkSoft } }, icone);
+    }
+    function cartaoItem(item, cor) {
+        var pv = previews[item.id], temAnexo = !!item.anexoNome;
+        return h('div', { key: item.id, style: { background: COLORS.paperCard, border: '1px solid ' + COLORS.line, borderRadius: 12, padding: selA !== null ? '10px 10px 10px 40px' : 10, display: 'grid', gap: 8, alignContent: 'start', position: 'relative' } },
+            selA !== null && h('span', { style: { position: 'absolute', left: 11, top: 12, display: 'flex' } }, h(TDBSelCaixa, { marcado: selA.indexOf(item.id) >= 0, onClick: function () { toggleSelA(item.id); } })),
+            h('div', { onClick: function () { abrirPdfOuImagem(item); }, title: temAnexo ? 'Clique para abrir' : '', style: { background: COLORS.paper, border: '1px dashed ' + COLORS.lineSoft, borderRadius: 9, minHeight: 96, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', cursor: temAnexo ? 'pointer' : 'default', flexDirection: 'column', gap: 5, padding: pv ? 0 : 10 } },
+                temAnexo ? (pv ? h('img', { src: pv, alt: item.anexoNome, style: { width: '100%', maxHeight: 190, objectFit: 'contain', display: 'block' } }) : h(React.Fragment, null, (item.anexoTipo && item.anexoTipo.indexOf('image/') === 0) ? h(ImageIcon, { size: 22, color: COLORS.ink }) : h(FileText, { size: 22, color: COLORS.ink }), h('span', { style: { fontSize: 11.5, color: COLORS.inkSoft, textAlign: 'center', wordBreak: 'break-word' } }, item.anexoNome)))
+                    : h('span', { style: { fontSize: 12, color: COLORS.inkSoft, fontStyle: 'italic' } }, 'Nenhum arquivo anexado')),
+            editandoTitulo === item.id
+                ? h('input', { autoFocus: true, value: tituloEdit, onChange: function (e) { setTituloEdit(e.target.value); }, onBlur: function () { salvarTitulo(item.id); }, onKeyDown: function (e) { if (e.key === 'Enter') salvarTitulo(item.id); }, style: { border: '1px solid ' + COLORS.line, borderRadius: 6, padding: '5px 8px', fontSize: 13, fontWeight: 700, minWidth: 0, width: '100%', boxSizing: 'border-box' } })
+                : h('div', { style: { fontSize: 13, fontWeight: 700, color: COLORS.ink, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, title: item.titulo }, item.titulo),
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+                acaoIcone('Abrir', function () { abrirPdfOuImagem(item); }, h(Eye, { size: 16 }), false, !temAnexo),
+                h('label', { title: 'Anexar ou trocar o arquivo deste item', style: { display: 'flex', padding: 5, cursor: 'pointer', color: COLORS.inkSoft } }, h(Paperclip, { size: 16 }), h('input', { type: 'file', accept: 'application/pdf,image/*', onChange: function (e) { anexarVarios(e.target.files, item.id); e.target.value = ''; }, style: { display: 'none' } })),
+                acaoIcone('Baixar', function () { baixarUm(item); }, h(Download, { size: 16 }), false, !temAnexo),
+                acaoIcone('Compartilhar', function () { compartilharItens([item]); }, h(TDBIconeCompartilhar, { size: 16 }), false, !temAnexo),
+                acaoIcone('Renomear', function () { setEditandoTitulo(item.id); setTituloEdit(item.titulo); }, h(Pencil, { size: 16 })),
+                acaoIcone('Apagar', function () { removerItens([item.id]); }, h(Trash2, { size: 16 }), true)));
+    }
+    function secao(titulo, sub, lista, extra) {
+        return h('div', { style: { display: 'grid', gap: 10 } },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
+                h('div', null, h('div', { style: { fontSize: 15, fontWeight: 800, color: COLORS.ink } }, titulo), sub ? h('div', { style: { fontSize: 12, color: COLORS.inkSoft } }, sub) : null), extra),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 12 } }, lista.map(function (i) { return cartaoItem(i); })));
+    }
+    function chip(rotulo, valor, n) {
+        var on = filtro === valor;
+        return h('button', { key: valor, type: 'button', onClick: function () { setFiltro(valor); }, style: { fontSize: 12.5, padding: '5px 13px', borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit', border: on ? ('1.5px solid ' + COLORS.gold) : ('1px solid ' + COLORS.line), background: on ? COLORS.goldSoft : COLORS.paperCard, color: on ? COLORS.gold : COLORS.inkSoft, fontWeight: on ? 700 : 500 } }, rotulo + ' ' + n);
+    }
+    var anoRot = exercicio || '';
+    var botaoGerar = h('button', { type: 'button', disabled: gerando, onClick: gerarCartoes, title: 'Cria (ou atualiza) os cartões de preços a partir da aba Valores', style: btnBase }, gerando ? 'Gerando...' : 'Gerar a partir da aba Valores');
+
+    // Visualizador por cima de tudo (portal no body)
+    var visItem = visId ? itens.find(function (i) { return i.id === visId; }) : null;
+    var visPos = visItem ? imagensVis.findIndex(function (i) { return i.id === visId; }) : -1;
+    var visualizador = visItem ? h(VisualizadorImagem, {
+        item: visItem, src: previews[visItem.id], pos: visPos, total: imagensVis.length,
+        onAnterior: visPos > 0 ? function () { setVisId(imagensVis[visPos - 1].id); } : null,
+        onProximo: (visPos >= 0 && visPos < imagensVis.length - 1) ? function () { setVisId(imagensVis[visPos + 1].id); } : null,
+        onBaixar: function () { baixarUm(visItem); }, onCompartilhar: function () { compartilharItens([visItem]); }, onPdf: function () { setVisId(null); setExportar([visItem]); },
+        onApagar: async function () { var ok = await removerItens([visItem.id]); if (ok) setVisId(null); },
+        onFechar: function () { setVisId(null); }
+    }) : null;
+
+    return h('div', {
+        style: { display: 'grid', gap: 14 },
+        onDragOver: function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { e.preventDefault(); setArrastando(true); } },
+        onDragLeave: function (e) { if (e.currentTarget === e.target) setArrastando(false); },
+        onDrop: function (e) { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); setArrastando(false); anexarVarios(e.dataTransfer.files); } }
+    },
+        h(Toast, { mensagem: toastMsg }),
+        h('div', { 'data-ar-hdr': '1', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 } },
+            h('div', { className: 'tan-tt tar-tt', 'data-export-ignore': 'true' },
+                h('span', { className: 'tan-ic', dangerouslySetInnerHTML: { __html: TDB_ARQ_ICONE } }),
+                h('div', { className: 'tan-tx' }, h('div', { className: 'tan-h' }, 'Arquivos'), h('div', { className: 'tan-p' }, 'Comprovantes, PDFs, imagens e cartões de valores.'))),
+            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+                inputMulti('Anexar vários', Object.assign({}, btnPri), h(Paperclip, { size: 15, color: '#FFF' })),
+                h('button', { type: 'button', onClick: novoItem, style: btnBase }, h(Plus, { size: 14 }), 'Novo arquivo'),
+                h(TDBSelBtn, { ativo: selA !== null, onClick: function () { setSelA(selA === null ? [] : null); } }),
+                h('button', { type: 'button', onClick: baixarZipOriginais, style: btnBase }, h(Download, { size: 14 }), 'Baixar tudo (.zip)'),
+                h('button', { type: 'button', onClick: abrirExportar, style: btnBase }, h(FileText, { size: 14 }), 'Baixar em PDF'),
+                h('button', { type: 'button', onClick: function () { compartilharItens((selA && selA.length) ? itens.filter(function (i) { return selA.indexOf(i.id) >= 0; }) : visiveis); }, title: 'Abre o compartilhar do aparelho (WhatsApp, e-mail, etc.) sem baixar antes', style: btnBase }, h(TDBIconeCompartilhar, { size: 14 }), 'Compartilhar'))),
+        h('div', { style: { border: '1.5px dashed ' + (arrastando ? COLORS.gold : COLORS.lineSoft), background: arrastando ? COLORS.goldSoft : COLORS.paperCard, borderRadius: 14, padding: '14px 12px', textAlign: 'center', fontSize: 13, color: COLORS.inkSoft } },
+            h(Upload, { size: 16 }), ' Arraste vários arquivos aqui ou ', inputMulti('escolha no computador', { color: COLORS.gold, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }, null), ' — imagens e PDFs, vários de uma vez'),
+        selA !== null && itens.length > 0 && h(TDBSelBarra, { ids: selA, todos: visiveis.map(function (i) { return i.id; }), onTodos: setSelA, apagando: apagandoA, onCancelar: function () { setSelA(null); }, onApagar: async function () { if (!selA.length) return; setApagandoA(true); try { var ok = await removerItens(selA.slice()); if (ok) setSelA(null); } finally { setApagandoA(false); } } }),
+        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } }, chip('Todos', 'todos', itens.length), chip('Cartões de valores', 'valores', cartoesLista.length), chip('Outros', 'outros', outrosLista.length)),
+        (mostraCartoes && (cartoesLista.length > 0 || filtro === 'valores')) ? (cartoesLista.length ? secao('Cartões de valores' + (anoRot ? ' ' + anoRot : ''), cartoesLista.length + (cartoesLista.length === 1 ? ' arquivo' : ' arquivos') + ', lado a lado', cartoesLista, botaoGerar)
+            : h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: COLORS.paperCard, border: '1px solid ' + COLORS.line, borderRadius: 12, padding: 14 } }, h('div', { style: { fontSize: 13, color: COLORS.inkSoft } }, 'Nenhum cartão ainda. Gere a partir dos preços da aba Valores.'), botaoGerar)) : null,
+        (!cartoesLista.length && filtro === 'todos') ? h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: COLORS.paperCard, border: '1px solid ' + COLORS.line, borderRadius: 12, padding: '12px 14px' } }, h('div', { style: { fontSize: 13, color: COLORS.inkSoft } }, 'Cartões de valores para enviar aos pais (Particular, Irmãos e convênios).'), botaoGerar) : null,
+        mostraOutros ? (outrosLista.length ? secao('Outros arquivos', null, outrosLista, null) : (filtro === 'outros' ? h('div', { style: { textAlign: 'center', color: COLORS.inkSoft, padding: '30px 0', fontSize: 14 } }, 'Nenhum arquivo ainda. Arraste arquivos aqui ou use "Anexar vários".') : null)) : null,
+        visualizador,
+        exportar ? h(ExportarArquivosModal, { itens: exportar, getDados: getDados, aviso: mostrarToast, onFechar: function () { setExportar(null); } }) : null);
 }
+
+function VisualizadorImagem(p) {
+    var h = React.createElement;
+    useEffect(function () {
+        function k(e) {
+            if (e.key === 'Escape') p.onFechar();
+            else if (e.key === 'ArrowLeft' && p.onAnterior) p.onAnterior();
+            else if (e.key === 'ArrowRight' && p.onProximo) p.onProximo();
+        }
+        window.addEventListener('keydown', k);
+        var ov = document.body.style.overflow; document.body.style.overflow = 'hidden';
+        return function () { window.removeEventListener('keydown', k); document.body.style.overflow = ov; };
+    }, [p.onAnterior, p.onProximo]);
+    var bt = { color: '#FFF', background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.35)', borderRadius: 9, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' };
+    var nav = function (rot, fn) { return h('button', { type: 'button', disabled: !fn, onClick: function (e) { e.stopPropagation(); if (fn) fn(); }, style: Object.assign({}, bt, { opacity: fn ? 1 : 0.35, cursor: fn ? 'pointer' : 'default' }) }, rot); };
+    return ReactDOM.createPortal(h('div', { onClick: p.onFechar, 'data-export-ignore': true, style: { position: 'fixed', inset: 0, zIndex: 2147483000, background: 'rgba(20,20,20,0.92)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 16, gap: 12 } },
+        h('div', { onClick: function (e) { e.stopPropagation(); }, style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' } },
+            nav('‹ Anterior', p.onAnterior), h('span', { style: { color: '#FFF', fontSize: 14, fontWeight: 600 } }, p.item.titulo + (p.total > 1 && p.pos >= 0 ? ' · ' + (p.pos + 1) + ' de ' + p.total : '')), nav('Próximo ›', p.onProximo)),
+        p.src ? h('img', { src: p.src, alt: p.item.titulo, onClick: function (e) { e.stopPropagation(); }, style: { maxWidth: '94vw', maxHeight: '74vh', borderRadius: 10, boxShadow: '0 10px 40px rgba(0,0,0,0.5)', background: '#FFF' } }) : h('div', { style: { color: '#FFF' } }, 'Carregando...'),
+        h('div', { onClick: function (e) { e.stopPropagation(); }, style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' } },
+            h('button', { type: 'button', style: bt, onClick: p.onCompartilhar }, 'Compartilhar'),
+            h('button', { type: 'button', style: bt, onClick: p.onBaixar }, 'Baixar imagem'),
+            h('button', { type: 'button', style: bt, onClick: p.onPdf }, 'Baixar PDF'),
+            h('button', { type: 'button', style: bt, onClick: p.onApagar }, 'Apagar'),
+            h('button', { type: 'button', style: Object.assign({}, bt, { background: '#FFF', color: '#222' }), onClick: p.onFechar }, 'Fechar (Esc)'))), document.body);
+}
+
 /* Navigation only: the original tab buttons and callbacks remain authoritative. */
 function TDBMobileNavigation(props) {
     var h = React.createElement;
@@ -16187,7 +16551,7 @@ function salvarTudoAgora() {
             { label: 'Saídas (com dados)', valor: kpis.saidas, icon: TrendingDown, cor: COLORS.red, bg: COLORS.redBg },
             { label: 'Resultado', valor: kpis.resultado, icon: kpis.resultado >= 0 ? TrendingUp : TrendingDown, cor: '#4A5A58', bg: COLORS.lineSoft, destaque: true },
             { label: 'A receber', valor: aReceber.valor, icon: Receipt, cor: '#2878de', bg: COLORS.paperCard, detalhe: aReceber.mes ? (MESES_ABREV[aReceber.mes] + ' · ' + ((modoPrivado || privadoTotais) ? 'mensalidades em aberto' : aReceber.qtd + (aReceber.qtd === 1 ? ' mensalidade em aberto' : ' mensalidades em aberto'))) : 'Sem mensalidades cadastradas' },
-        ] }))), tab === 'visao' ? (React.createElement(VisaoGeral, { resumoMensal: resumoMensal, top10: top10, fixasVsVariaveis: fixasVsVariaveis, saldoEvolucao: saldoEvolucao, transacoes: transacoes, saldosMensais: saldosMensais, salvarSaldoMensal: salvarSaldoMensal, modoPrivado: modoPrivado, setModoPrivado: setModoPrivado, exercicioAtual: exercicioAtual })) : tab === 'lancamentos' ? (React.createElement(Lancamentos, { transacoes: transacoes, agrupadoPorMes: agrupadoPorMes, filtroMes: filtroMes, setFiltroMes: setFiltroMes, filtroTexto: filtroTexto, setFiltroTexto: setFiltroTexto, filtroStatusLancamento: filtroStatusLancamento, setFiltroStatusLancamento: setFiltroStatusLancamento, mesesAbertos: mesesAbertos, setMesesAbertos: setMesesAbertos, toggleMes: toggleMes, removerLancamento: removerLancamento, editarLancamento: editarLancamento, novoMes: novoMes, setNovoMes: setNovoMes, novaCategoria: novaCategoria, setNovaCategoria: setNovaCategoria, novoTipo: novoTipo, setNovoTipo: setNovoTipo, novoValor: novoValor, setNovoValor: setNovoValor, novoStatus: novoStatus, setNovoStatus: setNovoStatus, novaData: novaData, setNovaData: setNovaData, adicionarLancamento: adicionarLancamento, mesesSel: mesesSel, setMesesSel: setMesesSel, copiarParaMesSeguinte: copiarParaMesSeguinte, formErro: formErro, formOk: formOk, saldosMensais: saldosMensais, salvarSaldoMensal: salvarSaldoMensal, privadoTotais: privadoTotais, setPrivadoTotais: setPrivadoTotais, privadoDetalhes: privadoDetalhes, setPrivadoDetalhes: setPrivadoDetalhes, chamarIA: chamarIA })) : tab === 'mensalidades' ? (React.createElement(Mensalidades, { copiarNomes: copiarNomesParaProximos, marcarConferidos: marcarConferidos, baixarPeloExtrato: baixarPeloExtrato, transacoes: transacoes, darBaixa: darBaixa, darNota: darNota, definirFoto: definirFoto, editarLancamento: editarLancamento, removerLancamento: removerLancamento, adicionarEntrada: adicionarEntrada, privadoTotais: privadoTotais, setPrivadoTotais: setPrivadoTotais, privadoDetalhes: privadoDetalhes, setPrivadoDetalhes: setPrivadoDetalhes, chamarIA: chamarIA, exercicioAtual: exercicioAtual })) : tab === 'contratos' ? (React.createElement(Contratos, { chamarIA: chamarIA })) : tab === 'compras' ? (React.createElement(Compras, { chamarIA: chamarIA })) : tab === 'recibos' ? (React.createElement(Recibos, { chamarIA: chamarIA })) : tab === 'valores' ? (React.createElement(Valores, { modoPrivado: modoPrivadoValores, setModoPrivado: setModoPrivadoValores, exercicioAtual: exercicioAtual })) : tab === 'rematricula' ? (React.createElement(Rematricula, { transacoes: transacoes, resumoMensal: resumoMensal, exercicioAtual: exercicioAtual, modoPrivado: modoPrivadoRematricula, setModoPrivado: setModoPrivadoRematricula })) : tab === 'anotacoes' ? (React.createElement(Anotacoes, { chamarIA: chamarIA })) : tab === 'arquivos' ? (React.createElement(Arquivos, null)) : tab === 'festasTdb' ? (React.createElement(FestasTDB, { transacoes: transacoes, exercicioAtual: exercicioAtual })) : tab === 'calendario' ? (React.createElement(CalendarioTDB, null)) : tab === 'municipioCb' ? (React.createElement(MunicipioCbTDB, null)) : tab === 'notasFiscais' ? (React.createElement(NotasFiscaisTDB, { transacoes: transacoes, exercicioAtual: exercicioAtual, marcarNotasEnviadas: marcarNotasEnviadas })) : (React.createElement(ContasPessoais, { chamarIA: chamarIA, onAbrirIA: function () { setPerguntaInicialIA(null); setIaAberta(true); } })))));
+        ] }))), tab === 'visao' ? (React.createElement(VisaoGeral, { resumoMensal: resumoMensal, top10: top10, fixasVsVariaveis: fixasVsVariaveis, saldoEvolucao: saldoEvolucao, transacoes: transacoes, saldosMensais: saldosMensais, salvarSaldoMensal: salvarSaldoMensal, modoPrivado: modoPrivado, setModoPrivado: setModoPrivado, exercicioAtual: exercicioAtual })) : tab === 'lancamentos' ? (React.createElement(Lancamentos, { transacoes: transacoes, agrupadoPorMes: agrupadoPorMes, filtroMes: filtroMes, setFiltroMes: setFiltroMes, filtroTexto: filtroTexto, setFiltroTexto: setFiltroTexto, filtroStatusLancamento: filtroStatusLancamento, setFiltroStatusLancamento: setFiltroStatusLancamento, mesesAbertos: mesesAbertos, setMesesAbertos: setMesesAbertos, toggleMes: toggleMes, removerLancamento: removerLancamento, editarLancamento: editarLancamento, novoMes: novoMes, setNovoMes: setNovoMes, novaCategoria: novaCategoria, setNovaCategoria: setNovaCategoria, novoTipo: novoTipo, setNovoTipo: setNovoTipo, novoValor: novoValor, setNovoValor: setNovoValor, novoStatus: novoStatus, setNovoStatus: setNovoStatus, novaData: novaData, setNovaData: setNovaData, adicionarLancamento: adicionarLancamento, mesesSel: mesesSel, setMesesSel: setMesesSel, copiarParaMesSeguinte: copiarParaMesSeguinte, formErro: formErro, formOk: formOk, saldosMensais: saldosMensais, salvarSaldoMensal: salvarSaldoMensal, privadoTotais: privadoTotais, setPrivadoTotais: setPrivadoTotais, privadoDetalhes: privadoDetalhes, setPrivadoDetalhes: setPrivadoDetalhes, chamarIA: chamarIA })) : tab === 'mensalidades' ? (React.createElement(Mensalidades, { copiarNomes: copiarNomesParaProximos, marcarConferidos: marcarConferidos, baixarPeloExtrato: baixarPeloExtrato, transacoes: transacoes, darBaixa: darBaixa, darNota: darNota, definirFoto: definirFoto, editarLancamento: editarLancamento, removerLancamento: removerLancamento, adicionarEntrada: adicionarEntrada, privadoTotais: privadoTotais, setPrivadoTotais: setPrivadoTotais, privadoDetalhes: privadoDetalhes, setPrivadoDetalhes: setPrivadoDetalhes, chamarIA: chamarIA, exercicioAtual: exercicioAtual })) : tab === 'contratos' ? (React.createElement(Contratos, { chamarIA: chamarIA })) : tab === 'compras' ? (React.createElement(Compras, { chamarIA: chamarIA })) : tab === 'recibos' ? (React.createElement(Recibos, { chamarIA: chamarIA })) : tab === 'valores' ? (React.createElement(Valores, { modoPrivado: modoPrivadoValores, setModoPrivado: setModoPrivadoValores, exercicioAtual: exercicioAtual })) : tab === 'rematricula' ? (React.createElement(Rematricula, { transacoes: transacoes, resumoMensal: resumoMensal, exercicioAtual: exercicioAtual, modoPrivado: modoPrivadoRematricula, setModoPrivado: setModoPrivadoRematricula })) : tab === 'anotacoes' ? (React.createElement(Anotacoes, { chamarIA: chamarIA })) : tab === 'arquivos' ? (React.createElement(Arquivos, { exercicio: exercicioAtual })) : tab === 'festasTdb' ? (React.createElement(FestasTDB, { transacoes: transacoes, exercicioAtual: exercicioAtual })) : tab === 'calendario' ? (React.createElement(CalendarioTDB, null)) : tab === 'municipioCb' ? (React.createElement(MunicipioCbTDB, null)) : tab === 'notasFiscais' ? (React.createElement(NotasFiscaisTDB, { transacoes: transacoes, exercicioAtual: exercicioAtual, marcarNotasEnviadas: marcarNotasEnviadas })) : (React.createElement(ContasPessoais, { chamarIA: chamarIA, onAbrirIA: function () { setPerguntaInicialIA(null); setIaAberta(true); } })))));
 }
 function ModalExercicioEncerrado(_a) {
     var ano = _a.ano, onFechar = _a.onFechar;

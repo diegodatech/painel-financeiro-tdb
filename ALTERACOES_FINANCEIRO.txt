@@ -1,3 +1,5 @@
+v2.56 — Aba Arquivos nova: barra de ações (Anexar vários, Novo arquivo, Selecionar, Baixar tudo .zip, Baixar em PDF, Compartilhar); envio de vários arquivos de uma vez (botão ou arrastando); grupo 'Cartões de valores' com os cartões lado a lado e botão 'Gerar a partir da aba Valores' (Particular, Irmãos e cada convênio, com logo, com/sem desconto e rodapé do 5º dia útil); janela de exportação (PDF/PNG/JPG, A4/A5/Carta/do cartão, retrato/paisagem, 1-6 por folha, margem, observação, prévia); Compartilhar abre o menu do aparelho (WhatsApp etc.); visualizador agora abre por cima de tudo (inclusive do menu), com setas, Esc e ações. Os arquivos sobem ao Google Drive (como antes) e agora também ficam copiados no computador da escola em Dados/Arquivos (servidor.js).
+
 v2.55 — Janela de Exercícios redesenhada: cartões por ano com status (Ativo / Em preparação / Encerrado), ano em visualização destacado, botão 'Criar exercício', e guia 'Virada de ano' em 3 passos com um botão principal. Nenhum dado é alterado.
 
 v2.54 - Novo exercicio: a aba Valores do ano novo comeca ZERADA (so a estrutura)
