@@ -1,3 +1,5 @@
+v2.78 — Ícones refeitos com as MESMAS medidas do ícone anterior (medidas tiradas dos arquivos antigos): Android 80% do quadro (cabe no círculo/arredondado do Samsung sem cortar), Android alternativo 87%, ícone do app 93%, iPhone/iPad preenchendo o quadro, favicon cheio. Corrige o ícone cortado no Android da v2.76/v2.77.
+
 v2.77 — Ícone no iPhone/iPad: desenho completo, sem cortar a moldura (igual à versão principal). Android continua ocupando o quadro todo.
 
 v2.76 — Ícone no Android: agora ocupa o quadro inteiro, de ponta a ponta, igual aos ícones Portaria TDB e Painel TDB (antes aparecia menor dentro de um fundo).
