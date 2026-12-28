@@ -1,3 +1,11 @@
+v2.77 — Ícone no iPhone/iPad: desenho completo, sem cortar a moldura (igual à versão principal). Android continua ocupando o quadro todo.
+
+v2.76 — Ícone no Android: agora ocupa o quadro inteiro, de ponta a ponta, igual aos ícones Portaria TDB e Painel TDB (antes aparecia menor dentro de um fundo).
+
+v2.75 — Ícone ajustado: sem fundo/borda extra ao redor. No iPhone/iPad e no Android o desenho ocupa quase todo o quadro, ficando igual à versão transparente depois que o sistema arredonda.
+
+v2.74 — Novo ícone do Financeiro TDB (crianças, carteira e logo "Financeiro TDB"), com recorte limpo e sem borda branca. Atualizados todos os formatos: ícone do app (Android/computador/tablet), maskable Android (recorte redondo do sistema), ícone do iPhone/iPad (tela inicial) e favicon da aba. Depois de atualizar, o ícone na tela inicial só muda ao reinstalar/readicionar o atalho.
+
 v2.73 — Saldo em conta (por mês): removido de vez o círculo/bolha branca do campo ao editar (o estilo global do programa estava sobrepondo). Agora só o número fica selecionado dentro do card.
 
 v2.72 — Saldo em conta (por mês): ao editar, some a caixa redonda e o botão azul; o próprio número do card vira o campo (já selecionado). Enter ou clicar fora salva, Esc cancela, ✓ discreto também salva.
