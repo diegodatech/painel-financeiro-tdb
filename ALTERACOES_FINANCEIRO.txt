@@ -1,3 +1,7 @@
+v2.81 — Ícone Android com NOME NOVO de arquivo (icon-android-v81.png), para o Android/Chrome não reaproveitar o ícone antigo guardado. Visual igual ao da v2.80 (margem pequena).
+
+v2.80 — Ícone só do Android com uma pequena margem ao redor do desenho (menos zoom), mais parecido com Portaria TDB e Painel TDB. Os outros ícones (iPhone/iPad, computador, aba) não mudaram.
+
 v2.79 — Ícone Android: medida a janela que o Samsung mostra (cerca de 85% da imagem) e o desenho agora preenche essa janela de ponta a ponta, como Portaria TDB e Painel TDB, sem margem de fundo e sem cortar o texto.
 
 v2.78 — Ícones refeitos com as MESMAS medidas do ícone anterior (medidas tiradas dos arquivos antigos): Android 80% do quadro (cabe no círculo/arredondado do Samsung sem cortar), Android alternativo 87%, ícone do app 93%, iPhone/iPad preenchendo o quadro, favicon cheio. Corrige o ícone cortado no Android da v2.76/v2.77.
