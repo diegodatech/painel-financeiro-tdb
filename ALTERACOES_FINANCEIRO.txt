@@ -1,3 +1,5 @@
+v2.82 — Ícone Android volta ao tamanho da v2.79 (desenho maior, mais justo). Mantido o nome novo do arquivo (icon-android-v81.png) para o Android não reaproveitar o ícone antigo.
+
 v2.81 — Ícone Android com NOME NOVO de arquivo (icon-android-v81.png), para o Android/Chrome não reaproveitar o ícone antigo guardado. Visual igual ao da v2.80 (margem pequena).
 
 v2.80 — Ícone só do Android com uma pequena margem ao redor do desenho (menos zoom), mais parecido com Portaria TDB e Painel TDB. Os outros ícones (iPhone/iPad, computador, aba) não mudaram.
